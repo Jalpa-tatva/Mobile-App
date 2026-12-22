@@ -82,11 +82,6 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 10
         versionName "1.1.0"
-
-        def mapboxToken = project.findProperty('MAPBOX_DOWNLOADS_TOKEN') ?: ""
-        resValue "string", "mapbox_access_token", mapboxToken
-        resValue "string", "MAPBOX_DOWNLOADS_TOKEN", mapboxToken
-        buildConfigField "String", "MAPBOX_DOWNLOADS_TOKEN", "\"${mapboxToken}\""
     }
 
     aaptOptions {
