@@ -3,10 +3,10 @@ name: Android Build
 on:
   push:
     branches:
-      - epionecare_automated-mobile-builds
+      - development_githubAction
   pull_request:
     branches:
-      - epionecare_automated-mobile-builds
+      - development_githubAction
   workflow_dispatch:
 
 concurrency:
