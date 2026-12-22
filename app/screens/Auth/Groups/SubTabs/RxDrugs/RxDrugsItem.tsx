@@ -7,8 +7,8 @@ import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityI
 import Tooltip from "react-native-walkthrough-tooltip";
 
 // Import the custom function,styles and common components.
-import { color, fontSize } from "@theme/index";
-import { assets } from "../../../../../../assets/images";
+import { color, fontSize } from "@app/Theme/index";
+import { assets } from "../../../../../../Assets/images";
 import {
   RawContainerMainItem,
   RawContainer,
@@ -26,24 +26,20 @@ import {
   TooltipWrapper,
   TitleLocationOther,
 } from "./styles";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 
 /***
  * RxDrugsProps
  */
-export interface RxDrugsProps {
-  tablateName: string;
-  weight: string;
-  imageUrl: string;
-  perDay: string;
-  desc: string;
-  webPage: string;
-  customDataMedicationForm: string;
-  id: number;
-  HasNotes: boolean;
-  HasWebInfo: boolean;
-  onPress: () => void;
-  onPressWeb: () => void;
+interface RxDrugsProps {
+  readonly tablateName: string;
+  readonly weight: any;
+  readonly perDay: string | boolean;
+  readonly desc: string;
+  readonly webPage: string;
+  readonly customDataMedicationForm: any;
+  readonly onPress: () => void;
+  readonly onPressWeb: () => void;
 }
 
 /***
@@ -109,6 +105,7 @@ export function RxDrugsItem(props: RxDrugsProps) {
         {props.desc ? (
           <Tooltip
             isVisible={toolTipVisible}
+            showChildInTooltip={false}
             content={
               <View style={TooltipWrapper}>
                 <Text style={TitleLocationBold}>{"Note : "}</Text>
@@ -117,7 +114,7 @@ export function RxDrugsItem(props: RxDrugsProps) {
                 </Text>
               </View>
             }
-            placement="top"
+            placement="left"
             onClose={() => setToolTipVisible(false)}
           >
             <AntDesign

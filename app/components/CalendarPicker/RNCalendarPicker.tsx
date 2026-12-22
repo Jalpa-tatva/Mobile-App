@@ -2,18 +2,16 @@ import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
-  FlatList,
   TouchableOpacity,
   Modal,
   TouchableWithoutFeedback,
-  ScrollView,
 } from "react-native";
+import { FlatList, GestureHandlerRootView } from "react-native-gesture-handler";
 import moment, { Moment } from "moment";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Entypo from "react-native-vector-icons/Entypo";
-import { color, fontSize } from "@app/theme";
+import { color, fontSize, responsiveFont } from "@app/Theme";
 import { styles } from "./style";
-
 interface CalendarModalProps {
   isVisible: boolean;
   onClose: () => void;
@@ -43,15 +41,13 @@ export const RNCalendarPicker: React.FC<CalendarModalProps> = ({
   const [selectedDateValue, setSelectedDateValue] = useState<any>("");
   const [selectedDates, setSelectedDates] = useState<any>("");
 
-  const [isMonthPickerVisible, setIsMonthPickerVisible] = useState<boolean>(
-    false
-  );
-  const [isYearPickerVisible, setIsYearPickerVisible] = useState<boolean>(
-    false
-  );
+  const [isMonthPickerVisible, setIsMonthPickerVisible] =
+    useState<boolean>(false);
+  const [isYearPickerVisible, setIsYearPickerVisible] =
+    useState<boolean>(false);
 
-  const monthScrollRef = useRef<ScrollView>(null);
-  const yearScrollRef = useRef<ScrollView>(null);
+  const monthListRef = useRef<FlatList>(null);
+  const yearListRef = useRef<FlatList>(null);
 
   useEffect(() => {
     selectedDate != undefined && selectedDate != ""
@@ -66,8 +62,8 @@ export const RNCalendarPicker: React.FC<CalendarModalProps> = ({
 
       setSelectedDateValue(`${year}-${month}-${day}`);
 
-      const monthPass = parseInt(moment(month).format("MM"), 10) - 1;
-      const yearPass = parseInt(moment(year).format("YYYY"), 10);
+      const monthPass = Number.parseInt(moment(month).format("MM"), 10) - 1;
+      const yearPass = Number.parseInt(moment(year).format("YYYY"), 10);
       setSelectedMonth(monthPass);
       setSelectedYear(yearPass);
     } else {
@@ -99,13 +95,13 @@ export const RNCalendarPicker: React.FC<CalendarModalProps> = ({
       // Combine past and future years
       const pastYears = Array.from(
         { length: 50 },
-        (_, i) => currentYearValue - i
+        (_, i) => currentYearValue - i,
       );
       const futureYears = Array.from(
         { length: 50 },
-        (_, i) => currentYearValue + i + 1
+        (_, i) => currentYearValue + i + 1,
       );
-      setYearList([...pastYears.reverse(), ...futureYears]); // Combine and sort ascending
+      setYearList([...pastYears.toReversed(), ...futureYears]); // Combine and sort ascending
     }
 
     const generateDaysData = (month: number, year: number): moment.Moment[] => {
@@ -123,7 +119,7 @@ export const RNCalendarPicker: React.FC<CalendarModalProps> = ({
           prevMonthEndDate
             .clone()
             .subtract(i, "days")
-            .set("month", month - 1)
+            .set("month", month - 1),
         );
       }
 
@@ -150,22 +146,31 @@ export const RNCalendarPicker: React.FC<CalendarModalProps> = ({
     setViewWidth(width);
   };
 
+  const monthsData = moment.months().map((name, index) => ({ name, index }));
+
   useEffect(() => {
-    if (isMonthPickerVisible && monthScrollRef.current) {
-      monthScrollRef.current.scrollTo({
-        y: selectedMonth * 45,
-        animated: true,
-      });
+    if (isMonthPickerVisible && monthListRef.current) {
+      setTimeout(() => {
+        monthListRef.current?.scrollToIndex({
+          index: selectedMonth,
+          animated: true,
+          viewPosition: 0.3,
+        });
+      }, 100);
     }
 
-    if (isYearPickerVisible && yearScrollRef.current) {
-      const selectedYearIndex = yearList.findIndex(
-        (item: any) => item === selectedYear
-      );
-      yearScrollRef.current.scrollTo({
-        y: selectedYearIndex * 43,
-        animated: true,
-      });
+    if (isYearPickerVisible && yearListRef.current) {
+      const selectedYearIndex = yearList.indexOf(selectedYear);
+
+      if (selectedYearIndex >= 0) {
+        setTimeout(() => {
+          yearListRef.current?.scrollToIndex({
+            index: selectedYearIndex,
+            animated: true,
+            viewPosition: 0.3,
+          });
+        }, 100);
+      }
     }
   }, [isMonthPickerVisible, isYearPickerVisible]);
   console.log("selectes date val", selectedDateValue);
@@ -180,31 +185,30 @@ export const RNCalendarPicker: React.FC<CalendarModalProps> = ({
       month: selectedMonth,
       day: 1,
     });
+
     const lastDayOfMonth = firstDayOfMonth.clone().endOf("month");
 
-    if (mode === "future") {
-      return (
-        date.isBefore(today, "day") ||
-        date.isBefore(firstDayOfMonth, "day") ||
-        date.isAfter(lastDayOfMonth, "day")
-      );
-    } else if (mode === "past") {
-      return (
-        date.isBefore(firstDayOfMonth, "day") ||
-        date.isAfter(lastDayOfMonth, "day") ||
-        date.isAfter(today, "day")
-      );
-    } else if (mode === "both") {
-      return (
-        date.isBefore(firstDayOfMonth, "day") ||
-        date.isAfter(lastDayOfMonth, "day")
-      );
-    } else {
-      return (
-        date.isBefore(firstDayOfMonth, "day") ||
-        date.isAfter(lastDayOfMonth, "day") ||
-        date.isAfter(today, "day")
-      );
+    const isOutsideSelectedMonth =
+      date.isBefore(firstDayOfMonth, "day") ||
+      date.isAfter(lastDayOfMonth, "day");
+
+    if (isOutsideSelectedMonth) {
+      return true;
+    }
+
+    switch (mode) {
+      case "future":
+        return date.isBefore(today, "day");
+
+      case "past":
+      case undefined:
+        return date.isAfter(today, "day");
+
+      case "both":
+        return false;
+
+      default:
+        return date.isAfter(today, "day");
     }
   };
 
@@ -248,100 +252,133 @@ export const RNCalendarPicker: React.FC<CalendarModalProps> = ({
       statusBarTranslucent
       onRequestClose={closeAll}
     >
-      <TouchableWithoutFeedback onPress={closeAll}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
         <View style={styles.modalOverlay}>
-          <TouchableWithoutFeedback>
-            <View onLayout={handleLayout} style={styles.calendarModal}>
-              <View style={styles.dateWrapper}>
-                <View style={styles.header}>
-                  <Text style={styles.selectDateTxt}>Select Date</Text>
-                  <TouchableOpacity
-                    onPress={() => {
-                      closeOtherModal();
-                      onClose();
-                    }}
-                  >
-                    <Entypo name="cross" size={26} color={color.white} />
-                  </TouchableOpacity>
-                </View>
-                <View style={styles.selectedDate}>
-                  <Text style={styles.selectDateTxt}>
-                    {moment(selectedDates, "DD-MM-YYYY").format(
-                      "ddd DD MMM, YYYY"
-                    )}
+          {/* Backdrop: only this area dismisses the modal */}
+          <TouchableWithoutFeedback onPress={closeAll}>
+            <View
+              style={{
+                position: "absolute",
+                top: 0,
+                bottom: 0,
+                left: 0,
+                right: 0,
+              }}
+            />
+          </TouchableWithoutFeedback>
+
+          {/* Calendar card: NOT inside TouchableWithoutFeedback */}
+          <View onLayout={handleLayout} style={styles.calendarModal}>
+            <View style={styles.dateWrapper}>
+              <View style={styles.header}>
+                <Text style={styles.selectDateTxt}>Select Date</Text>
+
+                <TouchableOpacity
+                  onPress={() => {
+                    closeOtherModal();
+                    onClose();
+                  }}
+                >
+                  <Entypo name="cross" size={26} color={color.white} />
+                </TouchableOpacity>
+              </View>
+              <View style={styles.selectedDate}>
+                <Text style={styles.selectDateTxt}>
+                  {moment(selectedDates, "DD-MM-YYYY").format(
+                    "ddd DD MMM, YYYY",
+                  )}
+                </Text>
+              </View>
+
+              <View style={styles.pickerRow}>
+                <TouchableOpacity
+                  style={{ ...styles.picker, ...styles.padEnd }}
+                  onPress={handleMonthPickerToggle}
+                >
+                  <Text style={styles.pickerText}>
+                    {moment.months()[selectedMonth]}
                   </Text>
-                </View>
+                  <Icon
+                    name={
+                      isMonthPickerVisible
+                        ? "keyboard-arrow-up"
+                        : "keyboard-arrow-down"
+                    }
+                    size={responsiveFont(fontSize(20), fontSize(25))}
+                    color={color.white}
+                  />
+                </TouchableOpacity>
 
-                <View style={styles.pickerRow}>
-                  <TouchableOpacity
-                    style={{ ...styles.picker, ...styles.padEnd }}
-                    onPress={handleMonthPickerToggle}
-                  >
-                    <Text style={styles.pickerText}>
-                      {moment.months()[selectedMonth]}
-                    </Text>
-                    <Icon
-                      name={
-                        isMonthPickerVisible
-                          ? "keyboard-arrow-up"
-                          : "keyboard-arrow-down"
-                      }
-                      size={fontSize(20)}
-                      color={color.white}
-                    />
-                  </TouchableOpacity>
+                <TouchableOpacity
+                  style={{ ...styles.picker, ...styles.padStart }}
+                  onPress={handleYearPickerToggle}
+                >
+                  <Text style={styles.pickerText}>{selectedYear}</Text>
+                  <Icon
+                    name={
+                      isYearPickerVisible
+                        ? "keyboard-arrow-up"
+                        : "keyboard-arrow-down"
+                    }
+                    size={responsiveFont(fontSize(20), fontSize(25))}
+                    color={color.white}
+                  />
+                </TouchableOpacity>
+              </View>
 
-                  <TouchableOpacity
-                    style={{ ...styles.picker, ...styles.padStart }}
-                    onPress={handleYearPickerToggle}
-                  >
-                    <Text style={styles.pickerText}>{selectedYear}</Text>
-                    <Icon
-                      name={
-                        isYearPickerVisible
-                          ? "keyboard-arrow-up"
-                          : "keyboard-arrow-down"
-                      }
-                      size={fontSize(20)}
-                      color={color.white}
-                    />
-                  </TouchableOpacity>
-                </View>
-
-                {isMonthPickerVisible && (
-                  <ScrollView
-                    ref={monthScrollRef}
-                    style={[styles.dropdown, { width: viewWidth }]}
-                  >
-                    {moment.months().map((month, index) => (
+              {isMonthPickerVisible && (
+                <View style={[styles.dropdown, { width: viewWidth }]}>
+                  <FlatList
+                    ref={monthListRef}
+                    data={monthsData}
+                    keyExtractor={(item) => item.index.toString()}
+                    nestedScrollEnabled={true}
+                    keyboardShouldPersistTaps="handled"
+                    onScrollToIndexFailed={() => {}}
+                    getItemLayout={(_, index) => ({
+                      length: 45,
+                      offset: 45 * index,
+                      index,
+                    })}
+                    renderItem={({ item }) => (
                       <TouchableOpacity
-                        key={index}
-                        onPress={() => handleMonthChange(index)}
+                        key={item.index}
+                        onPress={() => handleMonthChange(item.index)}
                         style={[
                           styles.option,
-                          selectedMonth === index && styles.selectedOption,
+                          selectedMonth === item.index && styles.selectedOption,
                         ]}
                       >
                         <Text
                           style={[
                             styles.optionText,
-                            selectedMonth === index &&
+                            selectedMonth === item.index &&
                               styles.selectedOptionText,
                           ]}
                         >
-                          {month}
+                          {item.name}
                         </Text>
                       </TouchableOpacity>
-                    ))}
-                  </ScrollView>
-                )}
+                    )}
+                  />
+                </View>
+              )}
 
-                {isYearPickerVisible && (
-                  <ScrollView
-                    ref={yearScrollRef}
-                    style={[styles.dropdown, { width: viewWidth }]}
-                  >
-                    {yearList.map((year: any) => (
+              {isYearPickerVisible && (
+                <View style={[styles.dropdown, { width: viewWidth }]}>
+                  <FlatList
+                    ref={yearListRef}
+                    data={yearList}
+                    keyExtractor={(item) => item.toString()}
+                    nestedScrollEnabled={true}
+                    keyboardShouldPersistTaps="handled"
+                    onScrollToIndexFailed={() => {}}
+                    getItemLayout={(_, index) => ({
+                      length: 43,
+                      offset: 43 * index,
+                      index,
+                    })}
+                    renderItem={({ item: year }) => (
                       <TouchableOpacity
                         key={year}
                         onPress={() => handleYearChange(year)}
@@ -359,45 +396,47 @@ export const RNCalendarPicker: React.FC<CalendarModalProps> = ({
                           {year}
                         </Text>
                       </TouchableOpacity>
-                    ))}
-                  </ScrollView>
+                    )}
+                  />
+                </View>
+              )}
+            </View>
+            <View style={styles.calendar}>
+              <View style={styles.weekDays}>
+                {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
+                  (day) => (
+                    <View style={styles.weekDayContainer} key={day}>
+                      <Text style={styles.weekDayText}>{day}</Text>
+                    </View>
+                  ),
                 )}
               </View>
-              <View style={styles.calendar}>
-                <View style={styles.weekDays}>
-                  {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
-                    (day) => (
-                      <View style={styles.weekDayContainer} key={day}>
-                        <Text style={styles.weekDayText}>{day}</Text>
-                      </View>
-                    )
-                  )}
-                </View>
-                <FlatList
-                  data={daysData}
-                  numColumns={7}
-                  keyExtractor={(item) => item.format("YYYY-MM-DD")}
-                  renderItem={({ item }) => {
-                    const isCurrentDate = isToday(item);
+              <FlatList
+                data={daysData}
+                numColumns={7}
+                keyExtractor={(item) => item.format("YYYY-MM-DD")}
+                renderItem={({ item }) => {
+                  const isCurrentDate = isToday(item);
 
-                    return (
-                      <TouchableOpacity
+                  return (
+                    <TouchableOpacity
+                      style={styles.dateBox}
+                      onPress={() => {
+                        if (!isDateDisabled(item)) {
+                          onDateSelect(item);
+                          setIsMonthPickerVisible(false);
+                          setIsYearPickerVisible(false);
+                          onClose();
+                        }
+                      }}
+                      disabled={isDateDisabled(item)}
+                    >
+                      <View
                         style={[
-                          styles.dateBox,
-                          // isDateDisabled(item) && styles.disabledDateBox,
+                          styles.dateCircle,
                           isCurrentDate && styles.currentDateHighlight,
-                          isSelectedDate(item) == true &&
-                            styles.selectedDateBox,
+                          isSelectedDate(item) && styles.selectedDateBox,
                         ]}
-                        onPress={() => {
-                          if (!isDateDisabled(item)) {
-                            onDateSelect(item);
-                            setIsMonthPickerVisible(false);
-                            setIsYearPickerVisible(false);
-                            onClose();
-                          }
-                        }}
-                        disabled={isDateDisabled(item)}
                       >
                         <Text
                           style={[
@@ -408,15 +447,15 @@ export const RNCalendarPicker: React.FC<CalendarModalProps> = ({
                         >
                           {item.date()}
                         </Text>
-                      </TouchableOpacity>
-                    );
-                  }}
-                />
-              </View>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                }}
+              />
             </View>
-          </TouchableWithoutFeedback>
+          </View>
         </View>
-      </TouchableWithoutFeedback>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

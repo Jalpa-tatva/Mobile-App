@@ -26,19 +26,58 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>cydia</string>
+		<string>sileo</string>
+		<string>zbra</string>
+		<string>filza</string>
+		<string>undecimus</string>
+		<string>activator</string>
+	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
 		<false/>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
+		<key>NSPinnedDomains</key>
+    	<dict>
+        <key>epionecares.org</key>
+        	<dict>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+
+				<key>NSPinnedCAIdentities</key>
+				<array>
+					<dict>
+						<key>SPKI-SHA256-BASE64</key>
+						<string>OA8mugLiCzzNilvGUwo87EO1BpYlMd/6DmxbGSAeobY=</string>
+					</dict>
+					<dict>
+						<key>SPKI-SHA256-BASE64</key>
+						<string>s/tdAOmUzd8syaTuqfgGvFcn6DzA5Cmb+Vby1ST+U3Y=</string>
+					</dict>
+				</array>
+        	</dict>
+    	</dict>
 	</dict>
+	<key>RCTNewArchEnabled</key>
+	<true/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<false/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Epione Cares need your Face ID or fingerprint to securely log in</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Epione Cares needs your permission for upload profile and activity photo</string>
 	<key>NSDocumentsUsageDescription</key>
 	<string>Epione Cares need your permission to save documents.</string>
-	<key>NSFaceIDUsageDescription</key>
-	<string>Epione Cares need your Face ID or fingerprint to securely log in</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Epione Cares need your permission to playing downloaded audio.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
@@ -48,9 +87,7 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Epione Cares need your permission to use recognize speech</string>
 	<key>Privacy-Microphone Usage Description</key>
-	<string></string>
-	<key>RCTNewArchEnabled</key>
-	<true/>
+	<string/>
 	<key>UIAppFonts</key>
 	<array>
 		<string>AntDesign.ttf</string>
@@ -84,7 +121,6 @@
 	<array>
 		<string>fetch</string>
 		<string>remote-notification</string>
-		<string>bluetooth-peripheral</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>

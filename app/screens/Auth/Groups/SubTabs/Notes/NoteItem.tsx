@@ -8,25 +8,31 @@ import {
   FlatList,
   TouchableOpacity,
 } from "react-native";
-import { Loader } from "@components/index";
+import { Loader } from "@app/Components/index";
 
-import { color, font, fontSize } from "@theme/index";
-import { assets } from "../../../../../../assets/images/index";
+import { color, font, fontSize } from "@app/Theme/index";
+import { assets } from "../../../../../../Assets/images/index";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
-import { getTaskFolderDetails } from "@app/services/api/groups";
+import { getTaskFolderDetails } from "@app/Services/Api/Groups";
 export interface NoteProps {
-  uniqueId: string;
-  folderId: string;
+  readonly uniqueId: string;
+  readonly folderId: string;
+  readonly description: string;
+  readonly taskCount: number;
+  readonly arrowIcon: string;
+  readonly onPress: () => void;
+  readonly onPressDetails: Function;
+  readonly IsOpen: boolean;
+}
+
+interface ItemProp {
+  id: string;
+  taskId: string;
   description: string;
-  taskCount: number;
-  arrowIcon: string;
-  onPress: () => void;
-  onPressDetails: Function;
-  IsOpen: boolean;
 }
 
 export function NoteItem(props: NoteProps) {
-  const [noteDetailsList, setNoteDetailsList] = useState([]);
+  const [noteDetailsList, setNoteDetailsList] = useState<ItemProp[]>([]);
   const [isMoreLoader, setIsMoreLoader] = useState(false);
 
   useEffect(() => {
@@ -35,10 +41,10 @@ export function NoteItem(props: NoteProps) {
     }
   }, [props.IsOpen]);
 
-  const callNoteDetailsApi = async () => {
+  const callNoteDetailsApi = () => {
     setNoteDetailsList([]);
     setIsMoreLoader(true);
-    await getTaskFolderDetails(props.uniqueId, props.folderId)
+    getTaskFolderDetails(props.uniqueId, props.folderId)
       .then((res) => {
         setIsMoreLoader(false);
         if (res.data && res.data.length > 0) {
@@ -94,7 +100,13 @@ export function NoteItem(props: NoteProps) {
             showsVerticalScrollIndicator={false}
             style={styles.fullFlex}
             keyExtractor={(item) => item.id}
-            renderItem={({ item, index }) => {
+            renderItem={({
+              item,
+              index,
+            }: {
+              item: ItemProp;
+              index: number;
+            }) => {
               return (
                 <TouchableOpacity
                   style={styles.RawSubContainer}

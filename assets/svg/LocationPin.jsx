@@ -1,4 +1,4 @@
-import {fontSize} from '@app/theme/fontSize';
+import {fontSize} from '@app/Theme/fontSize';
 import React from 'react';
 import Svg, {G, Path} from 'react-native-svg';
 

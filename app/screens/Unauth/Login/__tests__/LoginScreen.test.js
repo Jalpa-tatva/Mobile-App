@@ -3,7 +3,7 @@ import { render, fireEvent,waitFor } from '@testing-library/react-native';
 import {LoginScreen} from '../LoginScreen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act } from 'react-test-renderer';
-import * as Authapi from '@services/api/auth';
+import * as Authapi from '@app/Services/Api/Auth';
 import { BackHandler } from 'react-native';
 import InAppBrowser from 'react-native-inappbrowser-reborn';
 

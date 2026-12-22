@@ -4,13 +4,21 @@ import {
   StyleSheet,
   TextStyle,
   ViewStyle,
-} from 'react-native';
-import {fontSize, color, font} from '@app/theme';
-import styleConfig from '@app/theme/styleConfig';
+} from "react-native";
+import {
+  fontSize,
+  color,
+  font,
+  isTablet,
+  horizontalScale,
+  verticalScale,
+} from "@app/Theme";
+import styleConfig from "@app/Theme/styleConfig";
 
 export const FullContainer: ViewStyle = {
   flex: 1,
   backgroundColor: color.white,
+  paddingHorizontal: isTablet ? horizontalScale(20) : 10,
 };
 
 export const ScreenContainer: ViewStyle = {
@@ -18,18 +26,18 @@ export const ScreenContainer: ViewStyle = {
 };
 
 export const TopImageContainer: ViewStyle = {
-  alignItems: 'center',
+  alignItems: "center",
   marginBottom: 24,
   marginTop: -10,
   backgroundColor: color.white,
 };
 export const TopImageContainer1: ViewStyle = {
-  alignItems: 'center',
+  alignItems: "center",
   marginBottom: 24,
-  marginTop: Platform.OS == 'ios' ? fontSize(7) : fontSize(5),
+  marginTop: Platform.OS == "ios" ? fontSize(7) : fontSize(5),
   backgroundColor: color.white,
-  justifyContent: 'center',
-  height: fontSize(250),
+  justifyContent: "center",
+  height: isTablet ? verticalScale(200) : verticalScale(250),
 };
 
 export const LogoIcon1: ImageStyle = {
@@ -45,11 +53,11 @@ export const LogoIcon: ImageStyle = {
 
 export const TitleContainer: ViewStyle = {
   marginBottom: 24,
-  paddingHorizontal: 20,
+  paddingHorizontal: horizontalScale(10),
 };
 
 export const TitleText: TextStyle = {
-  fontSize: fontSize(24),
+  fontSize: isTablet ? fontSize(22) : fontSize(24),
   fontFamily: font.Poppins_Bold,
   color: color.secondary,
 };
@@ -65,7 +73,7 @@ export const LableText: TextStyle = {
 
 export const ButtonContainer: ViewStyle = {
   borderRadius: fontSize(6),
-  height: fontSize(45),
+  height: verticalScale(42),
   marginTop: 25,
   padding: 10,
   backgroundColor: color.secondary,
@@ -79,9 +87,9 @@ export const BottonTitle: TextStyle = {
 };
 
 export const CountryBody: ViewStyle = {
-  width: '100%',
-  flexDirection: 'row',
-  alignItems: 'center',
+  width: "100%",
+  flexDirection: "row",
+  alignItems: "center",
   backgroundColor: color.white,
   borderWidth: fontSize(0.5),
   borderColor: color.border,
@@ -93,19 +101,19 @@ export const CountryBody: ViewStyle = {
 };
 
 export const CountryText: ViewStyle = {
-  flexDirection: 'row',
-  alignItems: 'center',
+  flexDirection: "row",
+  alignItems: "center",
 };
 export const CountryIcon: ImageStyle = {
   height: fontSize(20),
   width: fontSize(20),
   marginRight: 10,
-  resizeMode: 'contain',
+  resizeMode: "contain",
 };
 export const CheckboxContainer: ViewStyle = {
   marginVertical: 25,
-  flexDirection: 'row',
-  alignItems: 'center',
+  flexDirection: "row",
+  alignItems: "center",
 };
 
 export const BottomTextLeft: TextStyle = {
@@ -122,17 +130,32 @@ export const BottomTextRight: TextStyle = {
 
 export const styles = StyleSheet.create({
   spaceBoth: {
-    paddingHorizontal: 20,
+    paddingHorizontal: isTablet ? horizontalScale(20) : horizontalScale(10),
+  },
+  inputWrapper: {
+    backgroundColor: color.whiteOld,
   },
   spaceETop: {
     marginTop: 8,
   },
+  responsiveView: {
+    width: "70%",
+    alignSelf: "center",
+  },
+  selectedCty: {
+    color: color.palette.black,
+    fontSize: fontSize(13),
+    fontFamily: font.Poppins_Regular,
+  },
   forthBottom: {
     marginBottom: 4,
+    color: color.palette.black,
+    fontSize: fontSize(14),
+    fontFamily: font.Poppins_Medium,
   },
   spaceRight: {
     marginRight: fontSize(9),
-    bottom:2
+    bottom: 2,
   },
   wrapper: {
     width: undefined,

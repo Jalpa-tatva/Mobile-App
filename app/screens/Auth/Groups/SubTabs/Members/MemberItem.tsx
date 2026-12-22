@@ -6,16 +6,14 @@ import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import Snackbar from "react-native-snackbar";
 
 // Components & Context
-import { color, font, fontSize } from "@theme/index";
-import ShowImage from "@app/components/FastImage/ShowImage";
-import styleConfig from "@app/theme/styleConfig";
-
+import { color, font, fontSize } from "@app/Theme/index";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 /**
  * MembersProps
  */
 export interface MembersProps {
   connectionName: string;
-  role: string;
+  role: string | boolean;
   memberList: any;
   isMainOwner: boolean;
   setMemberList: Function;
@@ -60,7 +58,7 @@ const getRolepower = (props) => {
  */
 export const MemberItem = memo((props: MembersProps) => {
   useEffect(() => {
-    props.checkLoginUser;
+    props.checkLoginUser();
   }, []);
 
   return (
@@ -84,7 +82,7 @@ export const MemberItem = memo((props: MembersProps) => {
 
           <View style={styles.roleWrapper}>
             {props?.role && <Text style={styles.roleLbl}>{props?.role}</Text>}
-            {props.isPending == "true" && (
+            {props?.isPending == "true" && (
               <TouchableOpacity
                 style={styles.ApprovalWrapper}
                 onPress={props.onPressPending}
@@ -158,10 +156,9 @@ const styles = StyleSheet.create({
   },
   ApprovalWrapper: {
     paddingHorizontal: fontSize(5),
-    height: styleConfig?.isAndroid ? fontSize(20) : fontSize(22),
+    height: fontSize(25),
     justifyContent: "center",
     alignItems: "center",
-    // paddingVertical: styleConfig?.isAndroid ? fontSize(1) : fontSize(2),
     borderRadius: fontSize(3),
     backgroundColor: color.palette.orange,
   },

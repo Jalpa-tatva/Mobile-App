@@ -1,16 +1,24 @@
-import { font, fontSize } from "@app/theme";
+import { font, fontSize, responsiveFont } from "@app/Theme";
 import { StyleSheet } from "react-native";
-import { color } from "../../theme/color";
+import { color } from "@app/Theme/color";
 
 export const styles = StyleSheet.create({
   wrapper: {
-    height: 42,
-    borderWidth: fontSize(0.8),
-    borderRadius: 4,
-    flex: 1,
-    backgroundColor: color.white,
-
-    marginTop: 5,
+    minHeight: fontSize(45),
+    borderWidth: 1,
+    borderRadius: 5,
+    marginTop: responsiveFont(fontSize(5), fontSize(9)),
+    flexDirection: "row",
+    backgroundColor: color.searchBoxGrey,
+  },
+  textareaWrapper: {
+    paddingTop: 5,
+    paddingBottom: 5,
+    minHeight: 150,
+    borderWidth: 1,
+    borderRadius: 5,
+    alignItems: "flex-start",
+    backgroundColor: color.searchBoxGrey,
   },
   alignContent: {
     flexDirection: "row",
@@ -23,13 +31,15 @@ export const styles = StyleSheet.create({
 
   textInput: {
     flex: 1,
-    //width: '100%',
-    alignSelf: "stretch",
     color: color.palette.black,
-    paddingHorizontal: 5,
-    fontSize: fontSize(13),
     fontFamily: font.Poppins_Regular,
-    paddingVertical: fontSize(2),
+    // paddingVertical: 0,
+    textAlignVertical: "center", // Android
+    fontSize: fontSize(14),
+    paddingHorizontal: 10,
+  },
+  removeBorder: {
+    borderWidth: 0,
   },
 
   titleLabel: {
@@ -41,12 +51,13 @@ export const styles = StyleSheet.create({
   error: {
     color: color.red,
     paddingTop: 4,
-    fontSize: 12,
+    fontFamily: font.Poppins_Regular,
+    fontSize: fontSize(12),
   },
   leftIconStyle: {
     height: fontSize(18),
     width: fontSize(18),
-    marginHorizontal: 6,
     resizeMode: "contain",
+    marginLeft: fontSize(5),
   },
 });

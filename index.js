@@ -9,7 +9,7 @@ import notifee, { AndroidImportance } from "@notifee/react-native";
 import App from "./app/app.tsx";
 import { name as appName } from "./app.json";
 import { Provider } from "react-redux";
-import store, { persistor } from "./app/redux/store/store.ts";
+import store, { persistor } from "./app/Redux/Store/store";
 import { PersistGate } from "redux-persist/integration/react";
 
 async function createNotificationChannel() {
@@ -31,12 +31,18 @@ async function createNotificationChannel() {
 messaging().setBackgroundMessageHandler(async (remoteMessage) => {
   console.log("Background message received:", remoteMessage);
 
+  //  CRITICAL FIX: skip if notification payload exists
+  if (remoteMessage.notification) {
+    return;
+  }
+
   await notifee.displayNotification({
-    title: remoteMessage.notification?.title,
-    body: remoteMessage.notification?.body,
+    title: remoteMessage?.data?.title,
+    body: remoteMessage?.data?.body,
     android: {
       channelId: "epione",
       pressAction: { id: "default" },
+      smallIcon: "ic_launcher",
     },
     data: remoteMessage.data,
   });

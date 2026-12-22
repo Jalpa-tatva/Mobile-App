@@ -3,31 +3,27 @@ import { View, Text, FlatList, TouchableOpacity } from "react-native";
 
 // Import external libraries
 import { observer } from "mobx-react-lite";
-import * as Keychain from "react-native-keychain";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import I18n from "i18n-js";
 import { useDrawerStatus } from "@react-navigation/drawer";
-import Config from "react-native-config";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import DeviceInfo from "react-native-device-info";
 import messaging from "@react-native-firebase/messaging";
+import DeviceInfo from "react-native-device-info";
 
 // import custom function
 import { CustomDrawerItem } from "./CustomDrawerItem";
-import { AlertBox } from "@app/components";
-import { MODULES } from "@app/constants";
-import ShowImage from "@app/components/FastImage/ShowImage";
-import { useRedux } from "@app/redux/hooks";
-import { content } from "@app/utils/string";
-import { drawerStatus } from "@app/redux/reducer/drawerStatusReducer";
-import { tabStatus } from "@app/redux/reducer/activeTabReducer";
+import { AlertBox } from "@app/Components";
+import { MODULES, TABS } from "@app/Constants";
+import ShowImage from "@app/Components/FastImage/ShowImage";
+import { useRedux } from "@app/Redux/hooks";
+import { content } from "@app/Utils/String";
+import { drawerStatus } from "@app/Redux/Reducer/DrawerStatusReducer";
+import { tabStatus } from "@app/Redux/Reducer/ActiveTabReducer";
 import useAppNavigation from "../navigation";
-import store, { persistor } from "@app/redux/store/store";
+import store, { persistor } from "@app/Redux/Store/store";
 
 // import custom styling & utils
-import styleConfig from "@app/theme/styleConfig";
-import { color, fontSize } from "@app/theme";
-import { styles } from "@app/components/loader/styles";
+import { color, fontSize } from "@app/Theme";
+import { styles } from "@app/Components/Loader/styles";
 import {
   FULL,
   CONTAINER,
@@ -41,12 +37,13 @@ import {
   ProfileDrawerImage,
   style,
 } from "./CustomDrawerStyle";
-import { AntDesign } from "@app/utils/icons/VectorIcons";
+import { AntDesign } from "@app/Utils/Icons/VectorIcons";
 import {
   drawer_icons,
   DRAWER_NAVIGATION_CONFIG,
-} from "@app/utils/NavigationConfigJson";
+} from "@app/Utils/NavigationConfigJson";
 import TextTicker from "react-native-text-ticker";
+import { translate } from "@app/I18n";
 
 /**
  *  CustomDrawer
@@ -67,20 +64,21 @@ export const CustomDrawer = observer(function CustomDrawer() {
   const userName = `${profile_detail?.firstName} ${profile_detail?.lastName}`;
   const [alert, setAlert] = useState(false);
   const enabledDrawerMenus = dynamic_tab?.drawer_menu?.filter(
-    (tab) => tab.enable
+    (tab) => tab.enable,
   );
+
   const [list, setList] = useState(
     enabledDrawerMenus.map((item) => ({
       id: item.id,
       selected: false,
       title: item.title,
       icon: drawer_icons[item.title],
-    }))
+    })),
   );
 
   useEffect(() => {
     const enabledDrawerMenus = dynamic_tab?.drawer_menu?.filter(
-      (tab) => tab.enable
+      (tab) => tab.enable,
     );
 
     const updatedList = enabledDrawerMenus?.map((item, index) => ({
@@ -111,7 +109,7 @@ export const CustomDrawer = observer(function CustomDrawer() {
       prev.map((item) => ({
         ...item,
         selected: item.id === tab_status?.id,
-      }))
+      })),
     );
   }, [tab_status]);
 
@@ -127,7 +125,7 @@ export const CustomDrawer = observer(function CustomDrawer() {
     if (!config) return;
 
     if (config.type === "replace") {
-      navigation.replace(config.route);
+      navigation.replace((config as any).route);
       return;
     }
 
@@ -138,10 +136,13 @@ export const CustomDrawer = observer(function CustomDrawer() {
     }
   };
   const renderRaw = (item, index) => {
+    const tabLabels = {
+      [TABS.ContactUs]: translate("AppDrawer.ContactUs"),
+    };
     return (
       <CustomDrawerItem
         key={index}
-        title={item?.title}
+        title={tabLabels[item?.title] || item?.title}
         selected={item?.selected}
         icon={item?.icon}
         onPress={() => {
@@ -171,29 +172,22 @@ export const CustomDrawer = observer(function CustomDrawer() {
   const removeToken = async () => {
     await messaging().deleteToken();
   };
+
   const logOut = () => {
     setAlert(false);
     setTimeout(() => {
       store.dispatch({ type: I18n.t("profile.resetApp") }); // clears Redux store
-      persistor.purge();
-      removeToken();
-      AsyncStorage.multiRemove(["@LoginUser", "fcmtoken"]);
+      void persistor.purge();
+      void removeToken();
+      void AsyncStorage.multiRemove(["@LoginUser"]);
       navigation.replace(MODULES.Splash);
     }, 1000);
   };
 
-  const resetPassword = async () => {
-    await Keychain.resetInternetCredentials(Config.BASE_URL as any);
-  };
-
-  const insets = useSafeAreaInsets();
-  const iphoneTopSpace = insets?.top >= 50 ? fontSize(34) : fontSize(28);
-  const spaceTop = styleConfig?.isAndroid ? 0 : iphoneTopSpace;
-
   return (
     <View style={FULL}>
       <View style={CONTAINER}>
-        <View style={[TOP_CONTAINER, { paddingTop: spaceTop }]}>
+        <View style={[TOP_CONTAINER]}>
           <View style={ICON_CONTAINER}>
             <ShowImage
               url={login_detail.userImageUrl}
@@ -202,9 +196,7 @@ export const CustomDrawer = observer(function CustomDrawer() {
           </View>
 
           <View style={DETAILS_CONTAINER}>
-            <Text style={NAME_TEXT}>
-              {userName !== "undefined undefined" ? userName : "No userName"}
-            </Text>
+            <Text style={NAME_TEXT}>{userName ?? "No userName"}</Text>
 
             <TextTicker
               style={EMAIL_TEXT}
@@ -214,9 +206,7 @@ export const CustomDrawer = observer(function CustomDrawer() {
               repeatSpacer={50}
               marqueeDelay={1000}
             >
-              {login_detail?.email !== "undefined"
-                ? login_detail?.email
-                : "No userEmail"}
+              {login_detail?.email ?? "No userEmail"}
             </TextTicker>
           </View>
         </View>
@@ -224,7 +214,7 @@ export const CustomDrawer = observer(function CustomDrawer() {
         <View style={LIST_CONTAINER}>
           <FlatList
             data={list}
-            scrollEnabled={false}
+            scrollEnabled={true}
             renderItem={({ item, index }) => renderRaw(item, index)}
             showsVerticalScrollIndicator={false}
             style={LIST_WRAPPER}

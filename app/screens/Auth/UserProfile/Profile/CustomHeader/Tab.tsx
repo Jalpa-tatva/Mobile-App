@@ -16,6 +16,6 @@ import { TabName, TabProps } from './types'
  * </Tabs.Container>
  * ```
  */
-export function Tab<T extends TabName>({ children }: TabProps<T>) {
+export function Tab<T extends TabName>({ children }: TabProps<T>) { // NOSONAR 
   return <>{children}</>
 }

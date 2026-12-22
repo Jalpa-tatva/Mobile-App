@@ -4,7 +4,6 @@ import {
   PartialState,
   NavigationState,
   NavigationContainerRef,
-  ParamListBase,
 } from "@react-navigation/native";
 
 export const RootNavigation = {
@@ -19,12 +18,12 @@ export const RootNavigation = {
 };
 
 export const setRootNavigation = (
-  ref: React.RefObject<NavigationContainerRef<ParamListBase>>
+  ref: React.RefObject<NavigationContainerRef<any> | null>,
 ) => {
   for (const method in RootNavigation) {
-    RootNavigation[method] = (...args: any) => {
+    (RootNavigation as Record<string, any>)[method] = (...args: any) => {
       if (ref.current) {
-        return ref.current[method](...args);
+        return (ref.current as any)[method](...args);
       }
     };
   }
@@ -34,9 +33,11 @@ export const setRootNavigation = (
  * Gets the current screen from any navigation state.
  */
 export function getActiveRouteName(
-  state: NavigationState | PartialState<NavigationState>
+  state?: NavigationState | PartialState<NavigationState>,
 ) {
-  const route = state.routes[state.index];
+  if (!state) return "";
+  const route = (state as any).routes?.[(state as any).index ?? 0];
+  if (!route) return "";
 
   // Found the active route -- return the name
   if (!route.state) return route.name;
@@ -50,8 +51,8 @@ export function getActiveRouteName(
  * the navigation or allows exiting the app.
  */
 export function useBackButtonHandler(
-  ref: React.RefObject<NavigationContainerRef<ParamListBase>>,
-  canExit: (routeName: string) => boolean
+  ref: React.RefObject<NavigationContainerRef<any> | null>,
+  canExit: (routeName: string) => boolean,
 ) {
   const canExitRef = useRef(canExit);
 
@@ -90,7 +91,7 @@ export function useBackButtonHandler(
     // Subscribe when we come to life
     const backHandler = BackHandler.addEventListener(
       "hardwareBackPress",
-      onBackPress
+      onBackPress,
     );
 
     // Unsubscribe when we're done
@@ -134,7 +135,7 @@ export function useNavigationPersistence(storage: any, persistenceKey: string) {
   };
 
   useEffect(() => {
-    if (isRestoringNavigationState) restoreState();
+    if (isRestoringNavigationState) void restoreState();
   }, [isRestoringNavigationState]);
 
   return { onNavigationStateChange, restoreState, initialNavigationState };

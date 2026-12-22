@@ -4,25 +4,25 @@ import {
   ImageStyle,
   Platform,
   StyleSheet,
-} from 'react-native';
-import {color, font, spacing, fontSize} from '@theme/index';
-import styleConfig from '@app/theme/styleConfig';
+} from "react-native";
+import { color, font, spacing, fontSize } from "@app/Theme/index";
+import styleConfig from "@app/Theme/styleConfig";
 
-export const FULL: ViewStyle = {flex: 1, backgroundColor: color.secondary};
+export const FULL: ViewStyle = { flex: 1, backgroundColor: color.secondary };
 export const HEADERTOP: ViewStyle = {
-  alignItems: 'center',
-  justifyContent: 'center',
+  alignItems: "center",
+  justifyContent: "center",
   backgroundColor: color.secondary,
 };
 export const BODY: ViewStyle = {
-  width: '100%',
-  height: '88%',
+  width: "100%",
+  height: "88%",
   flex: 1,
   backgroundColor: color.white,
-  marginTop: Platform.OS === 'android' ? '-1%' : '-3%',
+  marginTop: Platform.OS === "android" ? "-1%" : "-3%",
   borderTopLeftRadius: 30,
   borderTopRightRadius: 30,
-  alignItems: 'center',
+  alignItems: "center",
 };
 
 export const ActionText: TextStyle = {
@@ -33,34 +33,34 @@ export const ActionText: TextStyle = {
 };
 
 export const ActionButtonWrapper: ViewStyle = {
-  position: 'absolute',
+  position: "absolute",
   bottom: 20,
   right: 20,
-  alignItems: 'center',
-  justifyContent: 'center',
+  alignItems: "center",
+  justifyContent: "center",
 };
 
 export const RawContainerMainItem: ViewStyle = {
   backgroundColor: color.white,
-  width: '90%',
+  width: "90%",
   marginTop: 10,
   paddingVertical: 8,
   borderRadius: 10,
-  alignItems: 'center',
-  alignSelf: 'center',
-  shadowColor: '#000000',
-  shadowOffset: {width: 0, height: 0.5},
+  alignItems: "center",
+  alignSelf: "center",
+  shadowColor: "#000000",
+  shadowOffset: { width: 0, height: 0.5 },
   shadowOpacity: 0.5,
   shadowRadius: 3,
   elevation: 3,
 };
 export const RawContainer: ViewStyle = {
   backgroundColor: color.white,
-  width: '100%',
-  alignItems: 'center',
+  width: "100%",
+  alignItems: "center",
   marginVertical: 2,
   paddingVertical: 2,
-  flexDirection: 'row',
+  flexDirection: "row",
 };
 export const ImageWrapper: ImageStyle = {
   marginHorizontal: fontSize(10),
@@ -69,7 +69,7 @@ export const ImageWrapper: ImageStyle = {
 };
 
 export const TextContainer: ViewStyle = {
-  justifyContent: 'center',
+  justifyContent: "center",
   flex: 1,
 };
 
@@ -97,7 +97,7 @@ export const spaceLeft: TextStyle = {
   fontSize: fontSize(12),
   color: color.palette.darkGray,
   fontFamily: font.Poppins_Medium,
-  paddingLeft: fontSize(3),
+  paddingLeft: fontSize(5),
   flex: 1,
 };
 
@@ -110,24 +110,24 @@ export const TitleUpdate: TextStyle = {
 export const HeadContainer: ViewStyle = {
   marginTop: 30,
   marginLeft: 30,
-  flexDirection: 'row',
+  flexDirection: "row",
 };
 export const DetailsContainer: ViewStyle = {
   marginTop: fontSize(15),
   backgroundColor: color.white,
   // width: '%',
-  width: '95%',
+  width: "95%",
   marginHorizontal: styleConfig?.isAndroid ? fontSize(4) : fontSize(10),
   paddingVertical: 8,
   borderRadius: 12,
   // paddingHorizontal: 10,
   flex: 1,
-  alignSelf: 'center',
+  alignSelf: "center",
 };
 export const UnpairContainer: ViewStyle = {
   backgroundColor: color.palette.blackSecondary,
-  alignItems: 'center',
-  justifyContent: 'center',
+  alignItems: "center",
+  justifyContent: "center",
   borderRadius: 10,
   marginHorizontal: 10,
   paddingVertical: 4,
@@ -137,16 +137,16 @@ export const UnpairContainer: ViewStyle = {
 export const loginButtonContainer: ViewStyle = {
   borderRadius: fontSize(24),
   height: fontSize(45),
-  width: '100%',
+  width: "100%",
   marginTop: 25,
   padding: 10,
   backgroundColor: color.secondary,
 };
 export const scanContainer: ViewStyle = {
   zIndex: 1,
-  position: 'absolute',
-  width: '100%',
-  alignItems: 'center',
+  position: "absolute",
+  width: "100%",
+  alignItems: "center",
   bottom: 20,
 };
 
@@ -161,26 +161,26 @@ export const BottonCloseTitle: TextStyle = {
   fontSize: fontSize(16),
 };
 export const ImageSheetWrapper: ViewStyle = {
-  height: '80%',
-  justifyContent: 'center',
-  alignItems: 'center',
-  flexDirection: 'row',
+  height: "80%",
+  justifyContent: "center",
+  alignItems: "center",
+  flexDirection: "row",
   paddingHorizontal: 20,
   backgroundColor: color.imagebg,
 };
 
 export const SheetWrapper: ViewStyle = {
-  alignItems: 'center',
-  justifyContent: 'center',
+  alignItems: "center",
+  justifyContent: "center",
 };
 
 export const WrapperContainer: ViewStyle = {
-  flexDirection: 'row',
-  width: '80%',
+  flexDirection: "row",
+  width: "80%",
   height: 50,
-  alignItems: 'center',
-  alignSelf: 'center',
-  justifyContent: 'center',
+  alignItems: "center",
+  alignSelf: "center",
+  justifyContent: "center",
   backgroundColor: color.palette.black,
   marginBottom: 10,
   borderRadius: 10,
@@ -188,7 +188,7 @@ export const WrapperContainer: ViewStyle = {
 };
 
 export const ButtonSheetTitle: TextStyle = {
-  width: '100%',
+  width: "100%",
   fontFamily: font.Poppins_Medium,
   color: color.palette.white,
   fontSize: fontSize(16),
@@ -202,13 +202,14 @@ export const OverLayButtonText: TextStyle = {
 };
 
 export const OverLayButtonContainerCencel: ViewStyle = {
-  alignItems: 'center',
-  justifyContent: 'center',
+  alignItems: "center",
+  justifyContent: "center",
   paddingVertical: 10,
 };
 
 export const BottomlWrapperMain: ViewStyle = {
   paddingVertical: 5,
+  paddingHorizontal: 10,
   // width: '98%',
 };
 export const DetailActionsSpace: ViewStyle = {
@@ -229,7 +230,7 @@ export const StyleWrapper: ViewStyle = {
   marginTop: fontSize(5),
 };
 export const DetailActions: ViewStyle = {
-  flexDirection: 'row',
+  flexDirection: "row",
 };
 export const MainWrapper: ViewStyle = {
   // flex: 1,
@@ -237,7 +238,7 @@ export const MainWrapper: ViewStyle = {
   borderColor: color.palette.lightGrey,
   borderWidth: fontSize(0.5),
   borderRadius: fontSize(10),
-  shadowColor: '#000',
+  shadowColor: "#000",
   shadowOffset: {
     width: 0,
     height: 3,
@@ -257,15 +258,15 @@ export const MainWrapper: ViewStyle = {
   // backgroundColor: 'pink',
 };
 export const DateWrapper: ViewStyle = {
-  flexDirection: 'row',
-  alignItems: 'center',
+  flexDirection: "row",
+  alignItems: "center",
   marginTop: fontSize(12),
   marginLeft: fontSize(2),
   // alignSelf: 'center',
 };
 export const SpaceLeftMain: ViewStyle = {
   paddingRight: fontSize(5),
-  alignContent: 'center',
+  alignContent: "center",
 };
 export const profileStyle: ImageStyle = {
   // alignSelf: 'center',
@@ -286,24 +287,24 @@ export const ImageBg: ViewStyle = {
   // marginLeft: fontSize(10),
 };
 export const EventImageWrapper: ViewStyle = {
-  width: '100%',
+  width: "100%",
   height: fontSize(200),
   borderRadius: fontSize(10),
-  justifyContent: 'center',
+  justifyContent: "center",
   backgroundColor: color.imagebg,
 };
 
 export const EventImageStyle: ImageStyle = {
-  alignSelf: 'center',
-  width: '100%',
+  alignSelf: "center",
+  width: "100%",
   height: fontSize(200),
   borderRadius: 10,
-  resizeMode: 'stretch',
+  resizeMode: "stretch",
 };
 export const sub1ContainerStyle: ViewStyle = {
   // width: '100%',
   // paddingHorizontal: '2%',
-  flexDirection: 'row',
+  flexDirection: "row",
   // // borderBottomWidth: 1,
   // alignSelf: 'center',
   // alignContent: 'center',
@@ -313,50 +314,51 @@ export const sub1ContainerStyle: ViewStyle = {
   // borderRadius: fontSize(5),
   // marginTop: fontSize(20),
   padding: fontSize(6),
+  marginHorizontal: 10,
   // borderBottomColor: color.linecolor,
 };
 export const Srollsub1ContainerStyle: ViewStyle = {
-  width: '100%',
-  paddingHorizontal: '2%',
-  flexDirection: 'row',
+  width: "100%",
+  paddingHorizontal: "2%",
+  flexDirection: "row",
   borderBottomWidth: 1,
 };
 export const URLStyle: ViewStyle = {
-  width: '100%',
-  paddingHorizontal: '2%',
-  flexDirection: 'row',
-  alignSelf: 'center',
-  alignContent: 'center',
-  alignItems: 'center',
-  paddingVertical: '5%',
+  width: "100%",
+  paddingHorizontal: "2%",
+  flexDirection: "row",
+  alignSelf: "center",
+  alignContent: "center",
+  alignItems: "center",
+  paddingVertical: "5%",
 };
 
 export const ButtonImage: ViewStyle = {
   height: 50,
-  alignSelf: 'center',
-  position: 'absolute',
+  alignSelf: "center",
+  position: "absolute",
   bottom: 24,
   right: 6,
-  flexDirection: 'row',
+  flexDirection: "row",
   padding: 8,
 };
 export const titleStyle: ViewStyle = {
   // flex: 3.3,
-  justifyContent: 'center',
+  justifyContent: "center",
 };
 export const userDetail: ViewStyle = {
-  justifyContent: 'center',
+  justifyContent: "center",
   // marginTop: fontSize(10),
   paddingLeft: fontSize(5),
   flex: 1,
 };
 export const locationWrapper: ViewStyle = {
   marginLeft: fontSize(8),
-  flexDirection: 'row',
+  flexDirection: "row",
   // alignItems: 'center',
   paddingTop: fontSize(3),
   marginRight: fontSize(5),
-  alignItems:'center'
+  // alignItems: "center",
 };
 export const textStyle: TextStyle = {
   fontSize: fontSize(17),
@@ -366,7 +368,7 @@ export const textStyle: TextStyle = {
   fontFamily: font.Poppins_Medium,
 };
 export const titleWrapper: ViewStyle = {
-  flexDirection: 'row',
+  flexDirection: "row",
   paddingRight: 5,
   marginTop: fontSize(30),
 };
@@ -374,6 +376,7 @@ export const titleMainWrapper: ViewStyle = {
   // flexDirection: 'row',
   paddingRight: 5,
   marginTop: fontSize(10),
+  paddingHorizontal: 10,
 };
 export const text1Style: TextStyle = {
   fontSize: fontSize(12),
@@ -407,7 +410,7 @@ export const CLoseBottonTitle: TextStyle = {
 };
 
 export const overlay: ViewStyle = {
-  width: '90%',
+  width: "90%",
   borderRadius: 25,
   padding: 10,
   paddingVertical: 20,
@@ -424,23 +427,23 @@ export const MainOverLayContainer: ViewStyle = {
 };
 export const OverLayRowContainer: ViewStyle = {
   marginVertical: 10,
-  flexDirection: 'row',
+  flexDirection: "row",
 };
 export const OverLayTitleContainer: ViewStyle = {
-  justifyContent: 'center',
+  justifyContent: "center",
   flexGrow: 1,
-  alignSelf: 'center',
+  alignSelf: "center",
 };
 export const OverTitle: TextStyle = {
   color: color.palette.blackSecondary,
   fontSize: fontSize(20),
   fontFamily: font.Poppins_Bold,
   paddingBottom: 3,
-  width: '90%',
+  width: "90%",
 };
 
 export const OverLayRowContainer1: ViewStyle = {
-  flexDirection: 'row',
+  flexDirection: "row",
   marginVertical: 15,
   backgroundColor: color.palette.darkGray,
   borderRadius: 10,
@@ -453,24 +456,24 @@ export const OverLayText: TextStyle = {
   fontSize: fontSize(14),
   fontFamily: font.Poppins_Regular,
   paddingLeft: 5,
-  width: '90%',
+  width: "90%",
 };
 
 export const OverLayInputContainer: ViewStyle = {
-  width: '100%',
+  width: "100%",
   marginTop: -10,
   marginHorizontal: -20,
   backgroundColor: color.palette.lightGrey,
-  alignItems: 'center',
-  alignSelf: 'center',
+  alignItems: "center",
+  alignSelf: "center",
   borderRadius: 10,
 };
 
 export const TagContainer: ViewStyle = {
-  width: '100%',
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'center',
+  width: "100%",
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "center",
   backgroundColor: color.white,
 };
 
@@ -479,7 +482,7 @@ export const TextInputs: TextStyle = {
   fontSize: fontSize(14),
   fontFamily: font.Poppins_Medium,
   borderWidth: 1,
-  width: '100%',
+  width: "100%",
   height: fontSize(140),
   marginBottom: 3,
   borderColor: color.trans,
@@ -491,14 +494,14 @@ export const TextInputs: TextStyle = {
 };
 
 export const OverLayButtonContainer1: ViewStyle = {
-  justifyContent: 'center',
-  alignItems: 'center',
+  justifyContent: "center",
+  alignItems: "center",
   marginTop: 20,
 };
 
 export const styles = StyleSheet.create({
   msgTitleStyle: {
-    width: '100%',
+    width: "100%",
     fontFamily: font.Poppins_Bold,
     fontSize: fontSize(16),
   },

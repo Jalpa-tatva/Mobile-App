@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { color, font, fontSize } from "@app/theme";
+import { color, font, fontSize } from "@app/Theme";
 
 export const styles = StyleSheet.create({
   root: {
@@ -12,6 +12,11 @@ export const styles = StyleSheet.create({
     backgroundColor: color.white,
     borderRadius: 10,
   },
+  subHeadingLbl: {
+    fontFamily: font.Poppins_Medium,
+    fontSize: fontSize(14),
+    color: color.palette.blackSecondary,
+  },
   messageStyle: {
     fontFamily: font.Poppins_Italic,
     fontSize: fontSize(14),
@@ -23,6 +28,7 @@ export const styles = StyleSheet.create({
   heightFeet: {
     fontSize: fontSize(14),
     color: color.palette.black,
+    fontFamily: font.Poppins_Medium,
   },
   cancel: {
     width: "90%",
@@ -110,7 +116,9 @@ export const styles = StyleSheet.create({
     alignItems: "center",
   },
   radioLabel: {
-    fontSize: fontSize(16),
+    fontSize: fontSize(15),
+    fontFamily: font.Poppins_Regular,
+    color: color.palette.black,
     marginRight: fontSize(5),
   },
   radioButtonSection: {
@@ -118,11 +126,17 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-around",
     flex: 1,
+    marginBottom: 10,
     // width: "100%",
   },
   subHeading: {
     marginTop: fontSize(5),
     marginHorizontal: fontSize(15),
+  },
+  subHeadingTxt: {
+    fontSize: fontSize(14),
+    fontFamily: font.Poppins_Medium,
+    color: color.palette.black,
   },
   buttonContainer: {
     marginVertical: fontSize(15),

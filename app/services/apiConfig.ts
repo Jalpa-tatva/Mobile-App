@@ -4,7 +4,7 @@
 import axios from "axios";
 import { Config } from "react-native-config";
 
-const getApiInstance = async () => {
+const getApiInstance = () => {
   const apisInstance = axios.create({
     baseURL: Config.BASE_URL,
     timeout: 30000,

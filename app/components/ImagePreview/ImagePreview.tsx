@@ -1,4 +1,4 @@
-import { color } from '@app/theme';
+import { color } from '@app/Theme';
 import React, {useState} from 'react';
 import {
   Modal,

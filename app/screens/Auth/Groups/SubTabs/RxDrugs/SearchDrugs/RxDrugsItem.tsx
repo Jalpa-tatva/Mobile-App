@@ -9,8 +9,8 @@ import AntDesign from "react-native-vector-icons/AntDesign";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 
 // Import the custom function, styles and common components
-import { color, fontSize } from "@theme/index";
-import { assets } from "../../../../../../../assets/images";
+import { color, fontSize } from "@app/Theme/index";
+import { assets } from "../../../../../../../Assets/images";
 import {
   RawContainerMainItem,
   RawContainer,
@@ -31,9 +31,6 @@ import {
 
 export interface RxDrugsSearchProps {
   title: string;
-  category: string;
-  subcategory: string;
-  description: string;
   createDate?: string;
   webPage: string;
   onPress: () => void;

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Modal, Text, TouchableOpacity, View, BackHandler } from "react-native";
-import { translate } from "../../i18n";
-import { color, fontSize } from "../../theme";
+import { translate } from "@app/I18n";
+import { color, fontSize } from "@app/Theme";
 import Icon from "react-native-vector-icons/Entypo";
 import { styles } from "./Style";
 
@@ -14,74 +14,74 @@ export interface ModalProps {
 }
 
 const AppUpdateModal = (props: ModalProps) => {
-  const [visible, setVisible] = useState(props.modalOpen);
+  const [visible] = useState(props?.modalOpen);
 
   useEffect(() => {
-    setVisible(props.modalOpen);
-  }, [props.modalOpen]);
-
-  useEffect(() => {
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      BackHandler.exitApp();
-      return true;
-    });
-    return () => sub.remove();
+    const subscibe = BackHandler.addEventListener(
+      "hardwareBackPress",
+      backAction
+    );
+    return () => subscibe.remove();
   }, []);
 
+  const backAction = () => {
+    BackHandler.exitApp();
+    return true;
+  };
   return (
-    <Modal
-      animationType="fade"
-      transparent
-      visible={visible}
-      onRequestClose={() => {
-        props.closeModal?.();
-        BackHandler.exitApp();
-      }}
-    >
-      <View style={styles.overlay}>
-        <View style={styles.modalContainer}>
-          {/* Header */}
-          <View style={styles.headerRow}>
-            <Text style={styles.title}>
-              {translate("appUpdation.updateRequired")}
-            </Text>
-
-            {props.softUpdate && (
-              <Icon
-                name="circle-with-cross"
-                size={25}
-                color={color.darkSearch}
-                onPress={props.skipNow}
-              />
-            )}
-          </View>
-
-          {/* Description */}
-          <Text style={styles.subtitle}>
-            {translate("appUpdation.updateApp")}
-          </Text>
-
-          {/* Update Button */}
-          <TouchableOpacity style={styles.buttonPrimary} onPress={props.update}>
-            <Text style={styles.buttonPrimaryText}>
-              {translate("appUpdation.updateNow")}
-            </Text>
-          </TouchableOpacity>
-
-          {/* Skip Button */}
-          {props.softUpdate && (
-            <TouchableOpacity
-              style={styles.buttonSecondary}
-              onPress={props.skipNow}
-            >
-              <Text style={styles.buttonSecondaryText}>
-                {translate("appUpdation.skipForNow")}
+    <View style={styles.centeredView}>
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={visible}
+        onRequestClose={() => {
+          props.closeModal?.();
+          backAction();
+        }}
+      >
+        <View style={styles.centeredView1}>
+          <View style={styles.modalView}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>
+                {translate("appUpdation.updateRequired")}
               </Text>
-            </TouchableOpacity>
-          )}
+              {props?.softUpdate && (
+                <Icon
+                  name="circle-with-cross"
+                  size={fontSize(24)}
+                  color={color.palette.white}
+                  onPress={props?.skipNow}
+                />
+              )}
+            </View>
+            <View style={styles.paragraphContent}>
+              <Text style={styles.modalSubTitle}>
+                {translate("appUpdation.updateApp")}
+              </Text>
+            </View>
+            {props?.softUpdate && (
+              <View style={styles.skipForNow}>
+                <TouchableOpacity onPress={props?.skipNow}>
+                  <Text style={styles.skipNowTxt}>
+                    {translate("appUpdation.skipForNow")}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            <View style={styles.updateNow}>
+              <TouchableOpacity
+                style={styles.updateNowBtn}
+                onPress={props?.update}
+              >
+                <Text style={styles.UpdateNowTxt}>
+                  {translate("appUpdation.updateNow")}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </View>
-      </View>
-    </Modal>
+      </Modal>
+    </View>
   );
 };
 

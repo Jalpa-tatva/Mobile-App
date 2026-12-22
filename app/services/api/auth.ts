@@ -1,5 +1,5 @@
-import {endPoint} from '@app/constants';
-import {RequestBuilder} from './api';
+import { endPoint } from "@app/Constants";
+import { RequestBuilder } from "./Api";
 
 export const checkAuthorization = (email: string, password: string) => {
   return RequestBuilder(

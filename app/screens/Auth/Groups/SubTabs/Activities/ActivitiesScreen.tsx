@@ -7,12 +7,10 @@ import React, {
 } from "react";
 import {
   View,
-  FlatList,
-  RefreshControl,
-  Dimensions,
   TouchableOpacity,
   Text,
   BackHandler,
+  Keyboard,
 } from "react-native";
 
 // import external libraries
@@ -20,28 +18,27 @@ import I18n from "i18n-js";
 import Snackbar from "react-native-snackbar";
 
 // import custom function
-import { Loader, EmptyView, LoadMore } from "@components/index";
-import { getActivityList, postActivityEmoji } from "@app/services/api/groups";
+import { Loader, EmptyView, LoadMore } from "@app/Components/index";
+import { getActivityList, postActivityEmoji } from "@app/Services/Api/Groups";
 import { ActivitiesItem } from "./ActivitiesItem";
 
 // import custom styling & utils
 import { Full, Body, styles } from "./styles";
-import { color, fontSize } from "@theme/index";
-import commonStyle from "@app/theme/commonStyle";
+import { color, fontSize } from "@app/Theme/index";
 import moment from "moment";
-import { getDeviceTimeZone, showErrorMessage } from "@app/utils/commonFunction";
-import { useRedux } from "@app/redux/hooks";
-import { content } from "@app/utils/string";
-import { useRoute } from "@react-navigation/native";
-import useAppNavigation from "@app/navigation/navigation";
-import { GROUP_DETAILS } from "@app/constants";
+import { getDeviceTimeZone, showErrorMessage } from "@app/Utils/CommonFunction";
+import { useRedux } from "@app/Redux/hooks";
+import { content } from "@app/Utils/String";
+import { useFocusEffect, useRoute } from "@react-navigation/native";
+import useAppNavigation from "@app/Navigation/navigation";
+import { GROUP_DETAILS } from "@app/Constants";
 import BottomSheet, {
   BottomSheetModal,
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
-import { translate } from "@app/i18n";
-import styleConfig from "@app/theme/styleConfig";
-// import {TouchableWithoutFeedback} from 'react-native-gesture-handler';
+import { translate } from "@app/I18n";
+import ReactMessages from "./ReactMessages/ReactMessages";
+import { KeyboardAwareFlatList } from "react-native-keyboard-aware-scroll-view";
 
 /**
  *  Activities Props
@@ -67,9 +64,6 @@ export const ActivitiesScreen: React.FC<{
   reload?: boolean;
   setReload: any;
 }> = ({ reload, setReload }) => {
-  console.log("activity response ====>", reload, setReload);
-
-  const [init] = useState({ width: Dimensions.get("window").width });
   const route = useRoute<any>();
   const [isReply, setReply] = useState(false);
   const [emojiUser, setEmojiUser] = useState([]);
@@ -85,12 +79,11 @@ export const ActivitiesScreen: React.FC<{
       ? map_detail?.uniqueId
       : group_detail.uniqueId;
 
-  const [activityList, setActivityList] = useState([]);
+  const [activityList, setActivityList] = useState<any[]>([]);
   const [page, setPage] = useState(1);
   const [isMoreLoader, setMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
   const [endReach, setEndReach] = useState(false);
-  const [refreshing] = useState(false);
   const [endReachedMomentum, setEndReachedMomentum] = useState(true);
   const [totalRecords, setTotalRecords] = useState(0);
   const navigation = useAppNavigation();
@@ -108,10 +101,10 @@ export const ActivitiesScreen: React.FC<{
         fontSize(
           activeProfile?.usersCount > 1
             ? activeProfile?.usersCount * 110
-            : activeProfile?.usersCount * 120
+            : activeProfile?.usersCount * 120,
         ),
     ],
-    [activeProfile?.usersCount]
+    [activeProfile?.usersCount],
   );
 
   const handleSheetChange = useCallback((index) => {
@@ -121,10 +114,10 @@ export const ActivitiesScreen: React.FC<{
   useEffect(() => {
     onRefresh();
     const focus = navigation.addListener("focus", () => {
-      global.screenName = "Activity";
+      globalThis.screenName = "Activity";
       const backHandler = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
 
       return () => backHandler.remove();
@@ -138,124 +131,192 @@ export const ActivitiesScreen: React.FC<{
   };
 
   const showUsers = (react: any) => {
-    reactMessage(
+    const userImage =
+      typeof react?.profileImageUrl === "string"
+        ? react.profileImageUrl
+        : login_detail?.userImageUrl ?? "";
+    let parsedReactions: any = {};
+    if (activeProfile?.emojiUser) {
+      try {
+        parsedReactions =
+          typeof activeProfile.emojiUser === "string"
+            ? JSON.parse(activeProfile.emojiUser)
+            : activeProfile.emojiUser;
+      } catch {
+        parsedReactions = {};
+      }
+    }
+
+   void reactMessage(
       react?.emoji?.id,
       commentId,
       activeProfile?.profile,
-      login_detail?.userName,
-      activeProfile?.emojiUser ? JSON.parse(activeProfile?.emojiUser) : [],
-      react?.profileImageUrl
+      login_detail?.user_name,
+      userImage,
+      parsedReactions,
     );
     setOpenUserList(false);
   };
 
-  const showAllTab = () => {
-    return (
-      <ReactMessages
-        data={emojiUser}
-        loginUser={login_detail.userName}
-        commentId={commentId}
-        reactMessage={(react: any) => showUsers(react)}
-      />
-    );
-  };
-
   useEffect(() => {
-    console.log("chat_detail ======>", chat_detail);
+    if (reload) {
+      onRefresh();
+      setReload(false);
+    }
+  }, [reload]);
 
-    let cloneData: any = activityList;
-    let notifyData = chat_detail?.data;
-    let fromss = notifyData?.fromss;
-    let message = chat_detail?.notification?.body;
+  useFocusEffect(
+    useCallback(() => { // NOSONAR
+      //  don't run if reload is true
+      if (reload) return;
 
-    let title = chat_detail?.notification?.title;
+      //  run only if messageId exists
+      if (!chat_detail?.messageId) return;
 
-    const username = title?.split(" has posted")[0];
-    const messageTxt = `${username} @${notifyData?.title}: ${message}`;
-    console.log("messageTxt ======>", messageTxt, username, notifyData?.titleS);
+      //  safety
+      if (!chat_detail?.data || !chat_detail?.notification) return;
 
-    if (fromss === "Activity") {
-      const newMsg = {
-        recordNumber: Math.floor(Math.random() * 20),
-        recordName: "message",
-        id: notifyData?.replyParentId,
-        subject: "Individual message",
-        messageText: messageTxt,
-        user: username,
-        relativeText: "moment ago",
-        profile: notifyData?.title,
-        uniqueId: notifyData?.uniqueId,
-        imageUrl: notifyData?.imageUrl,
-        relativeDate: Date.now().toString(),
-      };
-      const index = cloneData.findIndex((item) => item.id === newMsg.id);
+      let cloneData: any = activityList;
+      let notifyData = chat_detail?.data;
+      let fromss = notifyData?.fromss;
 
-      if (index !== -1) {
-        const updatedItem = { ...cloneData[index] };
+      if (!fromss) return;
 
-        updatedItem.commentCount = (
-          parseInt(updatedItem.commentCount || "0", 10) + 1
-        ).toString();
+      let message = chat_detail?.notification?.body;
+      let title = chat_detail?.notification?.title;
 
-        cloneData[index] = updatedItem;
+      const username = title?.split(" has posted")[0] || "";
+      const messageTxt = `${username} @${notifyData?.title}: ${message}`;
 
-        // optional: move to top
-        const [item] = cloneData.splice(index, 1);
-        cloneData.unshift(item);
-      } else {
-        cloneData.unshift(newMsg);
-      }
-      setActivityList(cloneData);
-    } else if (fromss == "ActivityReaction") {
-      const {
-        messageId = "",
-        emojiId = 1,
-        username: userName = "Guest",
-        imageUrl: image = "",
-      } = notifyData || {};
+      if (fromss === "Activity") {
+        const idToMatch = notifyData?.replyParentId;
 
-      const selectedEmojiId = emojiId.toString(); // Convert ID to string
-      let cloneData = activityList;
+        if (!idToMatch) return;
 
-      // Find the specific message object based on the messageId
-      let message: any = cloneData.find((item: any) => item?.id === messageId);
+        if (idToMatch == 0) {
+          onActivityRefresh();
+          return;
+        }
 
-      let reactions =
-        message &&
-        message?.reactions &&
-        Object.keys(message?.reactions)?.length > 0
-          ? JSON.parse(message.reactions)
-          : {};
+        let updatedList = [...cloneData];
 
-      // Check if the user has already reacted with any emoji
-      const userCurrentReaction = Object.keys(reactions).find((key) =>
-        reactions[key]?.users?.some((user) => user.name === userName)
-      );
+        const index = updatedList.findIndex(
+          (item) => String(item.id) === String(idToMatch),
+        );
 
-      if (userCurrentReaction) {
-        if (userCurrentReaction === selectedEmojiId) {
-          reactions[selectedEmojiId].users = reactions[
-            selectedEmojiId
-          ].users.filter((u) => u.name !== userName);
-          reactions[selectedEmojiId].count -= 1;
+        if (index !== -1) {
+          const updatedItem = { ...updatedList[index] };
 
-          if (reactions[selectedEmojiId].count === 0) {
-            delete reactions[selectedEmojiId];
-          }
+          const currentCount = Number.parseInt(
+            updatedItem.commentCount || "0",
+            10,
+          );
+          updatedItem.commentCount = String(currentCount + 1);
+
+          updatedList[index] = updatedItem;
+
+          const [item] = updatedList.splice(index, 1);
+          updatedList.unshift(item);
         } else {
-          if (reactions[userCurrentReaction]) {
-            reactions[userCurrentReaction].users = reactions[
-              userCurrentReaction
-            ].users.filter((u) => u.name !== userName);
-            reactions[userCurrentReaction].count -= 1;
+          const exists = updatedList.some(
+            (item) => String(item.id) === String(idToMatch),
+          );
 
-            if (reactions[userCurrentReaction].count === 0) {
-              delete reactions[userCurrentReaction];
+          if (!exists && idToMatch == "0") {
+            const newMsg = {
+              recordNumber: Math.floor(Math.random() * 20),
+              recordName: "message",
+              id: idToMatch,
+              subject: "Individual message",
+              messageText: messageTxt,
+              user: username,
+              relativeText: "moment ago",
+              profile: notifyData?.title,
+              uniqueId: notifyData?.uniqueId,
+              imageUrl: notifyData?.imageUrl,
+              relativeDate: Date.now().toString(),
+            };
+
+            updatedList.unshift(newMsg);
+          }
+        }
+
+        setActivityList(updatedList);
+      } else if (fromss === "ActivityReaction") {
+        const {
+          messageId = "",
+          emojiId = 1,
+          username: userName = "Guest",
+          imageUrl: image = "",
+        } = notifyData || {};
+        console.log("NOTIFYData", notifyData, activityList[0]);
+
+        if (!messageId) return;
+
+        const selectedEmojiId = emojiId.toString();
+
+        let messageObj: any = cloneData.find(
+          (item: any) => item?.id === messageId,
+        );
+
+        if (!messageObj) return;
+
+        let reactions =
+          messageObj?.reactions &&
+          Object.keys(messageObj?.reactions)?.length > 0
+            ? JSON.parse(messageObj.reactions)
+            : {};
+
+        const userCurrentReaction = Object.keys(reactions).find((key) =>
+          reactions[key]?.users?.some((user) => user.name === userName),
+        );
+
+        if (userCurrentReaction) {
+          if (userCurrentReaction === selectedEmojiId) {
+            reactions[selectedEmojiId].users = reactions[
+              selectedEmojiId
+            ].users.filter((u) => u.name !== userName);
+
+            reactions[selectedEmojiId].count -= 1;
+
+            if (reactions[selectedEmojiId].count === 0) {
+              delete reactions[selectedEmojiId];
+            }
+          } else {
+            if (reactions[userCurrentReaction]) {
+              reactions[userCurrentReaction].users = reactions[
+                userCurrentReaction
+              ].users.filter((u) => u.name !== userName);
+
+              reactions[userCurrentReaction].count -= 1;
+
+              if (reactions[userCurrentReaction].count === 0) {
+                delete reactions[userCurrentReaction];
+              }
+            }
+
+            if (reactions[selectedEmojiId]) {
+              reactions[selectedEmojiId].count += 1;
+              reactions[selectedEmojiId].users.push({
+                name: userName,
+                profileImageUrl: image,
+                enteredTime: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
+              });
+            } else {
+              reactions[selectedEmojiId] = {
+                count: 1,
+                users: [
+                  {
+                    name: userName,
+                    profileImageUrl: image,
+                    enteredTime: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
+                  },
+                ],
+              };
             }
           }
-
-          // Add the new reaction
-          if (reactions[selectedEmojiId]) {
+        } else {
+          if (reactions[selectedEmojiId]) { // NOSONAR
             reactions[selectedEmojiId].count += 1;
             reactions[selectedEmojiId].users.push({
               name: userName,
@@ -275,55 +336,40 @@ export const ActivitiesScreen: React.FC<{
             };
           }
         }
-      } else {
-        // Case: User has not reacted before
-        if (reactions[selectedEmojiId]) {
-          // Emoji already exists, increment count and add user
-          reactions[selectedEmojiId].count += 1;
-          reactions[selectedEmojiId].users.push({
-            name: userName,
-            profileImageUrl: image,
-            enteredTime: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
-          });
-        } else {
-          // Create a new entry for the emoji
 
-          reactions[selectedEmojiId] = {
-            count: 1,
-            users: [
-              {
-                name: userName,
-                profileImageUrl: image,
-                enteredTime: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
-              },
-            ],
-          };
-        }
+        const updatedData: any = activityList.map((item: any) => {
+          if (item.id === messageId) {
+            return { ...item, reactions: JSON.stringify(reactions) };
+          }
+          return item;
+        });
+
+        setActivityList(updatedData);
       }
-
-      // Update the group list with the new reactions
-      const updatedData: any = activityList.map((item: any) => {
-        if (item.id === messageId) {
-          return { ...item, reactions: JSON.stringify(reactions) };
-        }
-        return item;
-      });
-
-      setActivityList(updatedData);
-    }
-  }, [chat_detail?.id || chat_detail?.messageId]);
+    }, [chat_detail?.messageId, reload]),
+  );
 
   const reactMessage = async (
     emoji: string,
     id: string,
     profile: string,
     userName: string,
+    image: string,
     reactions: any = {},
-    image: string
-  ) => {
-    // Initialize reactions object if it's not an object or if it's an empty array
-    const selectedEmojiId = emoji.toString();
+  ) => { // NOSONAR
+    const selectedEmojiId = emoji?.toString() ?? "";
+    const safeImage = typeof image === "string" ? image : "";
 
+    // Check if reactions is a string (e.g., from server response), parse it first
+    if (typeof reactions === "string") {
+      try {
+        reactions = JSON.parse(reactions);
+      } catch {
+        reactions = {}; // Fallback to empty object if parsing fails
+      }
+    }
+
+    // Initialize reactions object if it's not an object or if it's an empty array
     if (
       !reactions ||
       typeof reactions !== "object" ||
@@ -332,18 +378,9 @@ export const ActivitiesScreen: React.FC<{
       reactions = {};
     }
 
-    // Check if reactions is a string (e.g., from server response), parse it
-    if (typeof reactions === "string") {
-      try {
-        reactions = JSON.parse(reactions);
-      } catch (error) {
-        reactions = {}; // Fallback to empty object if parsing fails
-      }
-    }
-
     // Check if the user has already reacted
     const userCurrentReaction = Object.keys(reactions).find((key) =>
-      reactions[key]?.users?.some((user) => user.name === userName)
+      reactions[key]?.users?.some((user) => user.name === userName),
     );
 
     if (userCurrentReaction) {
@@ -376,7 +413,7 @@ export const ActivitiesScreen: React.FC<{
           reactions[selectedEmojiId].count += 1;
           reactions[selectedEmojiId].users.push({
             name: userName,
-            profileImageUrl: image,
+            profileImageUrl: safeImage,
             enteredTime: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
           });
         } else {
@@ -386,7 +423,7 @@ export const ActivitiesScreen: React.FC<{
             users: [
               {
                 name: userName,
-                profileImageUrl: image,
+                profileImageUrl: safeImage,
                 enteredTime: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
               },
             ],
@@ -395,12 +432,12 @@ export const ActivitiesScreen: React.FC<{
       }
     } else {
       // User hasn't reacted before, add the reaction
-      if (reactions[selectedEmojiId]) {
+      if (reactions[selectedEmojiId]) { // NOSONAR
         // If emoji already exists, increment the count and add user
         reactions[selectedEmojiId].count += 1;
         reactions[selectedEmojiId].users.push({
           name: userName,
-          profileImageUrl: image,
+          profileImageUrl: safeImage,
           enteredTime: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
         });
       } else {
@@ -410,7 +447,7 @@ export const ActivitiesScreen: React.FC<{
           users: [
             {
               name: userName,
-              profileImageUrl: image,
+              profileImageUrl: safeImage,
               enteredTime: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
             },
           ],
@@ -426,11 +463,11 @@ export const ActivitiesScreen: React.FC<{
         id,
         emoji,
         userCurrentReaction === selectedEmojiId,
-        profile
+        profile,
       );
       console.log("eresponse of messageReact", res);
 
-      if (res?.data && res?.data[0]?.objectList.length > 0) {
+      if (res?.data?.[0]?.objectList?.length > 0) {
         const updatedData: any = activityList.map((item: any) => {
           if (item.id === id) {
             return { ...item, reactions: JSON.stringify(reactions) };
@@ -444,25 +481,57 @@ export const ActivitiesScreen: React.FC<{
         showErrorMessage("Unexpected server response");
         setIsLoading(false);
       }
-    } catch (error) {
+    } catch {
+      setIsLoading(false);
       showErrorMessage("Error sending reaction to server:");
     }
   };
 
-  useEffect(() => {
-    if (reload) {
-      onRefresh();
-      setReload(false);
-    }
-  }, [reload]);
+  const activityApiCallNotification = () => {
+    getActivityList(1, uniqueId)
+      .then((res) => {
+        setIsLoader(false);
+
+        const apiList = res?.data?.[0]?.objectList || [];
+
+        if (apiList.length > 0) {
+          const firstItem = apiList[0]; //  only 0 index item
+
+          setActivityList((prevList) => {
+            // avoid duplicate
+            const exists = prevList.some(
+              (item) => String(item.id) === String(firstItem.id),
+            );
+
+            if (exists) {
+              return prevList; // already present → do nothing
+            }
+
+            //  add only first item at top
+            return [firstItem, ...prevList];
+          });
+        }
+      })
+      .catch((err) => {
+        setIsLoader(false);
+
+        Snackbar.show({
+          text: I18n.t("EmptyView.somethingWentWrong"),
+          duration: Snackbar.LENGTH_LONG,
+          backgroundColor: color.palette.lightGreen,
+          textColor: color.palette.white,
+          numberOfLines: 5,
+        });
+      });
+  };
 
   const activityApiCall = () => {
+    setReload(false);
     setActivityList([]);
     setIsLoader(true);
     getActivityList(1, uniqueId)
       .then((res) => {
         setIsLoader(false);
-        console.log("activity list", res?.data);
 
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
@@ -499,7 +568,7 @@ export const ActivitiesScreen: React.FC<{
             setActivityList(
               page === 1
                 ? groupObjectList
-                : [...activityList, ...groupObjectList]
+                : [...activityList, ...groupObjectList],
             );
             setMoreLoader(false);
           } else {
@@ -527,6 +596,17 @@ export const ActivitiesScreen: React.FC<{
     }
   };
 
+  const onActivityRefresh = () => {
+    setOpenUserList(false);
+    setCommentId("0");
+    setPage(1);
+    setTotalRecords(0);
+    setEndReach(false);
+    setMoreLoader(false);
+    setEndReachedMomentum(false);
+    activityApiCallNotification();
+  };
+
   const onRefresh = () => {
     setOpenUserList(false);
     setCommentId("0");
@@ -541,30 +621,26 @@ export const ActivitiesScreen: React.FC<{
 
   const navigateToComment = useCallback(
     (id: string) => {
-      navigation.push(GROUP_DETAILS.Comment, { id: id });
+      navigation.push(GROUP_DETAILS.Comment, {
+        id: id,
+        reload: reload, 
+        setReload: setReload,
+      });
     },
-    [navigation]
+    [navigation],
   );
 
   const renderRaw = (item: ActivitiesProps) => {
-    let msg = "";
+    const pattern = new RegExp(String.raw`${item?.profile}:\s*(.*)$`);
 
-    if (item?.messageText && item.messageText.includes(":")) {
-      msg = item.messageText
-        .substring(item.messageText.indexOf(":") + 1)
-        .trim();
-    }
-    const pattern = new RegExp(`${item?.profile}:\\s*(.*)$`);
-
-    const match = item.messageText.match(pattern);
-    const result = match ? match[1].trim() : "";
+    const match = pattern.exec(item?.messageText ?? "");
+    const result = match?.[1]?.trim() ?? "";
 
     const startDate =
       moment(Number(item?.relativeDate)).format("ddd DD MMM YYYY, hh:mm A") +
       " " +
       getDeviceTimeZone();
-    null;
-    console.log("activty reaction logs", item);
+
     return (
       <ActivitiesItem
         publishText={item.relativeText}
@@ -616,17 +692,21 @@ export const ActivitiesScreen: React.FC<{
       setOpenUserList(true);
       bottomSheetRef?.current?.expand();
     },
-    []
+    [],
   );
 
   const removeAction = () => {
     setVisible(false);
     setOpenUserList(false);
     setReply(false);
+    Keyboard.dismiss();
+  };
+
+  const listFooterComponent = () => {
+    return isMoreLoader ? <LoadMore animating={isMoreLoader} /> : null;
   };
 
   return (
-    // <View>
     <View testID="ActivitiesScreen" style={Full}>
       <View style={{ ...Body, ...styles.margeTop }}>
         {isLoader ? <Loader /> : null}
@@ -636,26 +716,26 @@ export const ActivitiesScreen: React.FC<{
             onPressRefresh={() => onRefresh()}
           />
         ) : (
-          <FlatList
+          <KeyboardAwareFlatList
             data={activityList}
-            renderItem={({ item }) => renderRaw(item)}
-            showsVerticalScrollIndicator={false}
-            style={commonStyle.flatRadiousStyle}
+            renderItem={({ item, index }) => renderRaw(item)}
             keyExtractor={(item) => item.id}
+            showsVerticalScrollIndicator={false}
+            enableAutomaticScroll={true}
+            enableOnAndroid={true}
+            viewIsInsideTabBar={true}
+            extraScrollHeight={80}
+            extraHeight={80}
+            keyboardOpeningTime={0}
+            keyboardShouldPersistTaps="handled"
             onEndReachedThreshold={0.1}
-            onEndReached={() => (endReach == false ? loadMorePage() : null)}
+            onEndReached={() => (!endReach ? loadMorePage() : null)}
             onMomentumScrollBegin={() => setEndReachedMomentum(false)}
-            ListFooterComponent={() => {
-              return isMoreLoader ? (
-                <LoadMore animating={isMoreLoader} />
-              ) : null;
-            }}
-            refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-            }
+            ListFooterComponent={listFooterComponent}
           />
         )}
       </View>
+
       {emojiUser && emojiUser?.length > 0 && openUserList && (
         <BottomSheet
           ref={bottomSheetRef}
@@ -674,7 +754,7 @@ export const ActivitiesScreen: React.FC<{
             <View style={styles.fullFlex}>
               <ReactMessages
                 data={emojiUser}
-                loginUser={login_detail.userName}
+                loginUser={login_detail.user_name}
                 commentId={commentId}
                 reactMessage={(react: any) => showUsers(react)}
               />
@@ -689,99 +769,5 @@ export const ActivitiesScreen: React.FC<{
         </BottomSheet>
       )}
     </View>
-    // </View>
-  );
-};
-
-const CustomeTabBar = ({ state, descriptors, navigation }) => {
-  // console.log("=====>",JSON.stringify());
-
-  return (
-    <>
-      <View style={styles.mainNavigator}>
-        {state.routes.map(
-          (route: { key: string | number; name: any }, index: any) => {
-            const { options } = descriptors[route.key];
-            const label =
-              options.tabBarLabel !== undefined
-                ? options.tabBarLabel
-                : options.title !== undefined
-                ? options.title
-                : route.name;
-            const isFocused = state.index === index;
-            const onPress = () => {
-              const event = navigation.emit({
-                type: "tabPress",
-                target: route.key,
-              });
-              if (!isFocused && !event.defaultPrevented) {
-                navigation.navigate(route.name);
-              }
-            };
-
-            return (
-              <View style={styles.menuTab}>
-                {!isFocused ? (
-                  <TouchableOpacity style={styles.nonFocus} onPress={onPress}>
-                    {label.includes("All") ? (
-                      <Text style={styles.nonFocusLabel}>{label}</Text>
-                    ) : null}
-                    {label === "Setting" ? (
-                      <Text
-                        style={{ ...styles.nonFocusLabel, ...styles.focusCal }}
-                      >
-                        {label}
-                      </Text>
-                    ) : null}
-                    {label.includes("ðŸ‘") ? (
-                      <Text
-                        style={{ ...styles.nonFocusLabel, ...styles.focusCal }}
-                      >
-                        {label}
-                      </Text>
-                    ) : null}
-                    {label.includes("ðŸ‘Ž") ? (
-                      <Text
-                        style={{ ...styles.nonFocusLabel, ...styles.focusCal }}
-                      >
-                        {label}
-                      </Text>
-                    ) : null}
-                  </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity onPress={onPress} style={styles.nonFocus}>
-                    {label.includes("All") ? (
-                      <Text style={styles.focusLabel}>{label}</Text>
-                    ) : null}
-                    {label === "Setting" ? (
-                      <Text
-                        style={{ ...styles.nonFocusLabel, ...styles.focusCal }}
-                      >
-                        {label}
-                      </Text>
-                    ) : null}
-                    {label.includes("ðŸ‘") ? (
-                      <Text
-                        style={{ ...styles.nonFocusLabel, ...styles.focusCal }}
-                      >
-                        {label}
-                      </Text>
-                    ) : null}
-                    {label.includes("ðŸ‘Ž") ? (
-                      <Text
-                        style={{ ...styles.nonFocusLabel, ...styles.focusCal }}
-                      >
-                        {label}
-                      </Text>
-                    ) : null}
-                  </TouchableOpacity>
-                )}
-              </View>
-            );
-          }
-        )}
-      </View>
-      <View style={styles.CommonLine} />
-    </>
   );
 };

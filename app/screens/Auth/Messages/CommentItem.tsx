@@ -18,14 +18,14 @@ import FileViewer from "react-native-file-viewer";
 import * as Progress from "react-native-progress";
 
 // Components & Context, Services & Utils
-import ShowImage from "@app/components/FastImage/ShowImage";
-import { useRedux } from "@app/redux/hooks";
-import { content } from "@app/utils/string";
-import { file } from "../../../../assets/images/index";
-import { emojiList } from "@app/constants";
+import ShowImage from "@app/Components/FastImage/ShowImage";
+import { useRedux } from "@app/Redux/hooks";
+import { content } from "@app/Utils/String";
+import { file } from "@assets/images/index";
+import { emojiList } from "@app/Constants";
 
 // Styles & Theme
-import styleConfig from "@app/theme/styleConfig";
+import styleConfig from "@app/Theme/styleConfig";
 import { profileStyle } from "../UserProfile/ProfileStyle";
 import {
   RawContainerMain,
@@ -50,14 +50,14 @@ import {
   MainView,
   styles,
 } from "./Styles";
-import { color, fontSize } from "@theme/index";
+import { color, fontSize } from "@app/Theme/index";
 
 export type CommentProps = Readonly<{
   comment: any;
   closeBottomSheet: any;
-  from: string;
-  time: string;
-  loginUser: string;
+  from?: string;
+  time?: string | number;
+  loginUser?: string;
   id?: any;
   visible?: boolean;
   commentId?: string;
@@ -73,7 +73,7 @@ export type CommentProps = Readonly<{
   originalImageUrl?: string;
 }>;
 
-const folderName = "Charlottesville Connected";
+const folderName = "LynchburgHealth";
 const picturesDirPath = styleConfig.isIphone
   ? RNFS.DocumentDirectoryPath
   : RNFS.DownloadDirectoryPath;
@@ -181,11 +181,11 @@ const fileType = (message?: { name?: string }) => {
 export function CommentItem(props: CommentProps) {
   const { setVisible, visible, commentId, setCommentId } = props;
   const appState = useRef(AppState.currentState);
-  const [messageTime, setMessageTime] = useState(null);
+  const [messageTime, setMessageTime] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [isDownload, setIsDownload] = useState(false);
-  const [localImagePath, setLocalImagePath] = useState(null);
+  const [localImagePath, setLocalImagePath] = useState<string | null>(null);
   const { login_detail } = useRedux([groups.loginDetail]);
 
   let loginData = login_detail;
@@ -217,11 +217,11 @@ export function CommentItem(props: CommentProps) {
     const k = 1024;
     const sizes = ["Bytes", "KB", "MB", "GB", "TB"];
     const i = Math.floor(Math.log(message.size) / Math.log(k));
-    const size = parseFloat((message.size / Math.pow(k, i)).toFixed(2));
+    const size = Number.parseFloat((message.size / Math.pow(k, i)).toFixed(2));
     return `${size} ${sizes[i]} - ${docType[1]}`;
   };
 
-  const createVideoThumbnail = async () => {
+  const createVideoThumbnail = () => {
     try {
       /**
       let thumbnail = await createThumbnail({
@@ -239,10 +239,10 @@ export function CommentItem(props: CommentProps) {
     /** props?.setDocsVisible(false);
     setVisible(!visible);
     setCommentId(props.id);**/
-    findDocsStatus();
+    void findDocsStatus();
     const subscription = AppState.addEventListener(
       "change",
-      _handleAppStateChange
+      _handleAppStateChange,
     );
 
     return () => {
@@ -255,7 +255,7 @@ export function CommentItem(props: CommentProps) {
       appState.current.match(/inactive|background/) &&
       nextAppState === "active"
     ) {
-      props?.item?.message?.documentUrl && findDocsStatus();
+      props?.item?.message?.documentUrl && void findDocsStatus();
     }
     appState.current = nextAppState;
   };
@@ -275,7 +275,7 @@ export function CommentItem(props: CommentProps) {
   };
 
   const findDocsStatus = async () => {
-    createFolder();
+    await createFolder();
     const folder = checkFileStatus();
     try {
       const filePath = `${folder}/${props?.item?.message?.name}`;
@@ -301,7 +301,7 @@ export function CommentItem(props: CommentProps) {
 
     const localFile = `${folder}/${props?.item?.message?.subject}`;
 
-    localFile && FileViewer.open(localFile);
+    localFile && void FileViewer.open(localFile);
   };
 
   const createFolder = async () => {
@@ -344,7 +344,7 @@ export function CommentItem(props: CommentProps) {
       if (result.statusCode === 200) {
         console.log(
           "Image successfully downloaded and saved to:",
-          localFilePath
+          localFilePath,
         );
 
         setLocalImagePath(`file://${localFilePath}`);
@@ -353,7 +353,7 @@ export function CommentItem(props: CommentProps) {
       } else {
         console.error(
           "Failed to download image. Status code:",
-          result.statusCode
+          result.statusCode,
         );
       }
       // }
@@ -369,8 +369,8 @@ export function CommentItem(props: CommentProps) {
   };
 
   const closeAction = () => {
-    props?.setDocsVisible(false);
-    setVisible(false);
+    props.setDocsVisible?.(false);
+    setVisible?.(false);
     props?.closeBottomSheet();
   };
 
@@ -379,7 +379,7 @@ export function CommentItem(props: CommentProps) {
       value?.users?.map((user) => ({
         ...user,
         emoji: emojiList[Number(key) - 1], // Add emoji to each user based on key
-      }))
+      })),
     );
     return combinedUsers;
   };
@@ -412,8 +412,8 @@ export function CommentItem(props: CommentProps) {
     const fileTypeIcon = hasFile ? fileType(props?.comment) : null;
 
     const onLongPress = () => {
-      setVisible(true);
-      setCommentId(props.id);
+      setVisible?.(true);
+      setCommentId?.(props.id);
     };
 
     const onPress = () =>
@@ -535,9 +535,9 @@ export function CommentItem(props: CommentProps) {
     <TouchableWithoutFeedback
       style={MainView}
       onLongPress={() => {
-        props?.setDocsVisible(false);
-        setVisible(!visible);
-        setCommentId(props.id);
+        props?.setDocsVisible?.(false);
+        setVisible?.(!visible);
+        setCommentId?.(props.id);
       }}
       onPress={() => closeAction()}
     >
@@ -587,7 +587,7 @@ export function CommentItem(props: CommentProps) {
                   key={emoji}
                   style={[styles.spaceBoth]}
                   onPress={() => {
-                    setCommentId(props.id);
+                    setCommentId?.(props.id);
                     props?.bottomSheetRef({
                       emojiUser: conbineUsers(),
                       reaction: props?.emoji,
@@ -641,7 +641,7 @@ export function CommentItem(props: CommentProps) {
   );
 }
 interface ShowEmojisProps extends CommentProps {
-  commentId: string;
+  commentId?: string;
   loginData: any;
 }
 const ShowEmojis = ({ commentId, loginData, ...props }: ShowEmojisProps) => {
@@ -661,9 +661,9 @@ const ShowEmojis = ({ commentId, loginData, ...props }: ShowEmojisProps) => {
               props?.reactMessage(
                 item,
                 commentId,
-                loginData?.userName,
+                loginData?.user_name,
                 props?.originalImageUrl,
-                props?.emoji
+                props?.emoji,
               );
             }}
           >

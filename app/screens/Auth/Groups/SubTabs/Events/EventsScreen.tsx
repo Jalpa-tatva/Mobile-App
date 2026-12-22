@@ -8,15 +8,15 @@ import { RouteProp, useRoute } from "@react-navigation/native";
 import { Agenda } from "react-native-calendars";
 
 // Importcustom components, function & styles
-import { Loader, EmptyView } from "@components/index";
-import { getEventList } from "@app/services/api/groups";
+import { Loader, EmptyView } from "@app/Components/index";
+import { getEventList } from "@app/Services/Api/Groups";
 import { CalanderItem } from "./CalanderItem";
 import { FULL, CalanderWrapper, FullWrapper, styles } from "./Styles";
-import { MODULES } from "@app/constants";
-import useAppNavigation from "@app/navigation/navigation";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
-import { color } from "@app/theme";
+import { MODULES } from "@app/Constants";
+import useAppNavigation from "@app/Navigation/navigation";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
+import { color } from "@app/Theme";
 
 interface EventItem {
   country?: string;
@@ -33,8 +33,8 @@ interface EventsProps {
   endDate?: string;
   endDateNew?: string;
   startDateNew?: string;
-  index?: string;
-  startDateText?: string;
+  // index?: string;
+  // startDateText?: string;
   onPress?: Function;
   eventArray?: EventItem;
   id?: string;
@@ -68,7 +68,7 @@ export const EventsScreen: React.FC = () => {
   const navigation = useAppNavigation();
   const currentDay = moment().format("YYYY-MM-DD");
 
-  const [isLoader, setIsloader] = useState(false);
+  const [isLoader, setIsLoader] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string>(currentDay);
   const [dateMark, setDateMark] = useState<Record<string, any>>({});
   const [calendarList, setCalendarList] = useState<any>({});
@@ -78,11 +78,11 @@ export const EventsScreen: React.FC = () => {
       setDateMark({});
       setCalendarList({});
       if (setActiveTab) setActiveTab(activeTab);
-      calendarsListService();
+      void calendarsListService();
     });
 
     // also load on mount
-    calendarsListService();
+    void calendarsListService();
 
     return unsubscribe;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -90,7 +90,7 @@ export const EventsScreen: React.FC = () => {
 
   useEffect(() => {
     if (reload) {
-      calendarsListService();
+      void calendarsListService();
       if (setReload) setReload(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -110,7 +110,7 @@ export const EventsScreen: React.FC = () => {
   };
 
   const calendarsListService = async () => {
-    setIsloader(true);
+    setIsLoader(true);
     try {
       const res = await getEventList(uniqueId);
       const objectList = res?.data?.[0]?.objectList ?? [];
@@ -169,7 +169,7 @@ export const EventsScreen: React.FC = () => {
             endDateNew: element.endDateNew,
             startDateNew: element.startDateNew,
             title: element.title,
-            startDateText: element.startDateText,
+            // startDateText: element.startDateText,
           };
 
           if (tempObj[iso]) tempObj[iso].push(itemObj);
@@ -186,7 +186,7 @@ export const EventsScreen: React.FC = () => {
       marks = {
         ...marks,
         [currentDay]: {
-          ...(marks[currentDay] || {}),
+          ...(marks[currentDay]),
           marked: !!marks[currentDay],
           selected: false,
           selectedColor: "#1cc5dc",
@@ -224,7 +224,7 @@ export const EventsScreen: React.FC = () => {
 
       // optionally log
     } finally {
-      setIsloader(false);
+      setIsLoader(false);
     }
   };
 
@@ -250,10 +250,10 @@ export const EventsScreen: React.FC = () => {
         title={item.title}
         startDate={item.startDate}
         endDate={item.endDate}
-        index={item?.index}
+        // index={item?.index}
         userName={item?.eventArray?.createdBy ?? ""}
         location={finalLocation}
-        startDateText={item.startDateText}
+        // startDateText={item.startDateText}
         onPress={() => {
           navigation.navigate(MODULES.RollUpDetailsScreen, {
             eventId: item.id,

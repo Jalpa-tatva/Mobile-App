@@ -1,7 +1,7 @@
 import { StyleSheet } from "react-native";
 
 // import custom styling & utils
-import { color, font, fontSize } from "@app/theme";
+import { color, font, fontSize } from "@app/Theme";
 
 export const profileStyle = StyleSheet.create({
   spaceLeft: {

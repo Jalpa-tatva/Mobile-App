@@ -10,7 +10,7 @@ import {
   AppState,
 } from "react-native";
 import { RouteProp, useRoute } from "@react-navigation/native";
-import { Loader, EmptyView, Header, AlertBox } from "@components/index";
+import { Loader, EmptyView, Header, AlertBox } from "@app/Components/index";
 import { DocumentsItem } from "./DocumentsItem";
 import { FULL, HEADERTOP, BODY, styles } from "./Style";
 import FileViewer from "react-native-file-viewer";
@@ -20,12 +20,12 @@ import I18n from "i18n-js";
 import {
   checkPermissionAbove33Version,
   checkPermissionBelow33Version,
-} from "@app/utils/Permissions/Permission";
+} from "@app/Utils/Permissions/Permission";
 import {
   showErrorMessage,
   showSuccessDocuments,
-} from "@app/utils/commonFunction";
-import useAppNavigation from "@app/navigation/navigation";
+} from "@app/Utils/CommonFunction";
+import useAppNavigation from "@app/Navigation/navigation";
 
 export interface DocProps {
   clientFileName: string;
@@ -48,20 +48,20 @@ export const SubDocuments: React.FC = () => {
   const navigation = useAppNavigation();
   const route = useRoute<RouteProp<RouteParam, "SubDocuments">>();
   const [documentList, setDocumentList] = useState<any>();
-  const [, setProgress] = useState(0);
-  const [, setPage] = useState(1);
-  const [, setMoreLoader] = useState(false);
+  // const [, setProgress] = useState(0);
+  // const [, setPage] = useState(1);
+  // const [, setMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
   const [alert, setAlert] = useState(false);
-  const [DocsDetail, setDocsDetails] = useState({});
+  const [DocsDetail, setDocsDetail] = useState({});
   const [isDownload, setIsDownload] = useState({
     loader: false,
     selectedID: 0,
   });
-  const [, setEndReach] = useState(false);
+  // const [, setEndReach] = useState(false);
   const [refreshing] = useState(false);
-  const [, setEndReachedMomentum] = useState(true);
-  const [, setTotalRecords] = useState(0);
+  // const [, setEndReachedMomentum] = useState(true);
+  // const [, setTotalRecords] = useState(0);
   const [lastDownloadComplete, setLastDownloadComplete] = useState(Date.now());
 
   useEffect(() => {
@@ -79,7 +79,7 @@ export const SubDocuments: React.FC = () => {
       onRefresh();
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -126,13 +126,13 @@ export const SubDocuments: React.FC = () => {
   // };
 
   const onRefresh = () => {
-    setPage(1);
-    setTotalRecords(0);
+    // setPage(1);
+    // setTotalRecords(0);
     setDocumentList({ files: [], folders: [] });
     setDocumentList(route?.params);
-    setEndReach(false);
-    setMoreLoader(false);
-    setEndReachedMomentum(false);
+    // setEndReach(false);
+    // setMoreLoader(false);
+    // setEndReachedMomentum(false);
   };
 
   const folderPath = RNFS.DocumentDirectoryPath + "/assets";
@@ -142,17 +142,17 @@ export const SubDocuments: React.FC = () => {
   };
 
   useEffect(() => {
-    makeDirectory(folderPath); //execute this function on first mount
+    void makeDirectory(folderPath); //execute this function on first mount
   }, []);
 
   const checkPermission = async (
     documentUrl,
     subject,
     selectedId,
-    downloadStatus
+    downloadStatus,
   ) => {
     if (Platform.OS === "ios") {
-      Download(documentUrl, subject, selectedId, downloadStatus);
+      void Download(documentUrl, subject, selectedId, downloadStatus);
     } else {
       try {
         const granted =
@@ -161,11 +161,11 @@ export const SubDocuments: React.FC = () => {
             : await checkPermissionAbove33Version();
 
         if (granted) {
-          Download(documentUrl, subject, selectedId, downloadStatus);
+          void Download(documentUrl, subject, selectedId, downloadStatus);
         } else {
           Alert.alert("Error", I18n.t("groupDetails.StoragePermissionDenied"));
         }
-      } catch (err) {
+      } catch (err: any) {
         Alert.alert("Error", err);
       }
     }
@@ -201,12 +201,12 @@ export const SubDocuments: React.FC = () => {
           setLastDownloadComplete(Date.now());
           setIsDownload({ loader: false, selectedID: 0 });
           setIsLoader(false);
-          openFile(filePath);
+          void openFile(filePath);
         }, 2000);
 
         console.log("download complted here...");
       } else {
-        setProgress(0);
+        // setProgress(0);
         setIsLoader(false);
         showErrorMessage(`'Error', 'Failed to download the file.'`);
       }
@@ -214,10 +214,9 @@ export const SubDocuments: React.FC = () => {
       setIsLoader(false);
       setIsDownload({ loader: false, selectedID: 0 });
       showErrorMessage(`'Error--->', ${error}`);
-      console.log("Error", error, filePath);
     }
   };
-  const openFileWithoutDownload = async (documentUrl, subject, selectedId) => {
+  const openFileWithoutDownload = (documentUrl, subject, selectedId) => {
     try {
       let ext: any = getFileExtention(documentUrl);
       ext = "." + ext[0];
@@ -248,21 +247,19 @@ export const SubDocuments: React.FC = () => {
       setIsDownload({ loader: false, selectedID: 0 });
       await FileViewer.open(path);
       setIsLoader(false);
-    } catch (error) {
+    } catch {
       setIsDownload({ loader: false, selectedID: 0 });
       setIsLoader(false);
     }
   };
 
   const Download = async (documentUrl, subject, selectedId, downloadStatus) => {
-    setProgress(0);
+    // setProgress(0);
     try {
       // Extract subject name and remove extension
       let subjectName = subject.replace(/\..*/, "");
-      const fileExtension = getFileExtention(documentUrl)[0];
+      const fileExtension = getFileExtention(documentUrl)?.[0];
       const ext = `.${fileExtension}`;
-      const localFile = `${RNFS.DocumentDirectoryPath}/${subject}`;
-      console.log("sdasjdlsjd", localFile);
 
       // Determine file paths
       const folderPath = storeFiled(fileExtension);
@@ -280,7 +277,7 @@ export const SubDocuments: React.FC = () => {
         setIsDownload({ loader: true, selectedID: selectedId });
         await downloadFile(documentUrl, filePath, selectedId, subject);
       } else if (fileExists) {
-        openFile(filePath);
+        void openFile(filePath);
       } else {
         openFileWithoutDownload(documentUrl, subject, selectedId);
       }
@@ -289,19 +286,20 @@ export const SubDocuments: React.FC = () => {
     }
   };
 
-  const getFileExtention = (fileUrl) => {
-    return /[.]/.exec(fileUrl) ? /[^.]+$/.exec(fileUrl) : undefined;
+  const getFileExtention = (fileUrl: string): string | undefined => {
+    const match = /\.[^.]+$/.exec(fileUrl);
+    return match?.[0]?.substring(1);
   };
   const handleNavigation = useCallback(
     (item) => {
       navigation.push("SubDocuments", item);
     },
-    [navigation]
+    [navigation],
   );
 
   const downloadStatus = async (documentUrl, subject) => {
     let subjectName = subject.replace(/\..*/, "");
-    const fileExtension = getFileExtention(documentUrl)[0];
+    const fileExtension = getFileExtention(documentUrl)?.[0];
     const ext = `.${fileExtension}`;
     const folderPath = storeFiled(fileExtension);
     const filePath = `${folderPath}/${subjectName}${ext}`;
@@ -310,7 +308,7 @@ export const SubDocuments: React.FC = () => {
   };
 
   const saveDialogDetail = (details) => {
-    setDocsDetails(details);
+    setDocsDetail(details);
     setAlert(true);
   };
 
@@ -322,20 +320,20 @@ export const SubDocuments: React.FC = () => {
         documentUrl={item.documentUrl}
         loader={isDownload}
         subject={item?.subject}
-        createdText={item?.createdText}
+        // createdText={item?.createdText}
         documentId={item?.documentId}
         isFile={item?.isFile}
-        type={item?.type}
+        // type={item?.type}
         openDialog={saveDialogDetail}
         downloadStatus={downloadStatus}
         onViewPress={(status) => {
           item?.isFile == "false"
             ? handleNavigation(item)
-            : checkPermission(
+            : void checkPermission(
                 item?.documentUrl,
                 item?.subject,
                 item?.documentId,
-                status
+                status,
               );
         }}
         lastDownloadComplete={lastDownloadComplete}
@@ -354,19 +352,19 @@ export const SubDocuments: React.FC = () => {
         loader={isDownload}
         openDialog={saveDialogDetail}
         subject={item?.subject}
-        createdText={item?.createdText}
+        // createdText={item?.createdText}
         documentId={item?.documentId}
         isFile={item?.isFile}
-        type={item?.type}
+        // type={item?.type}
         downloadStatus={downloadStatus}
         onViewPress={(status) => {
           item?.isFile == "false"
             ? handleNavigation(item)
-            : checkPermission(
+            : void checkPermission(
                 item?.documentUrl,
                 item?.subject,
                 item?.documentId,
-                status
+                status,
               );
         }}
         lastDownloadComplete={lastDownloadComplete}
@@ -490,14 +488,14 @@ export const SubDocuments: React.FC = () => {
             titleStyle={styles.titleStyle}
             messageStyle={styles.messageStyle}
             onTouchOutside={() => setAlert(false)}
-            onYes={async () => {
+            onYes={() => {
               setAlert(false);
               const documentRecord: any = DocsDetail;
-              checkPermission(
+              void checkPermission(
                 documentRecord?.data?.documentUrl,
                 documentRecord?.data.subject,
                 documentRecord?.data?.documentId,
-                documentRecord?.downloadStatus
+                documentRecord?.downloadStatus,
               );
             }}
             onCancel={() => setAlert(false)}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   TouchableWithoutFeedback,
@@ -8,31 +8,32 @@ import {
   FlatList,
   BackHandler,
   Platform,
-} from 'react-native';
+  TextInput,
+} from "react-native";
 
 // import external libraries
-import { CommonActions, useRoute, RouteProp } from '@react-navigation/native';
+import { CommonActions, useRoute, RouteProp } from "@react-navigation/native";
 
-import Entypo from 'react-native-vector-icons/Entypo';
-import { Formik } from 'formik';
-import Snackbar from 'react-native-snackbar';
-import * as yup from 'yup';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import RBSheet from 'react-native-raw-bottom-sheet';
-import AntDesign from 'react-native-vector-icons/AntDesign';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import Entypo from "react-native-vector-icons/Entypo";
+import { Formik } from "formik";
+import Snackbar from "react-native-snackbar";
+import * as yup from "yup";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import RBSheet from "react-native-raw-bottom-sheet";
+import AntDesign from "react-native-vector-icons/AntDesign";
+import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 
 // import custom function
-import { Button, Header, Text, Input } from '@app/components';
-import I18n from '@app/i18n/i18n';
+import { Button, Header, Text, Input } from "@app/Components";
+import I18n from "@app/I18n/I18n";
 import {
   addTask,
   editTask,
   getMineMemberList,
   getTaskFolderList,
-} from '@app/services/api/groups';
-import { translate } from '@app/i18n';
-import { MODULES, SafeRBSheet } from '@app/constants';
+} from "@app/Services/Api/Groups";
+import { translate } from "@app/I18n";
+import { MODULES, SafeRBSheet } from "@app/Constants";
 
 // import custom styling & utils
 import {
@@ -57,11 +58,11 @@ import {
   ButtonSheetTitle,
   OverLayTopButtonContainerCencel,
   OverLayTopButtonText,
-} from './Style';
-import { fontSize, color } from '@app/theme/index';
-import commonStyle from '@app/theme/commonStyle';
-import useAppNavigation from '@app/navigation/navigation';
-import CommonDropdown from '@app/components/DropDown/CommonDropDown';
+} from "./Style";
+import { fontSize, color } from "@app/Theme/index";
+import commonStyle from "@app/Theme/commonStyle";
+import useAppNavigation from "@app/Navigation/navigation";
+import CommonDropdown from "@app/Components/DropDown/CommonDropDown";
 
 /**
  * Declare validation schema
@@ -69,8 +70,8 @@ import CommonDropdown from '@app/components/DropDown/CommonDropDown';
 const validationSchema = yup.object().shape({
   description: yup
     .string()
-    .label(I18n.t('addTask.description'))
-    .required(I18n.t('addTask.enterDescriptionPlease')),
+    .label(I18n.t("addTask.description"))
+    .required(I18n.t("addTask.enterDescriptionPlease")),
 });
 
 /**
@@ -100,7 +101,7 @@ interface MonitoringRouteProps {
 }
 type AddNotesType = RouteProp<
   { AddNotesScreen: MonitoringRouteProps },
-  'AddNotesScreen'
+  "AddNotesScreen"
 >;
 
 /**
@@ -123,25 +124,25 @@ export const AddNotesScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [memberList, setMemberList] = useState([
     {
-      name: I18n.t('addTask.NotAssign'),
-      assignId: '',
+      name: I18n.t("addTask.NotAssign"),
+      assignId: "",
     },
   ]);
 
   const [taskFolderList, setTaskFolderList] = useState([]);
 
-  const [isLoader, setIsloader] = useState(false);
-  const [assignUser, setAssignUser] = useState('');
-  const [assignUserId, setAssignUserId] = useState('');
-  const [taskFolder, setTaskFolder] = useState('');
-  const [taskFolderId, setTaskFolderId] = useState('');
+  const [isLoader, setIsLoader] = useState(false);
+  const [assignUser, setAssignUser] = useState("");
+  const [assignUserId, setAssignUserId] = useState("");
+  const [taskFolder, setTaskFolder] = useState("");
+  const [taskFolderId, setTaskFolderId] = useState("");
   const [priority, setPriority] = useState(
-    item?.priority ? parseInt(item?.priority) : 1,
+    item?.priority ? Number.parseInt(item?.priority) : 1,
   );
-  const [completed, setCompleted] = useState('No');
+  const [completed, setCompleted] = useState("No");
   const [isEnabled, setIsEnabled] = useState(false);
 
-  const inputComment = useRef(null);
+  const inputComment = useRef<TextInput>(null);
   const inputDescription = useRef(null);
   const formTypeInput = useRef(null);
 
@@ -151,9 +152,9 @@ export const AddNotesScreen: React.FC = () => {
     myMemberListApiCall();
   }, []);
   useEffect(() => {
-    const focus = navigation.addListener('focus', () => {
+    const focus = navigation.addListener("focus", () => {
       const subscibe = BackHandler.addEventListener(
-        'hardwareBackPress',
+        "hardwareBackPress",
         backAction,
       );
       return () => subscibe.remove();
@@ -164,10 +165,10 @@ export const AddNotesScreen: React.FC = () => {
 
   const checkOldValue = () => {
     if (item?.completeDate) {
-      console.log('item?.completeDate', item?.completeDate);
+      console.log("item?.completeDate", item?.completeDate);
 
       setIsEnabled(true);
-      setCompleted('Yes');
+      setCompleted("Yes");
     }
   };
 
@@ -176,25 +177,18 @@ export const AddNotesScreen: React.FC = () => {
     return true;
   };
 
-  const myTaskFolderApiCall = async () => {
-    console.log('myGroupApiCalluniqueId', uniqueId);
-
-    setIsloader(true);
-    await getTaskFolderList(uniqueId)
-      .then(res => {
+  const myTaskFolderApiCall = () => {
+    setIsLoader(true);
+    getTaskFolderList(uniqueId)
+      .then((res) => {
         //console.log('getMyActivityList', JSON.stringify(res.data));
 
         if (res.data && res.data.length > 0) {
           if (res.data[0].status.code == 0) {
             if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-              console.log(
-                'description11',
-                res.data[0].objectList[0].description,
-              );
-              console.log('folderId11', res.data[0].objectList[0].folderId);
-              const cleanedArray = [];
-              res.data[0].objectList.forEach(val => {
-                if (val.description != 'Medications') {
+              const cleanedArray: any = [];
+              res.data[0].objectList.forEach((val) => {
+                if (val.description != "Medications") {
                   cleanedArray.push(val);
                 }
               });
@@ -206,19 +200,19 @@ export const AddNotesScreen: React.FC = () => {
             }
           } else {
             setTaskFolderList([]);
-            setIsloader(false);
+            setIsLoader(false);
           }
         } else {
-          setIsloader(false);
+          setIsLoader(false);
 
           setTaskFolderList([]);
         }
       })
-      .catch(err => {
-        setIsloader(false);
+      .catch((err) => {
+        setIsLoader(false);
         setTaskFolderList([]);
         Snackbar.show({
-          text: I18n.t('EmptyView.somethingWentWrong'),
+          text: I18n.t("EmptyView.somethingWentWrong"),
           duration: Snackbar.LENGTH_LONG,
           backgroundColor: color.palette.lightGreen,
           textColor: color.palette.white,
@@ -229,12 +223,12 @@ export const AddNotesScreen: React.FC = () => {
 
   const myMemberListApiCall = () => {
     setMemberList([]);
-    // setIsloader(true);
+    // setIsLoader(true);
     getMineMemberList(uniqueId)
-      .then(res => {
-        console.log('getMyGroupPhotoList', JSON.stringify(res));
+      .then((res) => {
+        console.log("getMyGroupPhotoList", JSON.stringify(res));
 
-        setIsloader(false);
+        setIsLoader(false);
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             setMemberList([...memberList, ...res.data[0].objectList]);
@@ -249,11 +243,11 @@ export const AddNotesScreen: React.FC = () => {
           setMemberList([]);
         }
       })
-      .catch(err => {
-        setIsloader(false);
+      .catch((err) => {
+        setIsLoader(false);
         setMemberList([]);
         Snackbar.show({
-          text: I18n.t('EmptyView.somethingWentWrong'),
+          text: I18n.t("EmptyView.somethingWentWrong"),
           duration: Snackbar.LENGTH_LONG,
           backgroundColor: color.palette.lightGreen,
           textColor: color.palette.white,
@@ -262,12 +256,12 @@ export const AddNotesScreen: React.FC = () => {
       });
   };
 
-  const toggleSwitch = val => {
+  const toggleSwitch = (val) => {
     setIsEnabled(val);
     if (val) {
-      setCompleted('Yes');
+      setCompleted("Yes");
     } else {
-      setCompleted('No');
+      setCompleted("No");
     }
   };
 
@@ -276,7 +270,7 @@ export const AddNotesScreen: React.FC = () => {
       setPriority(priority + 1);
     } else {
       Snackbar.show({
-        text: I18n.t('addTask.MaxPriority'),
+        text: I18n.t("addTask.MaxPriority"),
         duration: Snackbar.LENGTH_LONG,
         backgroundColor: color.palette.red,
         textColor: color.palette.white,
@@ -290,7 +284,7 @@ export const AddNotesScreen: React.FC = () => {
       setPriority(priority - 1);
     } else {
       Snackbar.show({
-        text: I18n.t('addTask.MinPriority'),
+        text: I18n.t("addTask.MinPriority"),
         duration: Snackbar.LENGTH_LONG,
         backgroundColor: color.palette.red,
         textColor: color.palette.white,
@@ -300,15 +294,15 @@ export const AddNotesScreen: React.FC = () => {
   };
 
   const initialValues: AddNotesProps = {
-    description: item?.description ? item.description : '',
-    notes: item?.notes ? item.notes : '',
+    description: item?.description ? item.description : "",
+    notes: item?.notes ? item.notes : "",
   };
 
-  const addTaskApiService = values => {
-    setIsloader(true);
+  const addTaskApiService = (values) => {
+    setIsLoader(true);
 
-    console.log('description', values.description);
-    console.log('notes', values.notes);
+    console.log("description", values.description);
+    console.log("notes", values.notes);
 
     addTask(
       uniqueId,
@@ -320,11 +314,11 @@ export const AddNotesScreen: React.FC = () => {
       completed,
     )
       .then((response: any) => {
-        setIsloader(false);
+        setIsLoader(false);
         if (response.status == 200) {
           if (response.data[0] && response.data[0]?.status.code == 0) {
             Snackbar.show({
-              text: I18n.t('addTask.TaskSuccessfully'),
+              text: I18n.t("addTask.TaskSuccessfully"),
               duration: Snackbar.LENGTH_LONG,
               backgroundColor: color.palette.lightGreen,
               textColor: color.palette.white,
@@ -361,11 +355,11 @@ export const AddNotesScreen: React.FC = () => {
           }
         }
       })
-      .catch(error => {
-        setIsloader(false);
-        console.log('error:', error);
+      .catch((error) => {
+        setIsLoader(false);
+        console.log("error:", error);
         Snackbar.show({
-          text: I18n.t('EmptyView.somethingWentWrong'),
+          text: I18n.t("EmptyView.somethingWentWrong"),
           duration: Snackbar.LENGTH_LONG,
           backgroundColor: color.palette.lightGreen,
           textColor: color.palette.white,
@@ -374,30 +368,30 @@ export const AddNotesScreen: React.FC = () => {
       });
   };
 
-  const editTaskApiService = values => {
-    setIsloader(true);
+  const editTaskApiService = (values) => {
+    setIsLoader(true);
 
-    console.log('description', values.description);
-    console.log('notes', values.notes);
+    console.log("description", values.description);
+    console.log("notes", values.notes);
 
-    editTask(
-      uniqueId,
+    editTask({
+      profile: uniqueId,
       folderId,
       taskId,
-      values.description,
-      values.notes,
-      assignUserId,
+      description: values.description,
+      notes: values.notes,
+      assignedTo: assignUserId,
       priority,
       completed,
-    )
+    })
       .then((response: any) => {
-        console.log('response:', JSON.stringify(response));
+        console.log("response:", JSON.stringify(response));
 
-        setIsloader(false);
+        setIsLoader(false);
         if (response.status == 200) {
           if (response.data[0] && response.data[0]?.status.code == 0) {
             Snackbar.show({
-              text: I18n.t('addTask.TaskUpdated'),
+              text: I18n.t("addTask.TaskUpdated"),
               duration: Snackbar.LENGTH_LONG,
               backgroundColor: color.palette.lightGreen,
               textColor: color.palette.white,
@@ -415,7 +409,7 @@ export const AddNotesScreen: React.FC = () => {
                       title: title,
                       canEditInfo: canEditInfo,
                       uniqueId: uniqueId,
-                      fromss: 'Notes',
+                      fromss: "Notes",
                     },
                   },
                 ],
@@ -434,9 +428,9 @@ export const AddNotesScreen: React.FC = () => {
           }
         }
       })
-      .catch(error => {
-        setIsloader(false);
-        console.log('error:', error);
+      .catch((error) => {
+        setIsLoader(false);
+        console.log("error:", error);
       });
   };
 
@@ -445,7 +439,7 @@ export const AddNotesScreen: React.FC = () => {
       <TouchableOpacity
         style={WrapperContainer}
         onPress={() => {
-          refRBSheetAlbum.current.close();
+          refRBSheetAlbum.current?.close();
           setTaskFolderId(item.folderId);
           setTaskFolder(item.description);
         }}
@@ -471,30 +465,30 @@ export const AddNotesScreen: React.FC = () => {
               name="circle-with-cross"
               size={25}
               onPress={() => {
-                refRBSheetAlbum.current.close();
+                refRBSheetAlbum.current?.close();
               }}
               color={color.palette.black}
             />
           </View>
           <View style={OverLayTopButtonContainerCencel}>
             <Text style={[OverLayTopButtonText, { marginBottom: 10 }]}>
-              {I18n.t('addTask.SelectTaskFolder')}
+              {I18n.t("addTask.SelectTaskFolder")}
             </Text>
           </View>
           <View style={SheetWrapper}>
             <FlatList
               data={taskFolderList}
-              contentContainerStyle={{ alignItems: 'center' }}
+              contentContainerStyle={{ alignItems: "center" }}
               scrollEnabled={false}
               renderItem={({ item, index }) => renderRollRaw(item, index)}
               showsVerticalScrollIndicator={false}
             />
 
             <TouchableOpacity
-              onPress={() => refRBSheetAlbum.current.close()}
+              onPress={() => refRBSheetAlbum.current?.close()}
               style={OverLayButtonContainerCencel}
             >
-              <Text style={OverLayButtonText}>{I18n.t('addTask.Cancel')}</Text>
+              <Text style={OverLayButtonText}>{I18n.t("addTask.Cancel")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -503,7 +497,7 @@ export const AddNotesScreen: React.FC = () => {
       <View style={HeaderTop}>
         <Header
           title={
-            !fromEdit ? I18n.t('addTask.AddTask') : I18n.t('addTask.EditTask')
+            !fromEdit ? I18n.t("addTask.AddTask") : I18n.t("addTask.EditTask")
           }
           //title={I18n.t('addTask.AddTask')}
           icon="chevron-left"
@@ -549,56 +543,56 @@ export const AddNotesScreen: React.FC = () => {
                 <>
                   <View style={ButtonWrapper1}>
                     <Text style={ExtraTItle}>
-                      {I18n.t('Userprofile.BasicInfo')}
+                      {I18n.t("Userprofile.BasicInfo")}
                     </Text>
                   </View>
 
                   <View style={DetailsWrapper}>
                     <Input
-                      label={translate('addGroup.descriptionLbl')}
+                      label={translate("addGroup.descriptionLbl")}
                       value={values.description}
-                      onChangeText={handleChange('description')}
-                      onBlur={handleBlur('description')}
+                      onChangeText={handleChange("description")}
+                      onBlur={handleBlur("description")}
                       validation={() => {
-                        setFieldTouched('description');
+                        void setFieldTouched("description");
                       }}
                       onSubmitEditing={() => {
-                        inputComment.current.focus();
+                        inputComment.current?.focus();
                       }}
                       error={touched.description && errors.description}
                       returnKeyType="next"
                       textarea
                       multiline
                       numberOfLines={10}
-                      textAlignVertical={'top'}
+                      textAlignVertical={"top"}
                       ref={inputDescription}
                       blurOnSubmit={false}
-                      placeholder={translate('addTask.description')}
+                      placeholder={translate("addTask.description")}
                     />
 
                     <Input
-                      label={translate('addTask.notesLbl')}
+                      label={translate("addTask.notesLbl")}
                       value={values.notes}
-                      onChangeText={handleChange('notes')}
-                      onBlur={handleBlur('notes')}
+                      onChangeText={handleChange("notes")}
+                      onBlur={handleBlur("notes")}
                       validation={() => {
-                        setFieldTouched('notes');
+                        void setFieldTouched("notes");
                       }}
                       error={touched.notes && errors.notes}
                       returnKeyType="next"
                       textarea
                       multiline
                       numberOfLines={10}
-                      textAlignVertical={'top'}
+                      textAlignVertical={"top"}
                       ref={inputComment}
                       blurOnSubmit={false}
-                      placeholder={translate('addTask.notes')}
+                      placeholder={translate("addTask.notes")}
                     />
 
                     {!fromEdit ? (
                       <View style={taskFolderLblWrapper}>
-                        <View style={{ width: '90%' }}>
-                          <Text>{translate('addTask.taskFolderLbl')}</Text>
+                        <View style={{ width: "90%" }}>
+                          <Text>{translate("addTask.taskFolderLbl")}</Text>
                         </View>
 
                         <View style={taskFolderWrapper}>
@@ -606,7 +600,7 @@ export const AddNotesScreen: React.FC = () => {
 
                           <TouchableOpacity
                             activeOpacity={1}
-                            onPress={() => refRBSheetAlbum.current.open()}
+                            onPress={() => refRBSheetAlbum.current?.open()}
                           >
                             <MaterialIcons
                               name="keyboard-arrow-down"
@@ -618,8 +612,8 @@ export const AddNotesScreen: React.FC = () => {
                       </View>
                     ) : null}
                     <View style={taskFolderLblWrapper}>
-                      <View style={{ width: '100%' }}>
-                        <Text>{translate('addTask.priorityLbl')}</Text>
+                      <View style={{ width: "100%" }}>
+                        <Text>{translate("addTask.priorityLbl")}</Text>
                       </View>
 
                       <View style={taskFolderWrapper}>
@@ -652,13 +646,13 @@ export const AddNotesScreen: React.FC = () => {
 
                     <View
                       style={
-                        Platform.OS == 'ios'
+                        Platform.OS == "ios"
                           ? AssignToWrapperIos
                           : AssignToWrapperAndroid
                       }
                     >
                       <Text style={SeverityTitle}>
-                        {translate('addTask.AssignTo')}
+                        {translate("addTask.AssignTo")}
                       </Text>
 
                       <CommonDropdown
@@ -666,24 +660,24 @@ export const AddNotesScreen: React.FC = () => {
                         setOpen={setOpen}
                         dropdownStyle={commonStyle.DropDownPickerStyle}
                         containerStyle={{
-                          width: '100%',
+                          width: "100%",
                         }}
                         formTypeInput={formTypeInput}
                         labelStyle={{
                           fontSize: fontSize(14),
                         }}
-                        itemStyle={{ justifyContent: 'flex-start' }}
+                        itemStyle={{ justifyContent: "flex-start" }}
                         value={assignUser}
                         setValue={setAssignUser}
                         placeholder={translate(
-                          'addTask.SelectMemberToAssignTask',
+                          "addTask.SelectMemberToAssignTask",
                         )}
                         items={memberList.map((item: any) => ({
                           label: item.name,
                           value: item.name,
                           assignId: item.uniqueId,
                         }))}
-                        onChangeItem={item => {
+                        onChangeItem={(item: any) => {
                           setAssignUser(item.value);
                           setAssignUserId(item.assignId);
                         }}
@@ -691,15 +685,15 @@ export const AddNotesScreen: React.FC = () => {
                     </View>
 
                     <View style={taskFolderLblWrapper}>
-                      <View style={{ width: '100%' }}>
-                        <Text>{translate('addTask.completedLbl')}</Text>
+                      <View style={{ width: "100%" }}>
+                        <Text>{translate("addTask.completedLbl")}</Text>
                       </View>
 
                       <View style={taskFolderWrapper}>
                         <Text style={lableTitle}>{completed}</Text>
 
                         <Switch
-                          onValueChange={val => toggleSwitch(val)}
+                          onValueChange={(val) => toggleSwitch(val)}
                           value={isEnabled}
                         />
                       </View>
@@ -708,7 +702,7 @@ export const AddNotesScreen: React.FC = () => {
 
                   {!fromEdit ? (
                     <Button
-                      tx={'Userprofile.submit'}
+                      tx={"Userprofile.submit"}
                       style={signUpButtonContainer}
                       isLoader={isLoader}
                       disabled={isLoader}
@@ -717,7 +711,7 @@ export const AddNotesScreen: React.FC = () => {
                     />
                   ) : (
                     <Button
-                      tx={'Userprofile.Update'}
+                      tx={"Userprofile.Update"}
                       style={signUpButtonContainer}
                       isLoader={isLoader}
                       disabled={isLoader}

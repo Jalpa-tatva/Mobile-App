@@ -1,13 +1,13 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
-import groupReducer from "@redux/reducer/groupsReducer";
-import mapReducer from "@redux/reducer/mapReducer";
-import drawerReducer from "@redux/reducer/drawerStatusReducer";
-import chatReducer from "@redux/reducer/chatReducer";
-import tabReducer from "@redux/reducer/activeTabReducer";
-import loginDetail from "@redux/reducer/loginReducer";
-import profileDetail from "@redux/reducer/profileReducer";
-import memberDetail from "@redux/reducer/MemberReducer";
-import dynamicTab from "@redux/reducer/dynamicTabsReducer";
+import groupReducer from "@app/Redux/Reducer/GroupsReducer";
+import mapReducer from "@app/Redux/Reducer/MapReducer";
+import drawerReducer from "@app/Redux/Reducer/DrawerStatusReducer";
+import chatReducer from "@app/Redux/Reducer/ChatReducer";
+import tabReducer from "@app/Redux/Reducer/ActiveTabReducer";
+import loginDetail from "@app/Redux/Reducer/LoginReducer";
+import profileDetail from "@app/Redux/Reducer/ProfileReducer";
+import memberDetail from "@app/Redux/Reducer/MemberReducer";
+import dynamicTab from "@app/Redux/Reducer/DynamicTabsReducer";
 import { persistStore, persistReducer } from "redux-persist";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 

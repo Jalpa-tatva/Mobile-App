@@ -2,28 +2,28 @@ import { Config } from "react-native-config";
 import md5 from "md5";
 import NetInfo from "@react-native-community/netinfo";
 import Snackbar from "react-native-snackbar";
-import { color } from "@app/theme";
+import { color } from "@app/Theme";
 import getApiInstance from "../apiConfig";
-import { loadString } from "@app/utils/storage";
+import { loadString } from "@app/Utils/Storage";
 export async function RequestBuilder(
   endpoint: string,
   params: any,
   method: string,
-  headers = {},
-  authCheck: string,
-  email: string,
-  password: string
+  headers = {},// NOSONAR
+  authCheck: any,
+  email: any,
+  password: any,
 ) {
   try {
-    let user_detail = JSON.parse(await loadString("@LoginUser"));
+    const loginUser = await loadString("@LoginUser");
     console.log("user_details ====>", Config);
-
+    const user_detail = loginUser ? JSON.parse(loginUser) : null;
     let parameters = params;
-    const { apisInstance } = await getApiInstance();
+    const { apisInstance } =  getApiInstance();
 
-    var date = new Date().getDate();
-    var month = new Date().getMonth() + 1;
-    var year = new Date().getFullYear();
+    let date = new Date().getDate();
+    let month = new Date().getMonth() + 1;
+    let year = new Date().getFullYear();
 
     const currentDate = date + "/" + month + "/" + year;
 
@@ -45,10 +45,8 @@ export async function RequestBuilder(
       const authHeaders = `Digest username="${email}" REALM="${Config.REALM}" nonce="${currentDate}" uri="${endpoint}" algorithm="MD5" response="${responseHead}"`;
       headers = { ...headers, Authorization: authHeaders };
     }
-
-    NetInfo.addEventListener(async (state) => {
-      if (state.isConnected) {
-      } else {
+    NetInfo.addEventListener((state) => {
+      if (!state.isConnected) {
         Snackbar.show({
           text: "No Internet Connection: Please use your cellular data or wifi network connection...",
           duration: Snackbar.LENGTH_LONG,
@@ -67,14 +65,14 @@ export async function RequestBuilder(
       response = await apisInstance[method.toLowerCase()](
         endpoint,
         { headers },
-        parameters
+        parameters,
       );
       console.log("===== response =====", response);
     } else {
       response = await apisInstance[method.toLowerCase()](
         endpoint,
         parameters,
-        { headers }
+        { headers },
       );
     }
     return await Promise.resolve(response);

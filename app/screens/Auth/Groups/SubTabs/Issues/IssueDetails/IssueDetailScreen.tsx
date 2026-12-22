@@ -22,17 +22,17 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
 import I18n from "i18n-js";
 
 // import custom components & functions
-import { Loader, Header, Button, AlertBox } from "@components/index";
-import { closeIssue, deleteIssue } from "@app/services/api/groups";
+import { Loader, Header, Button, AlertBox } from "@app/Components/index";
+import { closeIssue, deleteIssue } from "@app/Services/Api/Groups";
 import {
   MODULES,
   GROUP_DETAILS,
   SafeOverlay,
   useRBSheetRef,
   SafeRBSheet,
-} from "@app/constants";
-import ShowImage from "@app/components/FastImage/ShowImage";
-import { useRedux } from "@app/redux/hooks";
+} from "@app/Constants";
+import ShowImage from "@app/Components/FastImage/ShowImage";
+import { useRedux } from "@app/Redux/hooks";
 
 // import custom styling & utils
 import {
@@ -80,16 +80,16 @@ import {
   StyleWrapper,
   styles,
 } from "./Style";
-import { color, fontSize } from "@app/theme";
-import commonStyle from "@app/theme/commonStyle";
-import { content } from "@app/utils/string";
+import { color, fontSize } from "@app/Theme";
+import commonStyle from "@app/Theme/commonStyle";
+import { content } from "@app/Utils/String";
 import {
   AntDesign,
   Entypo,
   FontAwesome,
   FontAwesome5,
   MaterialCommunityIcons,
-} from "@app/utils/icons/VectorIcons";
+} from "@app/Utils/Icons/VectorIcons";
 
 /**
  * IssueDetailsProps
@@ -110,8 +110,6 @@ export const IssueDetailScreen: React.FC = () => {
   const route: any = useRoute();
   const { groups } = content;
   const { group_detail } = useRedux([groups.groupsDetail]);
-  console.log("group_detail",group_detail);
-  
   const { canEditInfo } = group_detail;
   const item = route.params.item;
   const type = route.params.type;
@@ -121,8 +119,8 @@ export const IssueDetailScreen: React.FC = () => {
   const [showOverlayPost, setShowOverlayPost] = useState(false);
   const [request, setRequest] = useState("");
   const refRBSheet = useRBSheetRef();
-  var enteredDate = moment(item.enteredDate.slice(0, -3) * 1000).format(
-    "MMM DD, YYYY, HH:mm a"
+  let enteredDate = moment(item.enteredDate.slice(0, -3) * 1000).format(
+    "MMM DD, YYYY, HH:mm a",
   );
   const profileAddress = item?.profileAddress ?? "";
   const profileCity = item?.profileCity ?? "";
@@ -132,7 +130,7 @@ export const IssueDetailScreen: React.FC = () => {
   useEffect(() => {
     const subscibe = BackHandler.addEventListener(
       "hardwareBackPress",
-      backAction
+      backAction,
     );
     return () => subscibe.remove();
   }, []);
@@ -208,7 +206,7 @@ export const IssueDetailScreen: React.FC = () => {
   const confirmAction = useCallback(() => {
     setDelete(false);
     deleteServiceApicall();
-    refRBSheet.current.close();
+    refRBSheet.current?.close();
   }, [isDelete]);
 
   const closeIssueServiceApicall = () => {
@@ -280,7 +278,7 @@ export const IssueDetailScreen: React.FC = () => {
   }, [navigation]);
 
   const sheertAction = useCallback(() => {
-    refRBSheet.current.open();
+    refRBSheet.current?.open();
   }, [refRBSheet?.current]);
 
   return (
@@ -374,9 +372,9 @@ export const IssueDetailScreen: React.FC = () => {
           <View style={commonStyle.subSheetContainer}>
             <Entypo
               name="circle-with-cross"
-              size={25}
+              size={fontSize(25)}
               onPress={() => {
-                refRBSheet.current.close();
+                refRBSheet.current?.close();
               }}
               color={color.palette.blackSecondary}
             />
@@ -392,12 +390,12 @@ export const IssueDetailScreen: React.FC = () => {
                   fromEdit: true,
                 });
 
-                refRBSheet.current.close();
+                refRBSheet.current?.close();
               }}
             >
               <FontAwesome5
                 name="edit"
-                size={25}
+                size={fontSize(18)}
                 color={color.palette.white}
                 style={{ paddingLeft: 30 }}
               />
@@ -411,14 +409,14 @@ export const IssueDetailScreen: React.FC = () => {
               style={WrapperContainer}
               onPress={() => {
                 //setIsLine(false);
-                refRBSheet.current.close();
+                refRBSheet.current?.close();
                 setDelete(true);
                 // deleteServiceApicall();
               }}
             >
               <MaterialCommunityIcons
                 name="delete-outline"
-                size={25}
+                size={fontSize(20)}
                 color={color.palette.white}
                 style={{ paddingLeft: 30 }}
               />
@@ -433,7 +431,7 @@ export const IssueDetailScreen: React.FC = () => {
                 style={WrapperContainer}
                 onPress={() => {
                   //setIsLine(false);
-                  refRBSheet.current.close();
+                  refRBSheet.current?.close();
 
                   setTimeout(() => {
                     setShowOverlayPost(true);
@@ -454,7 +452,7 @@ export const IssueDetailScreen: React.FC = () => {
             ) : null}
 
             <TouchableOpacity
-              onPress={() => refRBSheet.current.close()}
+              onPress={() => refRBSheet.current?.close()}
               style={OverLayButtonContainerCencel}
             >
               <Text style={OverLayButtonText}>
@@ -469,14 +467,14 @@ export const IssueDetailScreen: React.FC = () => {
         <Header
           title={I18n.t("addIssue.IssueDetails")}
           icon="chevron-left"
-          iconRight={canEditInfo == "true" ? "dots-three-vertical" : null}
+          iconRight={canEditInfo == "true" ? "dots-three-vertical" : ""}
           onPressLeft={onPressLeft}
           onPressRight={sheertAction}
         />
       </View>
       <View style={BODY}>
         <View style={DetailsContainer}>
-          {isLoader == true ? (
+          {isLoader ? (
             <Loader />
           ) : (
             <ScrollView showsVerticalScrollIndicator={false}>

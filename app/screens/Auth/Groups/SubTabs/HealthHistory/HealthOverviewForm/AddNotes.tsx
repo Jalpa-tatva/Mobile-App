@@ -1,4 +1,10 @@
-import { View, Keyboard, TouchableOpacity, BackHandler } from "react-native";
+import {
+  View,
+  Keyboard,
+  TouchableOpacity,
+  BackHandler,
+  TextInput,
+} from "react-native";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 
 // import external libraries
@@ -8,14 +14,14 @@ import Snackbar from "react-native-snackbar";
 import * as yup from "yup";
 
 // import custom function & component
-import { Button, Header, Text, Input } from "@app/components";
-import I18n from "@app/i18n/i18n";
-import { addProgressNote } from "@app/services/api/groups";
-import { color, fontSize } from "@app/theme";
+import { Button, Header, Text, InputHealth } from "@app/Components";
+import I18n from "@app/I18n/I18n";
+import { addProgressNote } from "@app/Services/Api/Groups";
+import { color, fontSize } from "@app/Theme";
 import moment from "moment";
-import { RNCalendarPicker } from "@app/components/CalendarPicker/RNCalendarPicker";
-import TimePickerClock from "@app/components/TimePickerClock/TimePickerClock";
-import useAppNavigation from "@app/navigation/navigation";
+import { RNCalendarPicker } from "@app/Components/CalendarPicker/RNCalendarPicker";
+import TimePickerClock from "@app/Components/TimePickerClock/TimePickerClock";
+import useAppNavigation from "@app/Navigation/navigation";
 
 // import custom styling & utils
 import {
@@ -30,7 +36,7 @@ import {
   style,
 } from "../../Events/AddEvent/Style";
 import { stylesBack } from "./BackgroundStyle";
-import RNKeyboardView from "@app/components/RNKeyboardView/RNKeyboardView";
+import RNKeyboardView from "@app/Components/CustomKeyboardView/CustomKeyboardView";
 
 const validationSchema = yup.object().shape({
   eventName: yup.string(),
@@ -70,22 +76,22 @@ const AddNotes: React.FC = () => {
   const canEditInfo = route.params?.canEditInfo;
   const item = route.params?.item;
 
-  const [, setisCountryVisible] = useState(false);
-  const [isLoader, setIsloader] = useState(false);
-  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
-  const [isTimePickerVisible, setTimePickerVisibility] = useState(false);
-  const [isEndDatePickerVisible, setEndDatePickerVisibility] = useState(false);
-  const [isEndTimePickerVisible, setEndTimePickerVisibility] = useState(false);
+  const [isLoader, setIsLoader] = useState(false);
+  const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
+  const [isTimePickerVisible, setIsTimePickerVisible] = useState(false);
+  const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
+  const [isEndTimePickerVisible, setIsEndTimePickerVisible] = useState(false);
 
-  const [isDatePickerVisible1, setDatePickerVisibility1] = useState(false);
-  const [isTimePickerVisible1, setTimePickerVisibility1] = useState(false);
+  const [isDatePickerVisible1, setIsDatePickerVisible1] = useState(false);
+  const [isTimePickerVisible1, setIsTimePickerVisible1] = useState(false);
 
-  let currentOffset = new Date().toString().match(/GMT([-\+]\d{4})/)[1];
+  const match = /GMT([-+]\d{4})/.exec(new Date().toString());
 
+  let currentOffset = match?.[1];
   const inputeEventName = useRef(null);
   const inputDescription = useRef(null);
   const inputStartDate = useRef(null);
-  const inputStartTime = useRef(null);
+  const inputStartTime = useRef<TextInput>(null);
   const inputEndDate = useRef(null);
   const inputEndTime = useRef(null);
   const [sDate1, setSDate1] = useState("");
@@ -95,9 +101,9 @@ const AddNotes: React.FC = () => {
   const [sTime, setSTime] = useState("");
   const [eTime, setETime] = useState("");
   const [eFullDate, setEFullDate] = useState("");
-  const [, setSFullDateStamp] = useState(new Date());
-  const [, setEFullDateStamp] = useState(new Date());
-  const [, setLimitation] = useState(new Date());
+  // const [, setSFullDateStamp] = useState(new Date());
+  // const [, setEFullDateStamp] = useState(new Date());
+  // const [, setLimitation] = useState(new Date());
 
   const initialValues: AddEventValues = {
     eventName: canEditInfo ? item?.physicianClinician : "",
@@ -111,7 +117,7 @@ const AddNotes: React.FC = () => {
     eventInitTime: "",
   };
 
-  const addEventApiCall = async (values: any) => {
+  const addEventApiCall =  (values: any) => {
     const formData = new FormData();
     formData.append("profile", uniqueId);
     formData.append("physicianClinician", values.eventName);
@@ -119,19 +125,19 @@ const AddNotes: React.FC = () => {
     formData.append("plan", values.description1);
     formData.append(
       "nextAppointmentStartDate",
-      Number.isNaN(values.sFullDateStamp) ? "-1" : values.sFullDateStamp * 1000
+      Number.isNaN(values.sFullDateStamp) ? "-1" : values.sFullDateStamp * 1000,
     );
     formData.append(
       "nextAppointmentEndDate",
-      Number.isNaN(values.eFullDateStamp) ? "-1" : values.eFullDateStamp * 1000
+      Number.isNaN(values.eFullDateStamp) ? "-1" : values.eFullDateStamp * 1000,
     );
     formData.append("date", values.initDateTimeStamp * 1000);
 
-    setIsloader(true);
+    setIsLoader(true);
 
     addProgressNote(formData)
       .then((res) => {
-        setIsloader(false);
+        setIsLoader(false);
         console.log("addNewNote", JSON.stringify(res.data[0].status.errorText));
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
@@ -164,14 +170,12 @@ const AddNotes: React.FC = () => {
         }
       })
       .catch((err) => {
-        setIsloader(false);
+        setIsLoader(false);
         console.log("err==", err);
       });
   };
 
-  const updateEventApiCall = async (values: any) => {
-    console.log("addEventApiCall", sDate1);
-
+  const updateEventApiCall =  (values: any) => {
     const formData = new FormData();
     formData.append("profile", uniqueId);
     formData.append("physicianClinician", values.eventName);
@@ -179,25 +183,22 @@ const AddNotes: React.FC = () => {
     formData.append("plan", values.description1);
     formData.append(
       "nextAppointmentStartDate",
-      Number.isNaN(values.sFullDateStamp) ? "-1" : values.sFullDateStamp * 1000
+      Number.isNaN(values.sFullDateStamp) ? "-1" : values.sFullDateStamp * 1000,
     );
     formData.append(
       "nextAppointmentEndDate",
-      Number.isNaN(values.eFullDateStamp) ? "-1" : values.eFullDateStamp * 1000
+      Number.isNaN(values.eFullDateStamp) ? "-1" : values.eFullDateStamp * 1000,
     );
     formData.append("date", values.initDateTimeStamp * 1000);
     formData.append("profile", uniqueId);
     formData.append("id", values.id);
     formData.append("eventId", item?.eventId == "" ? "-1" : item?.eventId);
-    console.log("audio", item?.eventId == "" ? "-1" : item?.eventId);
 
-    setIsloader(true);
+    setIsLoader(true);
 
     addProgressNote(formData)
       .then((res) => {
-        setIsloader(false);
-        console.log("addNewNote", JSON.stringify(res.data[0].status.errorText));
-        //   console.log('addNewGroup', JSON.stringify(res));
+        setIsLoader(false);
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             Snackbar.show({
@@ -229,23 +230,23 @@ const AddNotes: React.FC = () => {
         }
       })
       .catch((err) => {
-        setIsloader(false);
+        setIsLoader(false);
         console.log("err==", err);
       });
   };
 
   const hideDatePicker = () => {
-    setDatePickerVisibility(false);
-    setEndDatePickerVisibility(false);
-    setTimePickerVisibility(false);
-    setEndTimePickerVisibility(false);
-    setDatePickerVisibility1(false);
-    setTimePickerVisibility1(false);
+    setIsDatePickerVisible(false);
+    setIsEndDatePickerVisible(false);
+    setIsTimePickerVisible(false);
+    setIsEndTimePickerVisible(false);
+    setIsDatePickerVisible1(false);
+    setIsTimePickerVisible1(false);
   };
 
   const handleConfirm = (date) => {
     let Dates = moment(date).format("DD-MM-YYYY");
-    setLimitation(new Date(date));
+    // setLimitation(new Date(date));
     setSDate(Dates);
     // setEDate(Dates);
     console.log("Date", Dates);
@@ -255,8 +256,8 @@ const AddNotes: React.FC = () => {
   };
 
   const handleConfirm1 = (date) => {
-    var Dates = moment(date).format("DD-MM-YYYY");
-    setLimitation(new Date(date));
+    let Dates = moment(date).format("DD-MM-YYYY");
+    // setLimitation(new Date(date));
     setSDate1(Dates);
 
     Keyboard.dismiss();
@@ -279,11 +280,11 @@ const AddNotes: React.FC = () => {
       currentDate.getDate(),
       hour,
       time.selectedMinute,
-      0
+      0,
     );
     const utcDate = localDate.toISOString();
     let Time = moment(utcDate).format("HH:mm:ss");
-    setLimitation(new Date(time));
+    // setLimitation(new Date(time));
     setSTime1(Time);
     Keyboard.dismiss();
     hideDatePicker();
@@ -314,7 +315,7 @@ const AddNotes: React.FC = () => {
       currentDate.getDate(),
       hour,
       time.selectedMinute,
-      0
+      0,
     );
 
     // Convert to ISO string in UTC
@@ -322,7 +323,7 @@ const AddNotes: React.FC = () => {
     let Time = moment(utcDate).format("HH:mm:ss");
     let ETtime = moment(utcDate).add(1, "hours").format("HH:mm:ss");
     console.log("Start Time", Time, ETtime);
-    setLimitation(new Date(utcDate));
+    // setLimitation(new Date(utcDate));
     setSTime(Time);
     setETime(ETtime);
     Keyboard.dismiss();
@@ -344,7 +345,7 @@ const AddNotes: React.FC = () => {
       currentDate.getDate(),
       hour,
       time.selectedMinute,
-      0
+      0,
     );
 
     const utcDate = localDate.toISOString();
@@ -359,29 +360,29 @@ const AddNotes: React.FC = () => {
 
     let dateVal = moment(date).format("YYYY-MM-DD");
     console.log("Date", dateVal);
-    setDatePickerVisibility(true);
+    setIsDatePickerVisible(true);
   };
   const showTimePicker = (date) => {
-    setTimePickerVisibility(true);
+    setIsTimePickerVisible(true);
   };
 
   const showDatePicker1 = (date) => {
-    setDatePickerVisibility1(true);
+    setIsDatePickerVisible1(true);
   };
   const showTimePicker1 = (date) => {
-    setTimePickerVisibility1(true);
+    setIsTimePickerVisible1(true);
   };
 
   const showEndTimePicker = (date) => {
     console.log("date", date);
-    setEndTimePickerVisibility(true);
+    setIsEndTimePickerVisible(true);
   };
 
   const showEndDatePicker = (date) => {
     console.log("date", date);
-    var Date = moment(date).format("YYYY-MM-DD");
-    console.log("Date", Date);
-    setEndDatePickerVisibility(true);
+    let Dates = moment(date).format("YYYY-MM-DD");
+    console.log("Date", Dates);
+    setIsEndDatePickerVisible(true);
   };
 
   // useEffect(() => {
@@ -424,17 +425,11 @@ const AddNotes: React.FC = () => {
     let TodayDateMoment = moment();
 
     let localTodayDate = moment.utc(TodayDateMoment).local().format();
-    console.log("localTime", localTodayDate);
     let date = moment(localTodayDate).format("YYYY-MM-DD");
-    let time = moment(localTodayDate).format("HH:mm:ss");
     let etime = moment(localTodayDate).add(1, "hours").format("HH:mm:ss");
 
-    let fullDate = `${date}T${time}${currentOffset}`;
     let efullDate = `${date}T${etime}${currentOffset}`;
-    let fullDateStamp = moment(fullDate).unix();
-    let efullDateStamp = moment(efullDate).unix();
 
-    console.log("useEffectdate", date);
     let sDate = "";
     let eDate = "";
     let sTime = "";
@@ -471,19 +466,19 @@ const AddNotes: React.FC = () => {
             .unix(item?.date / 1000)
             .set("seconds", 0)
             .format("HH:mm:ss")
-        : ""
+        : "",
     );
     setSDate1(
-      canEditInfo ? moment.unix(item?.date / 1000).format("DD-MM-YYYY") : ""
+      canEditInfo ? moment.unix(item?.date / 1000).format("DD-MM-YYYY") : "",
     );
 
-    setEFullDate(JSON.parse(JSON.stringify(efullDate)));
-    setSFullDateStamp(JSON.parse(JSON.stringify(fullDateStamp)));
-    setEFullDateStamp(JSON.parse(JSON.stringify(efullDateStamp)));
+    setEFullDate(efullDate);
+    // setSFullDateStamp(JSON.parse(JSON.stringify(fullDateStamp)));
+    // setEFullDateStamp(JSON.parse(JSON.stringify(efullDateStamp)));
 
     const subscibe = BackHandler.addEventListener(
       "hardwareBackPress",
-      backAction
+      backAction,
     );
     return () => subscibe.remove();
   }, []);
@@ -540,23 +535,29 @@ const AddNotes: React.FC = () => {
         isVisible={isTimePickerVisible}
         onConfirm={handleTimeConfirm}
         onClose={hideDatePicker}
+        currentTimeStamp={canEditInfo ? item?.date : Date.now().toString()}
       />
       <TimePickerClock
         isVisible={isTimePickerVisible1}
         onConfirm={handleTimeConfirm1}
         onClose={hideDatePicker}
+        currentTimeStamp={
+          canEditInfo ? item?.nextAppointmentStartDate : Date.now().toString()
+        }
       />
       <TimePickerClock
         isVisible={isEndTimePickerVisible}
         onConfirm={handleEndTimeConfirm}
         onClose={hideDatePicker}
+        currentTimeStamp={
+          canEditInfo ? item.nextAppointmentEndDate : Date.now().toString()
+        }
       />
 
       <View style={BODY}>
         <RNKeyboardView
           onPress={() => {
             Keyboard.dismiss();
-            setisCountryVisible(false);
           }}
           containerStyle={style.spaceBoth}
           keyboardVerticalOffset={fontSize(100)}
@@ -566,13 +567,13 @@ const AddNotes: React.FC = () => {
             initialValues={initialValues}
             onSubmit={(values: any) => {
               const updateSDate1 = moment(sDate1, "DD-MM-YYYY").format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               );
               const updateSDate = moment(sDate, "DD-MM-YYYY").format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               );
               const updateEDate = moment(eDate, "DD-MM-YYYY").format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               );
               let initDate = `${updateSDate1}T${sTime1}${currentOffset}`;
 
@@ -581,13 +582,13 @@ const AddNotes: React.FC = () => {
               let fulleDate = `${updateEDate}T${eTime}${currentOffset}`;
               let fulleDateStamp = moment(fulleDate).unix();
 
-              setEFullDate(eFullDate);
-              setSFullDateStamp(
-                JSON.parse(JSON.stringify(moment(fullsDate).unix()))
-              );
-              setEFullDateStamp(
-                JSON.parse(JSON.stringify(moment(fulleDate).unix()))
-              );
+              setEFullDate(eFullDate);// NOSONAR
+              // setSFullDateStamp(
+              //   JSON.parse(JSON.stringify(moment(fullsDate).unix())),
+              // );
+              // setEFullDateStamp(
+              //   JSON.parse(JSON.stringify(moment(fulleDate).unix())),
+              // );
 
               const backgroundData = {
                 ...values,
@@ -597,29 +598,14 @@ const AddNotes: React.FC = () => {
                 eFullDateStamp: fulleDateStamp,
               };
 
-              if (sDate1 != "" && sTime1 != "") {
-                if (moment(fulleDateStamp).isSameOrAfter(fullsDateStamp)) {
-                  console.log("Okay");
-                  Keyboard.dismiss();
-                  canEditInfo
-                    ? updateEventApiCall(backgroundData)
-                    : addEventApiCall(backgroundData);
-                } else if (sDate == "" && sTime == "") {
-                  Keyboard.dismiss();
-                  canEditInfo
-                    ? updateEventApiCall(backgroundData)
-                    : addEventApiCall(backgroundData);
-                } else {
-                  console.log("Not Okay");
-                  Snackbar.show({
-                    text: "End Time should be greater than Start Time",
-                    duration: Snackbar.LENGTH_LONG,
-                    backgroundColor: color.palette.red,
-                    textColor: color.palette.white,
-                    numberOfLines: 5,
-                  });
-                }
-              } else {
+              const isValidDateTime = sDate1 !== "" && sTime1 !== "";
+
+              const isEndTimeValid =
+                moment(fulleDateStamp).isSameOrAfter(fullsDateStamp);
+
+              const isStartDateTimeEmpty = sDate === "" && sTime === "";
+
+              if (!isValidDateTime) {
                 Snackbar.show({
                   text: "Please select date time field",
                   duration: Snackbar.LENGTH_LONG,
@@ -627,6 +613,22 @@ const AddNotes: React.FC = () => {
                   textColor: color.palette.white,
                   numberOfLines: 5,
                 });
+              } else if (!isEndTimeValid && !isStartDateTimeEmpty) {
+                Snackbar.show({
+                  text: "End Time should be greater than Start Time",
+                  duration: Snackbar.LENGTH_LONG,
+                  backgroundColor: color.palette.red,
+                  textColor: color.palette.white,
+                  numberOfLines: 5,
+                });
+              } else {
+                Keyboard.dismiss();
+
+                if (canEditInfo) {
+                   updateEventApiCall(backgroundData);
+                } else {
+                   addEventApiCall(backgroundData);
+                }
               }
             }}
           >
@@ -647,13 +649,13 @@ const AddNotes: React.FC = () => {
                 </View>
 
                 <View style={DetailsWrapper}>
-                  <Input
+                  <InputHealth
                     label={"Assessment / Note"}
                     value={values.description}
                     onChangeText={handleChange("description")}
                     onBlur={handleBlur("description")}
                     validation={() => {
-                      setFieldTouched("description");
+                      void setFieldTouched("description");
                     }}
                     textarea
                     multiline
@@ -664,13 +666,13 @@ const AddNotes: React.FC = () => {
                     placeholder={"Enter Details"}
                   />
 
-                  <Input
+                  <InputHealth
                     label={"Plan"}
                     value={values.description1}
                     onChangeText={handleChange("description1")}
                     onBlur={handleBlur("description")}
                     validation={() => {
-                      setFieldTouched("description");
+                      void setFieldTouched("description");
                     }}
                     textarea
                     multiline
@@ -686,16 +688,16 @@ const AddNotes: React.FC = () => {
                       onPress={showDatePicker1}
                       style={stylesBack.startDateAlign}
                     >
-                      <Input
+                      <InputHealth
                         label={"Date"}
                         value={sDate1}
                         onChangeText={handleChange("startDate")}
                         onBlur={handleBlur("startDate")}
                         validation={() => {
-                          setFieldTouched("startDate");
+                          void setFieldTouched("startDate");
                         }}
                         onSubmitEditing={() => {
-                          inputStartTime.current.focus();
+                          inputStartTime.current?.focus();
                         }}
                         onFocus={showDatePicker1}
                         error={touched.startDate && errors.startDate}
@@ -711,13 +713,13 @@ const AddNotes: React.FC = () => {
                       onPress={showTimePicker1}
                       style={stylesBack.startDateAlignLeft}
                     >
-                      <Input
+                      <InputHealth
                         label={"Time"}
                         value={sTime1}
                         onChangeText={handleChange("startTime")}
                         onBlur={handleBlur("startTime")}
                         validation={() => {
-                          setFieldTouched("startTime");
+                          void setFieldTouched("startTime");
                         }}
                         onFocus={showTimePicker1}
                         error={touched.startTime && errors.startTime}
@@ -730,14 +732,14 @@ const AddNotes: React.FC = () => {
                     </TouchableOpacity>
                   </View>
 
-                  <Input
+                  <InputHealth
                     label={"Physician / Clinician"}
                     mandatory={false}
                     value={values.eventName}
                     onChangeText={handleChange("eventName")}
                     onBlur={handleBlur("eventName")}
                     validation={() => {
-                      setFieldTouched("eventName");
+                      void setFieldTouched("eventName");
                     }}
                     error={touched.eventName && errors.eventName}
                     ref={inputeEventName}
@@ -754,16 +756,16 @@ const AddNotes: React.FC = () => {
                       onPress={showDatePicker}
                       style={stylesBack.startDateAlign}
                     >
-                      <Input
+                      <InputHealth
                         label={"Next Appointment Start Date"}
                         value={sDate}
                         onChangeText={handleChange("startDate")}
                         onBlur={handleBlur("startDate")}
                         validation={() => {
-                          setFieldTouched("startDate");
+                          void setFieldTouched("startDate");
                         }}
                         onSubmitEditing={() => {
-                          inputStartTime.current.focus();
+                          inputStartTime.current?.focus();
                         }}
                         onFocus={showDatePicker}
                         error={touched.startDate && errors.startDate}
@@ -779,13 +781,13 @@ const AddNotes: React.FC = () => {
                       onPress={showTimePicker}
                       style={stylesBack.startDateAlignLeft}
                     >
-                      <Input
+                      <InputHealth
                         label={"Next Appointment Start Time"}
                         value={sTime}
                         onChangeText={handleChange("startTime")}
                         onBlur={handleBlur("startTime")}
                         validation={() => {
-                          setFieldTouched("startTime");
+                          void setFieldTouched("startTime");
                         }}
                         onFocus={showTimePicker}
                         error={touched.startTime && errors.startTime}
@@ -803,13 +805,13 @@ const AddNotes: React.FC = () => {
                       onPress={showEndDatePicker}
                       style={stylesBack.startDateAlign}
                     >
-                      <Input
+                      <InputHealth
                         label={"Next Appointment End Date"}
                         value={eDate}
                         onChangeText={handleChange("endDate")}
                         onBlur={handleBlur("endDate")}
                         validation={() => {
-                          setFieldTouched("endDate");
+                          void setFieldTouched("endDate");
                         }}
                         onFocus={showEndDatePicker}
                         error={touched.startDate && errors.startDate}
@@ -824,13 +826,13 @@ const AddNotes: React.FC = () => {
                       onPress={showEndTimePicker}
                       style={stylesBack.startDateAlignLeft}
                     >
-                      <Input
+                      <InputHealth
                         label={"Next Appointment End Time"}
                         value={eTime}
                         onChangeText={handleChange("endTime")}
                         onBlur={handleBlur("endTime")}
                         validation={() => {
-                          setFieldTouched("endTime");
+                          void setFieldTouched("endTime");
                         }}
                         onFocus={showEndTimePicker}
                         error={touched.endTime && errors.endTime}

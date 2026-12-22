@@ -14,11 +14,11 @@ import {
   TextContainer,
   Description,
 } from "./Styles";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 import { profileStyle } from "../../ProfileStyle";
-import { color, fontSize } from "@app/theme";
+import { color, fontSize } from "@app/Theme";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
-import { translate } from "@app/i18n";
+import { translate } from "@app/I18n";
 
 /**
  * InvitationItem Props
@@ -26,8 +26,8 @@ import { translate } from "@app/i18n";
 export interface InvitationProps {
   title: string;
   imageUrl: string;
-  country: string;
-  category: string;
+  // country: string;
+  // category: string;
   location: string;
   date: string;
   description: string;

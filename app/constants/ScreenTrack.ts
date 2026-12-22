@@ -3,7 +3,7 @@ import moment from "moment";
 
 let openingTime: any = "";
 
-export const trackOpeningTime = async () => {
+export const trackOpeningTime = () => {
   const currentTime = moment().format("HH:mm:ss");
   // await analytics().logEvent('screen_opening_time', {
   //   Status: `ScreenName : ${screeName} & Opening time : ${currentTime}`,
@@ -14,12 +14,12 @@ export const trackOpeningTime = async () => {
 export const trackLeavingTime = async (details, screeName) => {
   const currentTime = moment().format("HH:mm:ss");
   let mins = moment(currentTime, "HH:mm:ss").diff(
-    moment(openingTime, "HH:mm:ss")
+    moment(openingTime, "HH:mm:ss"),
   );
 
   let tempTime = moment.utc(mins).format("HH:mm:ss");
 
-  analytics().setAnalyticsCollectionEnabled(true);
+  void analytics().setAnalyticsCollectionEnabled(true);
   if (
     openingTime !== null &&
     screeName == "Login" &&
@@ -49,6 +49,6 @@ export const trackLeavingTime = async (details, screeName) => {
   }
 };
 
-export const saveDeviceDetail = async () => {
+export const saveDeviceDetail = () => {
   return;
 };

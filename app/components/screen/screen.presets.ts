@@ -1,6 +1,6 @@
 import {ViewStyle} from 'react-native';
 import {isNil} from 'ramda';
-import {color} from '@theme';
+import {color} from '@app/Theme';
 
 /**
  * All screen keyboard offsets.

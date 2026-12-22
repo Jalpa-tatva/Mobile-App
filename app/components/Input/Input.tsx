@@ -6,19 +6,18 @@ import {
   TouchableOpacity,
   StyleProp,
   ViewStyle,
+  Image,
 } from "react-native";
 
 // import custom styling & utils
-import { fontSize, color } from "@app/theme";
+import { fontSize, color } from "@app/Theme";
 import { styles } from "./styles";
-import ShowImage from "../FastImage/ShowImage";
 import AntDesign from "react-native-vector-icons/Feather";
-import { Image } from "react-native";
 /**
  * InputProps Props
  */
 interface InputProps {
-  onChangeText: (text: string) => void;
+  onChangeText?: (text: string) => void;
   onBlur?: any;
   onFocus?: any;
   iconPosition?: string;
@@ -28,7 +27,7 @@ interface InputProps {
   styleLable?: any;
   value?: string;
   label?: string;
-  leftIcon?: string;
+  leftIcon?: any;
   error?: any;
   mandatory?: boolean;
   autoFocus?: boolean;
@@ -40,13 +39,14 @@ interface InputProps {
   dataTestId?: any;
   textarea?: boolean;
   multiline?: boolean;
-  returnKeyType?: string;
+  returnKeyType?: any;
   leftIconTintColor?: string;
   ref?: any;
+  isReinitialize?: boolean;
   pointerEvents?: "auto" | "none" | "box-none" | "box-only";
   useRef?: Function;
   blurOnSubmit?: boolean;
-  onSubmitEditing?: Function;
+  onSubmitEditing?: any;
   numberOfLines?: number;
   maxLength?: number;
   textAlignVertical?: "auto" | "top" | "bottom" | "center";
@@ -74,12 +74,10 @@ interface InputProps {
 /**
  * Default config
  */
-// TextInput.defaultProps.selectionColor = 'black';
 
 /**
  * Input component
  */
-//  export function Header(props: HeaderProps) {
 
 export const Input: React.FC<InputProps> = memo(
   React.forwardRef((props, ref) => {
@@ -105,6 +103,8 @@ export const Input: React.FC<InputProps> = memo(
       leftIcon,
       styleWrapper,
       leftIconTintColor,
+      onFocus,
+      isReinitialize,
       ...rest
     } = props;
 
@@ -116,11 +116,11 @@ export const Input: React.FC<InputProps> = memo(
     }, [focused, error]);
 
     const renderRightIcon = useCallback(() => {
-      return passwordVisible == true || passwordVisible == false ? (
+      return passwordVisible == true || passwordVisible == false ? ( //NOSONAR
         <TouchableOpacity
           activeOpacity={0.8}
           style={{ paddingEnd: fontSize(10) }}
-          onPress={() => onPressPassword()}
+          onPress={() => onPressPassword?.()}
         >
           <AntDesign
             size={fontSize(20)}
@@ -130,28 +130,35 @@ export const Input: React.FC<InputProps> = memo(
         </TouchableOpacity>
       ) : null;
     }, [secureTextEntry, passwordVisible]);
+    const onHFocus = useCallback(() => {
+      onFocus?.();
+      setFocused(true);
+    }, [onFocus]);
 
+    const onOtherFocus = useCallback(() => {
+      setFocused(true);
+    }, []);
     return (
       <View style={[styles.inputContainer, inputContainerStyle]}>
-        {label && (
+        {Boolean(label) && (
           <Text style={{ ...styles.titleLabel, ...styleLable }}>
-            {label}
-            {mandatory && (
-              <Text style={{ ...styles.titleLabel, ...styleLable }}>
-                {label}*
-              </Text>
-            )}
+            <Text style={{ ...styles.titleLabel, ...styleLable }}>
+              {label}
+              {mandatory && "*"}
+            </Text>
           </Text>
         )}
 
         <View
           style={[
-            styleWrapper
-              ? { ...styles.wrapper, ...styleWrapper }
-              : styles.wrapper,
+            !(props.textarea || props.multiline) &&
+              (styleWrapper
+                ? { ...styles.wrapper, ...styleWrapper }
+                : styles.wrapper
+              ),
             styles.alignContent,
-            { borderColor: borderColor },
-            { height: props.textarea ? 150 : 42 },
+            { borderColor },
+            (props.textarea || props.multiline) && styles.textareaWrapper,
           ]}
         >
           {leftIcon && (
@@ -164,17 +171,22 @@ export const Input: React.FC<InputProps> = memo(
           )}
 
           <TextInput
-            style={[styles.textInput, style]}
+            style={[
+              styles.textInput,
+              !(props.textarea || props.multiline) && style,
+              (props.textarea || props.multiline) && {
+                textAlignVertical: "top",
+              },
+              styles.removeBorder,
+            ]}
             onChangeText={onChangeText}
             pointerEvents="box-none"
             value={value}
             onFocus={() => {
-              setFocused(true);
+              isReinitialize ? onHFocus() : onOtherFocus();
             }}
             placeholderTextColor={
-              placeholderTextColor
-                ? placeholderTextColor
-                : color.palette.lightGrey
+              placeholderTextColor ?? color.palette.lightGrey
             }
             secureTextEntry={secureTextEntry}
             editable={editable}
@@ -184,9 +196,10 @@ export const Input: React.FC<InputProps> = memo(
               validation && validation();
             }}
             selectionColor={color.palette.darkGray}
-            ref={ref}
+            ref={ref as any}
             autoCapitalize={"none"}
             autoCorrect={false}
+            multiline={props.textarea || props.multiline}
             {...rest}
           />
 
@@ -196,5 +209,5 @@ export const Input: React.FC<InputProps> = memo(
         {error && <Text style={styles.error}>{error}</Text>}
       </View>
     );
-  })
+  }),
 );

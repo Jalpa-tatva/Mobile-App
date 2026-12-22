@@ -1,5 +1,5 @@
 import { Platform, Dimensions, StyleSheet} from 'react-native';
-import {color, fontSize} from '@theme/index';
+import {color, fontSize} from '@app/Theme/index';
 
 const {width} = Dimensions.get('window');
 

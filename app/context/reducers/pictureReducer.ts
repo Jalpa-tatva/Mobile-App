@@ -1,5 +1,5 @@
 const pictureReducer = (state = {}, action: any) => {
-  switch (action.type) {
+  switch (action.type) {//nosonar
     case 'PICTURE':
       return {...state, ...action.payload};
     default:

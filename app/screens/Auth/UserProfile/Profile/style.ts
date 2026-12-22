@@ -1,4 +1,4 @@
-import { color, font, fontSize } from "@app/theme";
+import { color, font, fontSize, isTablet, verticalScale } from "@app/Theme";
 import { Dimensions, StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({
@@ -9,6 +9,8 @@ export const styles = StyleSheet.create({
   headerVisibility: {
     zIndex: 999,
     backgroundColor: color.secondary,
+    paddingTop:10,
+    paddingBottom:10
     // paddingTop: fontSize(20),
   },
   customTabHeader: { zIndex: 99, backgroundColor: color.white },
@@ -21,7 +23,7 @@ export const styles = StyleSheet.create({
   profileWrapper: {
     flex: 1,
     position: "absolute",
-    bottom: fontSize(-20),
+    bottom: isTablet ? fontSize(-5) : fontSize(-20),
   },
   tabWrapper: {
     width: "100%",
@@ -31,40 +33,39 @@ export const styles = StyleSheet.create({
   },
   body: {
     alignItems: "center",
+    flex: 1,
   },
   spaceMapStart: {
     marginLeft: fontSize(-12),
   },
   userDetail: {
     alignItems: "center",
-    marginTop: fontSize(5),
   },
   userImage: {
-    width: fontSize(125),
-    height: fontSize(125),
-    borderRadius: fontSize(125 / 2),
+    width: isTablet ? fontSize(150) : fontSize(125),
+    height: isTablet ? fontSize(150) : fontSize(125),
+    borderRadius: isTablet ? fontSize(150 / 2) : fontSize(125 / 2),
     borderWidth: 2,
     borderColor: color.palette.lightGrey,
   },
   imageWrapper: {
-    width: fontSize(125),
-    height: fontSize(125),
-    borderRadius: fontSize(125 / 2),
+    width: isTablet ? fontSize(150) : fontSize(125),
+    height: isTablet ? fontSize(150) : fontSize(125),
+    borderRadius: isTablet ? fontSize(150 / 2) : fontSize(125 / 2),
     backgroundColor: color.white1,
     position: "absolute",
     bottom: fontSize(2),
   },
   profileBackImg: {
     // width: '100%',
-    height: 200,
-    width: Dimensions.get("window").width + fontSize(5),
+    height: isTablet ? verticalScale(190) : 200,
+    width: Dimensions.get("window").width + fontSize(isTablet ? 20 : 5),
   },
   header: {
     alignItems: "center",
     backgroundColor: color.secondary,
     width: "100%",
-    height: Dimensions.get("window").height / 3.5,
-    position: "relative",
+    height: Dimensions.get("window").height / (isTablet ? 3 : 3.5),
   },
   curveContainer: {
     width: 200,
@@ -92,6 +93,7 @@ export const styles = StyleSheet.create({
   name: {
     fontSize: fontSize(18),
     fontFamily: font.Poppins_Bold,
+    color: color.palette.blackSecondary,
     // marginTop: 60,
   },
   designation: {
@@ -113,7 +115,7 @@ export const styles = StyleSheet.create({
   },
   statsContainer: {
     width: "100%",
-    marginTop: fontSize(20),
+    marginTop: fontSize(10),
     alignItems: "center",
   },
   statsSubContainer: {

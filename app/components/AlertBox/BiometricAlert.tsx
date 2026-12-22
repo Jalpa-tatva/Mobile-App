@@ -1,8 +1,8 @@
-import { translate } from "@app/i18n";
-import { color, font, fontSize } from "@app/theme";
+import { translate } from "@app/I18n";
+import { color, font, fontSize } from "@app/Theme";
 import React from "react";
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { assets } from "../../../assets/images/index";
+import { assets } from "../../../Assets/images/index";
 import FastImage from "react-native-fast-image";
 
 type Props = {
@@ -29,10 +29,7 @@ export const BiometricEnableModal = ({
       <View style={styles.overlay}>
         <View style={styles.container}>
           <View style={styles.biometricWrapper}>
-            <FastImage
-              source={assets.biometric}
-              style={styles.biometricImg}
-            />
+            <FastImage source={assets.biometric} style={styles.biometricImg} />
           </View>
           <Text style={styles.title}>
             {title ?? translate("AppDrawer.appName")}
@@ -43,7 +40,7 @@ export const BiometricEnableModal = ({
           </Text>
 
           <View style={styles.actions}>
-            {cancelText && (
+            {Boolean(cancelText) && (
               <TouchableOpacity onPress={onNo} style={styles.cancelBtn}>
                 <Text style={styles.cancelText}>
                   {cancelText ?? translate("profile.cancel")}
@@ -77,7 +74,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     tintColor: color.secondary,
-    color:color.secondary
+    color: color.secondary,
   },
   container: {
     width: "85%",

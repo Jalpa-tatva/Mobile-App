@@ -1,9 +1,9 @@
 import {showMessage} from 'react-native-flash-message';
 import {Alert} from 'react-native';
-import {color, fontSize} from '../theme';
+import {color, fontSize} from '@app/Theme';
 import I18n from 'i18n-js';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import styleConfig from '@app/theme/styleConfig';
+import styleConfig from '@app/Theme/styleConfig';
 import * as RNLocalize from 'react-native-localize';
 import moment from 'moment-timezone';
 

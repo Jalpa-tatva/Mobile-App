@@ -4,6 +4,7 @@ import {
   Platform,
   RefreshControl,
   Text,
+  TextInput,
   TouchableWithoutFeedback,
   View,
 } from "react-native";
@@ -15,15 +16,15 @@ import I18n from "i18n-js";
 import moment from "moment";
 
 // import custom function
-import { Button, InputHealth } from "@app/components";
-import { translate } from "@lang/index";
-import { getManualDataEntry, postManualData } from "@app/services/api/groups";
+import { Button, Input } from "@app/Components";
+import { translate } from "@app/I18n/index";
+import { getManualDataEntry, postManualData } from "@app/Services/Api/Groups";
 
 // import custom styling & utils
 import { styles } from "./styles";
-import { color, fontSize } from "@theme/index";
-import { SafeFormik } from "@app/constants";
-import RNKeyboardView from "@app/components/RNKeyboardView/RNKeyboardView";
+import { color, fontSize } from "@app/Theme/index";
+import { SafeFormik } from "@app/Constants";
+import RNKeyboardView from "@app/Components/CustomKeyboardView/CustomKeyboardView";
 
 /**
  *  ManualMonitoring Props
@@ -63,17 +64,153 @@ const validationSchema = yup.object().shape({
     .required(translate("addManualHealthData.bpDiastolic")),
 });
 
+interface ManualData {
+  deviceName: string;
+  weightInKg?: string;
+  weightLbs?: string;
+  bloodOxygen?: string;
+  heartRate?: string;
+  temperatureInCelsius?: string;
+  temperatureInFahrenheit?: string;
+  systolic?: string;
+  diastolic?: string;
+  glucose?: string;
+}
+
+const MANUAL_RETURN_KEY: "done" | "next" = Platform.OS === "ios" ? "done" : "next";
+
+interface ManualStatusBarProps {
+  isLoader: boolean;
+  editMode: boolean;
+  isLoaderForm: boolean;
+  bgTime: string;
+  bgUpdateBy: string;
+  onSave: () => void;
+  onCancel: () => void;
+  onEdit: () => void;
+}
+
+const ManualStatusBar: React.FC<ManualStatusBarProps> = ({
+  isLoader,
+  editMode,
+  isLoaderForm,
+  bgTime,
+  bgUpdateBy,
+  onSave,
+  onCancel,
+  onEdit,
+}) => {
+  if (isLoader) {
+    return null;
+  }
+
+  return (
+    <View style={styles.statusContainer}>
+      {editMode ? (
+        <View style={styles.saveWrapper}>
+          <Button
+            text="Save"
+            style={styles.button}
+            onPress={onSave}
+            textStyle={styles.buttonTitle}
+            isLoader={isLoaderForm}
+            disabled={isLoaderForm}
+          />
+          <Button
+            text="Cancel"
+            style={styles.buttonEditCencel}
+            onPress={onCancel}
+            textStyle={styles.buttonTitle}
+          />
+        </View>
+      ) : (
+        <Button
+          text="Edit"
+          style={styles.buttonEdit}
+          onPress={onEdit}
+          textStyle={styles.buttonEditTitle}
+        />
+      )}
+
+      {bgTime && bgUpdateBy ? (
+        <View style={{ ...styles.status, ...styles.fullFlex }}>
+          <Text style={styles.statusText}>
+            {`${translate("groupDetails.LastUpdated")} ${bgTime}`}
+          </Text>
+          <Text style={styles.statusText}>
+            {`${translate("groupDetails.By")} ${bgUpdateBy}`}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+};
+
+interface ManualMetricInputProps {
+  name: string;
+  labelKey: string;
+  placeholderKey: string;
+  value: string;
+  editMode: boolean;
+  inputRef: React.RefObject<TextInput | null>;
+  nextRef?: React.RefObject<TextInput | null>;
+  inputContainerStyle?: any;
+  returnKeyType?: "done" | "next";
+  onChangeText: (val: string) => void;
+  onFocus?: () => void;
+  onSubmitExtra?: () => void;
+  handleBlur: (field: string) => any;
+  setFieldTouched: (field: string) => any;
+}
+
+const ManualMetricInput: React.FC<ManualMetricInputProps> = ({
+  name,
+  labelKey,
+  placeholderKey,
+  value,
+  editMode,
+  inputRef,
+  nextRef,
+  inputContainerStyle,
+  returnKeyType = MANUAL_RETURN_KEY,
+  onChangeText,
+  onFocus,
+  onSubmitExtra,
+  handleBlur,
+  setFieldTouched,
+}) => (
+  <Input
+    editable={editMode}
+    label={translate(labelKey)}
+    style={editMode ? styles.darkInput : null}
+    {...(inputContainerStyle ? { inputContainerStyle } : {})}
+    value={value}
+    onChangeText={onChangeText}
+    onBlur={handleBlur(name)}
+    {...(onFocus ? { onFocus } : {})}
+    validation={() => {
+      setFieldTouched(name);
+    }}
+    placeholderTextColor={color.palette.darkGray}
+    ref={inputRef}
+    onSubmitEditing={() => {
+      nextRef?.current?.focus();
+      onSubmitExtra?.();
+    }}
+    blurOnSubmit={false}
+    returnKeyType={returnKeyType}
+    keyboardType="numeric"
+    placeholder={translate(placeholderKey)}
+  />
+);
+
 /**
  * ManualMonitoringScreen component
  */
 export const ManualMonitoringScreen: React.FC<{
   uniqueIds?: any;
-  titles?: any;
-  imageUrls?: any;
-  activeTab?: any;
-  setActiveTab: any;
 }> = ({ uniqueIds }) => {
-  const [isLoaderForm, setIsLoaderFrom] = useState(false);
+  const [isLoaderForm, setIsLoaderForm] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   const [editMode, setEditMode] = useState(false);
@@ -90,14 +227,14 @@ export const ManualMonitoringScreen: React.FC<{
   const [bgTime, setBgTime] = useState("");
   const [bgUpdateBy, setBgUpdateBy] = useState("");
   const [isLoader, setIsLoader] = useState(false);
-  const weightLb = useRef(null);
-  const bpm = useRef(null);
-  const bloodOx = useRef(null);
-  const glucoseRef = useRef(null);
-  const tempF = useRef(null);
-  const tempC = useRef(null);
-  const bpSystolic = useRef(null);
-  const bpDiastolic = useRef(null);
+  const weightLb = useRef<TextInput>(null);
+  const bpm = useRef<TextInput>(null);
+  const bloodOx = useRef<TextInput>(null);
+  const glucoseRef = useRef<TextInput>(null);
+  const tempF = useRef<TextInput>(null);
+  const tempC = useRef<TextInput>(null);
+  const bpSystolic = useRef<TextInput>(null);
+  const bpDiastolic = useRef<TextInput>(null);
   const formikRef = useRef(null);
 
   const lbsToKgConvert = (value1) => {
@@ -176,8 +313,8 @@ export const ManualMonitoringScreen: React.FC<{
 
             setBgTime(
               moment(res.data[0].objectList[0]?.lastUpdatedTime).format(
-                "MMM DD, YYYY,HH:mm a"
-              )
+                "MMM DD, YYYY,HH:mm a",
+              ),
             );
           } else {
             setIsLoader(false);
@@ -198,16 +335,15 @@ export const ManualMonitoringScreen: React.FC<{
       });
   };
 
-  const callApi = async (data: any) => {
+  const callApi = (data: any) => {
     const formData = new FormData();
     formData.append("manualData", JSON.stringify(data));
     formData.append("profile", uniqueIds);
 
-    setIsLoaderFrom(true);
+    setIsLoaderForm(true);
     postManualData(formData)
       .then((res) => {
-        setIsLoaderFrom(false);
-        // console.log('postProfileBackground111 create manual entry', JSON.stringify(res));
+        setIsLoaderForm(false);
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             Snackbar.show({
@@ -239,7 +375,7 @@ export const ManualMonitoringScreen: React.FC<{
         }
       })
       .catch((err) => {
-        setIsLoaderFrom(false);
+        setIsLoaderForm(false);
         console.log("err==", err);
       });
   };
@@ -262,83 +398,74 @@ export const ManualMonitoringScreen: React.FC<{
     clearState();
     setRefreshing(false);
     setIsLoader(false);
-    setIsLoaderFrom(false);
+    setIsLoaderForm(false);
     setRefreshing(true);
-    setTimeout(async () => {
+    setTimeout(() => {
       setRefreshing(false);
       manualMonitoringApiCall();
     }, 1000);
   };
 
-  const checkValidation = () => {
+  const checkValidation = (): void => {
     Keyboard.dismiss();
 
-    let manualData = [];
-    let isError = false;
+    const manualData: ManualData[] = [];
 
     if (lb !== "") {
-      let lbData = {
+      manualData.push({
         deviceName: "WeightScale",
         weightInKg: kg,
         weightLbs: lb,
-      };
-
-      manualData.push(lbData);
+      });
     }
+
     if (Bpm !== "" || spo !== "") {
-      let lbData = {
+      manualData.push({
         deviceName: "Spo2",
-        bloodOxygen: spo ? spo : "0",
-        heartRate: Bpm ? Bpm : "0",
-      };
-
-      manualData.push(lbData);
+        bloodOxygen: spo || "0",
+        heartRate: Bpm || "0",
+      });
     }
-    if (f !== "" || c !== "") {
-      let lbData = {
-        deviceName: "EarTemperature",
-        temperatureInCelsius: c ? c : "0",
-        temperatureInFahrenheit: f ? f : "0",
-      };
 
-      manualData.push(lbData);
+    if (f !== "" || c !== "") {
+      manualData.push({
+        deviceName: "EarTemperature",
+        temperatureInCelsius: c || "0",
+        temperatureInFahrenheit: f || "0",
+      });
     }
 
     if (sysBp !== "" || diaBp !== "") {
-      if (parseInt(sysBp) < parseInt(diaBp)) {
-        isError = true;
+      const systolic = Number.parseInt(sysBp, 10);
+      const diastolic = Number.parseInt(diaBp, 10);
+
+      if (systolic < diastolic) {
         Snackbar.show({
-          text:
-            "Systolic blood pressure should be greater than diastolic blood pressure.",
+          text: "Systolic blood pressure should be greater than diastolic blood pressure.",
           duration: Snackbar.LENGTH_LONG,
           backgroundColor: color.palette.red,
           textColor: color.palette.white,
           numberOfLines: 5,
         });
-      } else {
-        let lbData = {
-          deviceName: "Bp",
-          systolic: sysBp ? sysBp : "0",
-          diastolic: diaBp ? diaBp : "0",
-        };
 
-        manualData.push(lbData);
+        return;
       }
+
+      manualData.push({
+        deviceName: "Bp",
+        systolic: sysBp || "0",
+        diastolic: diaBp || "0",
+      });
     }
+
     if (glucose !== "") {
-      let lbData = {
+      manualData.push({
         deviceName: "BloodSugar",
-        glucose: glucose,
-      };
-
-      manualData.push(lbData);
+        glucose,
+      });
     }
 
-    if (!isError && manualData.length > 0) {
-      callApi(manualData);
-    }
-
-    if (manualData.length <= 0) {
+    if (manualData.length === 0) {
       Snackbar.show({
         text: "Please enter any value...",
         duration: Snackbar.LENGTH_LONG,
@@ -346,8 +473,171 @@ export const ManualMonitoringScreen: React.FC<{
         textColor: color.palette.white,
         numberOfLines: 5,
       });
+
+      return;
     }
+
+    callApi(manualData);
   };
+  const handleCancel = (): void => {
+    clearState();
+  };
+
+  const handleEdit = (): void => {
+    setEditMode(true);
+  };
+
+  const renderMonitoringForm = ({
+    handleBlur,
+    setFieldTouched,
+  }: {
+    handleBlur: any;
+    setFieldTouched: any;
+  }): React.JSX.Element => (
+    <Fragment>
+      <ManualStatusBar
+        isLoader={isLoader}
+        editMode={editMode}
+        isLoaderForm={isLoaderForm}
+        bgTime={bgTime}
+        bgUpdateBy={bgUpdateBy}
+        onSave={checkValidation}
+        onCancel={handleCancel}
+        onEdit={handleEdit}
+      />
+      <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()}>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>
+            {translate("groupDetails.WeightScale")}
+          </Text>
+          <ManualMetricInput
+            name="weightLb"
+            labelKey="addManualHealthDataLabel.weightLb"
+            placeholderKey="addManualdataPlaceholder.weightLb"
+            value={lb}
+            editMode={editMode}
+            inputRef={weightLb}
+            nextRef={bpm}
+            onChangeText={lbsToKgConvert}
+            handleBlur={handleBlur}
+            setFieldTouched={setFieldTouched}
+          />
+
+          <Text style={styles.sectionTitle}>
+            {translate("groupDetails.SpO2")}
+          </Text>
+          <ManualMetricInput
+            name="bpm"
+            labelKey="addManualHealthDataLabel.bpm"
+            placeholderKey="addManualdataPlaceholder.bpm"
+            value={Bpm}
+            editMode={editMode}
+            inputRef={bpm}
+            nextRef={bloodOx}
+            onChangeText={bpmConvert}
+            handleBlur={handleBlur}
+            setFieldTouched={setFieldTouched}
+          />
+          <ManualMetricInput
+            name="bloodOx"
+            labelKey="addManualHealthDataLabel.bloodOx"
+            placeholderKey="addManualdataPlaceholder.bloodOx"
+            value={spo}
+            editMode={editMode}
+            inputRef={bloodOx}
+            nextRef={tempF}
+            onChangeText={spoConvert}
+            handleBlur={handleBlur}
+            setFieldTouched={setFieldTouched}
+          />
+
+          <Text style={styles.sectionTitle}>
+            {translate("groupDetails.Temperature")}
+          </Text>
+          <View style={styles.horizontalContainer}>
+            <ManualMetricInput
+              name="tempF"
+              labelKey="addManualHealthDataLabel.tempF"
+              placeholderKey="addManualdataPlaceholder.tempF"
+              value={f}
+              editMode={editMode}
+              inputRef={tempF}
+              nextRef={tempC}
+              inputContainerStyle={styles.inputFieldLeft}
+              onChangeText={fToCTempConvert}
+              handleBlur={handleBlur}
+              setFieldTouched={setFieldTouched}
+            />
+            <ManualMetricInput
+              name="tempC"
+              labelKey="addManualHealthDataLabel.tempC"
+              placeholderKey="addManualdataPlaceholder.tempC"
+              value={c}
+              editMode={editMode}
+              inputRef={tempC}
+              nextRef={bpSystolic}
+              inputContainerStyle={styles.inputFieldRight}
+              onChangeText={cToFTempConvert}
+              handleBlur={handleBlur}
+              setFieldTouched={setFieldTouched}
+            />
+          </View>
+
+          <Text style={styles.sectionTitle}>
+            {translate("groupDetails.BloodPressure")}
+          </Text>
+          <View style={styles.horizontalContainer}>
+            <ManualMetricInput
+              name="bpSystolic"
+              labelKey="addManualHealthDataLabel.bpSystolic"
+              placeholderKey="addManualdataPlaceholder.bpSystolic"
+              value={sysBp}
+              editMode={editMode}
+              inputRef={bpSystolic}
+              nextRef={bpDiastolic}
+              inputContainerStyle={styles.inputFieldLeft}
+              onChangeText={sysBpConvert}
+              onFocus={() => {
+                console.log("onFocus_sysBp", sysBp);
+              }}
+              handleBlur={handleBlur}
+              setFieldTouched={setFieldTouched}
+            />
+            <ManualMetricInput
+              name="bpDiastolic"
+              labelKey="addManualHealthDataLabel.bpDiastolic"
+              placeholderKey="addManualdataPlaceholder.bpDiastolic"
+              value={diaBp}
+              editMode={editMode}
+              inputRef={bpDiastolic}
+              nextRef={glucoseRef}
+              inputContainerStyle={styles.inputFieldRight}
+              returnKeyType="done"
+              onChangeText={diaBpConvert}
+              handleBlur={handleBlur}
+              setFieldTouched={setFieldTouched}
+            />
+          </View>
+
+          <Text style={styles.sectionTitle}>
+            {translate("groupDetails.BloodSugar")}
+          </Text>
+          <ManualMetricInput
+            name="glucose"
+            labelKey="addManualHealthDataLabel.glucose"
+            placeholderKey="addManualdataPlaceholder.glucose"
+            value={glucose}
+            editMode={editMode}
+            inputRef={glucoseRef}
+            onChangeText={glucoseConvert}
+            onSubmitExtra={() => Keyboard.dismiss()}
+            handleBlur={handleBlur}
+            setFieldTouched={setFieldTouched}
+          />
+        </View>
+      </TouchableWithoutFeedback>
+    </Fragment>
+  );
 
   return (
     <View style={styles.root}>
@@ -365,272 +655,7 @@ export const ManualMonitoringScreen: React.FC<{
           innerRef={formikRef}
           initialValues={{}}
         >
-          {({ handleBlur, setFieldTouched }) => (
-            <Fragment>
-              {!isLoader ? (
-                <View style={styles.statusContainer}>
-                  {editMode == true ? (
-                    <View
-                      style={{
-                        ...styles.statusContainer,
-                        ...styles.saveWrapper,
-                      }}
-                    >
-                      <Button
-                        text="Save"
-                        style={styles.button}
-                        onPress={checkValidation}
-                        textStyle={styles.buttonTitle}
-                        isLoader={isLoaderForm}
-                        disabled={isLoaderForm}
-                      />
-
-                      <Button
-                        text="Cancel"
-                        style={styles.buttonEditCencel}
-                        onPress={() => {
-                          clearState();
-                        }}
-                        textStyle={styles.buttonTitle}
-                      />
-                    </View>
-                  ) : (
-                    <Button
-                      text="Edit"
-                      style={styles.buttonEdit}
-                      onPress={() => {
-                        console.log("SaveClcik");
-                        setEditMode(true);
-                      }}
-                      textStyle={styles.buttonEditTitle}
-                      disabled={false}
-                    />
-                  )}
-
-                  {bgTime && bgUpdateBy ? (
-                    <View style={{ ...styles.status, ...styles.fullFlex }}>
-                      <Text style={styles.statusText}>
-                        {`${translate("groupDetails.LastUpdated")} ${bgTime}`}
-                      </Text>
-                      <Text style={styles.statusText}>
-                        {`${translate("groupDetails.By")} ${bgUpdateBy}`}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-              ) : null}
-              <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()}>
-                <View style={styles.section}>
-                  <Text style={styles.sectionTitle}>
-                    {translate("groupDetails.WeightScale")}
-                  </Text>
-
-                  <InputHealth
-                    editable={editMode}
-                    label={translate("addManualHealthDataLabel.weightLb")}
-                    style={editMode == true ? styles.darkInput : null}
-                    value={lb}
-                    onChangeText={(e) => lbsToKgConvert(e)}
-                    onBlur={handleBlur("weightLb")}
-                    validation={() => {
-                      setFieldTouched("weightLb");
-                    }}
-                    ref={weightLb}
-                    onSubmitEditing={() => {
-                      bpm.current.focus();
-                    }}
-                    blurOnSubmit={false}
-                    returnKeyType={Platform.OS == "ios" ? "done" : "next"}
-                    keyboardType="numeric"
-                    placeholder={translate("addManualdataPlaceholder.weightLb")}
-                  />
-
-                  <Text style={styles.sectionTitle}>
-                    {translate("groupDetails.SpO2")}
-                  </Text>
-                  <InputHealth
-                    editable={editMode}
-                    label={translate("addManualHealthDataLabel.bpm")}
-                    value={Bpm}
-                    onChangeText={(e) => bpmConvert(e)}
-                    //  error={bpmError != '' && bpmError}
-                    onBlur={handleBlur("bpm")}
-                    validation={() => {
-                      setFieldTouched("bpm");
-                    }}
-                    ref={bpm}
-                    onSubmitEditing={() => {
-                      bloodOx.current.focus();
-                    }}
-                    blurOnSubmit={false}
-                    returnKeyType={Platform.OS == "ios" ? "done" : "next"}
-                    keyboardType="numeric"
-                    placeholder={translate("addManualdataPlaceholder.bpm")}
-                    style={editMode == true ? styles.darkInput : null}
-                  />
-                  <InputHealth
-                    editable={editMode}
-                    label={translate("addManualHealthDataLabel.bloodOx")}
-                    onBlur={handleBlur("bloodOx")}
-                    validation={() => {
-                      setFieldTouched("bloodOx");
-                    }}
-                    value={spo}
-                    onChangeText={(e) => spoConvert(e)}
-                    //  error={spoError != '' && spoError}
-                    ref={bloodOx}
-                    onSubmitEditing={() => {
-                      tempF.current.focus();
-                    }}
-                    blurOnSubmit={false}
-                    returnKeyType={Platform.OS == "ios" ? "done" : "next"}
-                    keyboardType="numeric"
-                    placeholder={translate("addManualdataPlaceholder.bloodOx")}
-                    style={editMode == true ? styles.darkInput : null}
-                  />
-
-                  <Text style={styles.sectionTitle}>
-                    {translate("groupDetails.Temperature")}
-                  </Text>
-                  {/* <View style={styles.section}> */}
-                  <View style={styles.horizontalContainer}>
-                    <InputHealth
-                      editable={editMode}
-                      label={translate("addManualHealthDataLabel.tempF")}
-                      style={
-                        editMode == true
-                          ? styles.darkInputHorizontal
-                          : styles.input
-                      }
-                      value={f}
-                      onChangeText={(e) => fToCTempConvert(e)}
-                      onBlur={handleBlur("tempF")}
-                      validation={() => {
-                        setFieldTouched("tempF");
-                      }}
-                      //  error={fError != '' && fError}
-                      ref={tempF}
-                      onSubmitEditing={() => {
-                        tempC.current.focus();
-                      }}
-                      blurOnSubmit={false}
-                      returnKeyType={Platform.OS == "ios" ? "done" : "next"}
-                      keyboardType="numeric"
-                      placeholder={translate("addManualdataPlaceholder.tempF")}
-                    />
-                    <InputHealth
-                      editable={editMode}
-                      label={translate("addManualHealthDataLabel.tempC")}
-                      style={
-                        editMode ? styles.darkInputHorizontal : styles.input
-                      }
-                      value={c}
-                      onChangeText={(e) => cToFTempConvert(e)}
-                      onBlur={handleBlur("tempC")}
-                      validation={() => {
-                        setFieldTouched("tempC");
-                      }}
-                      // error={cError != '' && cError}
-                      ref={tempC}
-                      onSubmitEditing={() => {
-                        bpSystolic.current.focus();
-                      }}
-                      blurOnSubmit={false}
-                      returnKeyType={Platform.OS == "ios" ? "done" : "next"}
-                      keyboardType="numeric"
-                      placeholder={translate("addManualdataPlaceholder.tempC")}
-                    />
-                  </View>
-                  {/* </View> */}
-
-                  <Text style={styles.sectionTitle}>
-                    {translate("groupDetails.BloodPressure")}
-                  </Text>
-                  {/* <View style={styles.section}> */}
-                  <View style={styles.horizontalContainer}>
-                    <InputHealth
-                      editable={editMode}
-                      label={translate("addManualHealthDataLabel.bpSystolic")}
-                      style={
-                        editMode == true
-                          ? styles.darkInputHorizontal
-                          : styles.input
-                      }
-                      value={sysBp}
-                      onChangeText={(e) => sysBpConvert(e)}
-                      // error={sysError != '' && sysError}
-                      onBlur={handleBlur("bpSystolic")}
-                      validation={() => {
-                        setFieldTouched("bpSystolic");
-                      }}
-                      onFocus={() => {
-                        console.log("onFocus_sysBp", sysBp);
-                      }}
-                      ref={bpSystolic}
-                      onSubmitEditing={() => {
-                        bpDiastolic.current.focus();
-                      }}
-                      blurOnSubmit={false}
-                      returnKeyType={Platform.OS == "ios" ? "done" : "next"}
-                      keyboardType="numeric"
-                      placeholder={translate(
-                        "addManualdataPlaceholder.bpSystolic"
-                      )}
-                    />
-                    <InputHealth
-                      editable={editMode}
-                      label={translate("addManualHealthDataLabel.bpDiastolic")}
-                      style={
-                        editMode == true
-                          ? styles.darkInputHorizontal
-                          : styles.input
-                      }
-                      value={diaBp}
-                      onChangeText={(e) => diaBpConvert(e)}
-                      // error={diaError != '' && diaError}
-                      onBlur={handleBlur("bpDiastolic")}
-                      validation={() => {
-                        setFieldTouched("bpDiastolic");
-                      }}
-                      ref={bpDiastolic}
-                      onSubmitEditing={() => {
-                        glucoseRef.current.focus();
-                      }}
-                      blurOnSubmit={false}
-                      returnKeyType="done"
-                      keyboardType="numeric"
-                      placeholder={translate(
-                        "addManualdataPlaceholder.bpDiastolic"
-                      )}
-                    />
-                  </View>
-
-                  <Text style={styles.sectionTitle}>
-                    {translate("groupDetails.BloodSugar")}
-                  </Text>
-                  <InputHealth
-                    editable={editMode}
-                    label={translate("addManualHealthDataLabel.glucose")}
-                    value={glucose}
-                    onChangeText={(e) => glucoseConvert(e)}
-                    onBlur={handleBlur("glucose")}
-                    validation={() => {
-                      setFieldTouched("glucose");
-                    }}
-                    ref={glucoseRef}
-                    onSubmitEditing={() => {
-                      Keyboard.dismiss();
-                    }}
-                    blurOnSubmit={false}
-                    returnKeyType={Platform.OS == "ios" ? "done" : "next"}
-                    keyboardType="numeric"
-                    placeholder={translate("addManualdataPlaceholder.glucose")}
-                    style={editMode == true ? styles.darkInput : null}
-                  />
-                </View>
-              </TouchableWithoutFeedback>
-            </Fragment>
-          )}
+          {renderMonitoringForm}
         </SafeFormik>
       </RNKeyboardView>
     </View>

@@ -14,12 +14,9 @@ import {
 } from './ReportHistoryStyle';
 
 export interface ReportHistoryProps {
-  id: number;
-  userName: string;
-  userImage: string;
-  userEmailId: string;
-  reportTime: string;
-  timeAgo: string;
+  readonly userName: string;
+  readonly userEmailId: string;
+  readonly timeAgo: string;
 }
 
 export function ReportHistoryItem(props: ReportHistoryProps) {
@@ -34,7 +31,7 @@ export function ReportHistoryItem(props: ReportHistoryProps) {
           <Image
             style={ImageWrapper}
             resizeMode="stretch"
-            source={require('../../../assets/images/user/user.png')}
+            source={require('@assets/images/user/user.png')}
             // source={props.userImage}
             // source={{uri: props.userImage}}
           />

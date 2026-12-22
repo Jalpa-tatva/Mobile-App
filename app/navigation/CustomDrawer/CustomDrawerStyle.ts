@@ -3,8 +3,17 @@ import {
   TextStyle,
   ImageStyle,
   StyleSheet,
+  Dimensions,
 } from "react-native";
-import { color, font, fontSize } from "@theme/index";
+import {
+  color,
+  font,
+  fontSize,
+  horizontalScale,
+  isTablet,
+  verticalScale,
+} from "@app/Theme/index";
+const { width, height } = Dimensions.get("window");
 
 export const FULL: ViewStyle = {
   flex: 1,
@@ -33,7 +42,7 @@ export const TOP_CONTAINER: ViewStyle = {
   alignContent: "center",
   justifyContent: "center",
   // paddingTop: fontSize(1),
-  paddingHorizontal: 8,
+  paddingHorizontal: horizontalScale(10),
   paddingBottom: fontSize(15),
 };
 
@@ -99,9 +108,10 @@ export const style = StyleSheet.create({
   tab: {
     flex: 1,
     alignItems: "center",
-  },  contentAlign: { justifyContent: "center" },
+  },
+  contentAlign: { justifyContent: "center" },
   tabWrapper: {
-    backgroundColor: "#40bfbf",
+    backgroundColor:color.secondaryTransprent,
     paddingHorizontal: fontSize(3),
     borderRadius: fontSize(5),
   },
@@ -137,15 +147,15 @@ export const style = StyleSheet.create({
   },
   mainWrapper: {
     flexDirection: "row",
-    height: fontSize(75),
+    height: fontSize(70),
     backgroundColor: color.secondary,
-    borderTopColor: "#ccc",
+    borderTopColor:color.grayOne,
     borderTopWidth: 0.5,
     position: "absolute",
     bottom: fontSize(15),
     alignSelf: "center",
-    width: "90%",
-    alignItems:'center',
+    width: isTablet ? width * 0.6 : width * 0.9,
+    alignItems: "center",
     borderRadius: fontSize(50),
   },
   animatedStyle: {
@@ -156,13 +166,16 @@ export const style = StyleSheet.create({
   },
   logoutWrapper: {
     flexDirection: "row",
-    backgroundColor: color.secondary,
-    paddingVertical: fontSize(20),
+    paddingVertical: fontSize(10),
     paddingLeft: fontSize(20),
     paddingRight: fontSize(20),
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: fontSize(3),
+    marginBottom: fontSize(8),
+    marginTop: verticalScale(15),
+    marginHorizontal: fontSize(10),
+    borderRadius: 10,
+    
   },
   logoutSubWrapper: {
     flexDirection: "row",

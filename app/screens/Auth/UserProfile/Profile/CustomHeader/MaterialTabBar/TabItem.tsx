@@ -8,7 +8,7 @@ import Animated, {
 
 import {MaterialTabItemProps} from './types';
 import {TabName} from '../types';
-import {color, font, fontSize} from '@app/theme';
+import {color, font, fontSize} from '@app/Theme';
 
 export const TABBAR_HEIGHT = 65;
 const DEFAULT_COLOR = 'black';
@@ -52,7 +52,11 @@ export const MaterialTabItem = <T extends TabName = string>(
   const renderedLabel = useMemo(() => {
     if (typeof label === 'string') {
       return (
-        <Animated.Text style={[styles.label, stylez, labelStyle]}>
+        <Animated.Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
+          style={[styles.label, stylez, labelStyle]}>
           {label}
         </Animated.Text>
       );
@@ -83,18 +87,20 @@ export const MaterialTabItem = <T extends TabName = string>(
 
 const styles = StyleSheet.create({
   grow: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
   },
   item: {
     alignItems: 'center',
     justifyContent: 'center',
-    // paddingHorizontal: 10,
+    paddingHorizontal: fontSize(6),
     height: TABBAR_HEIGHT,
   },
   label: {
-    // margin: 4,
-    fontSize: fontSize(11),
+    maxWidth: '100%',
+    fontSize: fontSize(12),
     fontFamily: font.Poppins_SemiBold,
+    textAlign: 'center',
     textTransform: 'capitalize',
   },
 });

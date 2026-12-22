@@ -3,17 +3,19 @@ name: iOS Build
 on:
   push:
     branches:
-      - main
-      - mobile_development
-
+      - epionecare_automated-mobile-builds
   pull_request:
     branches:
-      - main
-      - mobile_development
+      - epionecare_automated-mobile-builds
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-ios:
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       ENVFILE: .env.production
 
@@ -21,81 +23,33 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Select Xcode Version
-        run: sudo xcode-select -s /Applications/Xcode_16.2.app
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22.16.0
-          cache: yarn
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: 3.1
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Install Dependencies
-        run: yarn install --frozen-lockfile
-
-      - name: Create ENV File
-        run: |
-          cat <<EOF > .env.production
-          ${{ secrets.ENV_FILES }}
-          EOF
-
-      - name: Verify ENV
-        run: |
-          cat .env.production
-          
-      - name: Debug ENV File
-        run: |
-          echo "===== .env.production ====="
-          cat .env.production
-
-      - name: Set NODE_BINARY
-        run: |
-          echo "export NODE_BINARY=$(which node)" > ios/.xcode.env.local
-
-
-      - name: Install CocoaPods
-        run: |
-          cd ios
-          pod deintegrate
-          rm -rf Pods Podfile.lock
-          arch -arm64 pod install --repo-update
-
-      - name: Install Signing Certificate & Provisioning Profile
+      - name: Install & Validate Signing Certificate and Profile
         env:
-          BUILD_CERTIFICATE_BASE64: ${{ secrets.IOS_P12_BASE64 }}
-          P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
-          BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_BASE64 }}
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.IOS_P12_BASE64 || secrets.IOS_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD || secrets.IOS_CERTIFICATE_PASSWORD }}
+          BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_BASE64 || secrets.IOS_PROVISION_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: temp_keychain_password
         run: |
+          if [ -z "$BUILD_CERTIFICATE_BASE64" ] || [ -z "$BUILD_PROVISION_PROFILE_BASE64" ]; then
+            echo "::error::Secrets IOS_P12_BASE64/IOS_CERTIFICATE_BASE64 or IOS_PROVISION_BASE64/IOS_PROVISION_PROFILE_BASE64 are missing."
+            exit 1
+          fi
 
-          CERTIFICATE_PATH=$RUNNER_TEMP/certificate.p12
-          PP_PATH=$RUNNER_TEMP/profile.mobileprovision
-          KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
+          CERTIFICATE_PATH="$RUNNER_TEMP/certificate.p12"
+          PP_PATH="$RUNNER_TEMP/profile.mobileprovision"
+          PROFILE_PLIST="$RUNNER_TEMP/profile.plist"
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
 
-          echo "$BUILD_CERTIFICATE_BASE64" | base64 --decode > $CERTIFICATE_PATH
-          echo "$BUILD_PROVISION_PROFILE_BASE64" | base64 --decode > $PP_PATH
+          printf '%s' "$BUILD_CERTIFICATE_BASE64" | tr -d '\r\n ' | base64 --decode > "$CERTIFICATE_PATH"
+          printf '%s' "$BUILD_PROVISION_PROFILE_BASE64" | tr -d '\r\n ' | base64 --decode > "$PP_PATH"
 
-          security create-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
-          security default-keychain -s $KEYCHAIN_PATH
-          security unlock-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
-          security set-keychain-settings -lut 21600 $KEYCHAIN_PATH
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security default-keychain -s "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
 
-          security import $CERTIFICATE_PATH \
-            -k $KEYCHAIN_PATH \
+          security import "$CERTIFICATE_PATH" \
+            -k "$KEYCHAIN_PATH" \
             -P "$P12_PASSWORD" \
             -T /usr/bin/codesign \
             -T /usr/bin/security
@@ -104,145 +58,238 @@ jobs:
             -S apple-tool:,apple:,codesign: \
             -s \
             -k "$KEYCHAIN_PASSWORD" \
-            $KEYCHAIN_PATH
+            "$KEYCHAIN_PATH"
+
+          security cms -D -i "$PP_PATH" > "$PROFILE_PLIST"
+          UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$PROFILE_PLIST")
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$PROFILE_PLIST")
+          TEAM_ID=$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' "$PROFILE_PLIST")
+          APP_ID_FULL=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$PROFILE_PLIST")
+          BUNDLE_ID="${APP_ID_FULL#${TEAM_ID}.}"
+          if [ -z "$BUNDLE_ID" ] || [ "$BUNDLE_ID" = "*" ]; then
+            BUNDLE_ID="com.concursive.epionecares"
+          fi
+
+          GET_TASK_ALLOW=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:get-task-allow' "$PROFILE_PLIST" 2>/dev/null || echo "false")
+          HAS_DEVICES=$(/usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices:0' "$PROFILE_PLIST" >/dev/null 2>&1 && echo "true" || echo "false")
+          PROVISIONS_ALL=$(/usr/libexec/PlistBuddy -c 'Print :ProvisionsAllDevices' "$PROFILE_PLIST" 2>/dev/null || echo "false")
+
+          if [ "$PROVISIONS_ALL" = "true" ]; then
+            EXPORT_METHOD="enterprise"
+          elif [ "$HAS_DEVICES" = "true" ] && [ "$GET_TASK_ALLOW" = "true" ]; then
+            EXPORT_METHOD="development"
+          elif [ "$HAS_DEVICES" = "true" ]; then
+            EXPORT_METHOD="ad-hoc"
+          else
+            EXPORT_METHOD="app-store-connect"
+          fi
+
+          echo "Provisioning profile '$PROFILE_NAME' ($UUID) -> method '$EXPORT_METHOD', team '$TEAM_ID', bundle '$BUNDLE_ID'"
+
+          IDENTITIES=$(security find-identity -v -p codesigning "$KEYCHAIN_PATH")
+          echo "$IDENTITIES"
+
+          if [ "$EXPORT_METHOD" = "development" ]; then
+            SIGN_IDENTITY=$(echo "$IDENTITIES" | sed -n 's/.*"\(Apple Development:.*\)"/\1/p' | head -n 1)
+            [ -z "$SIGN_IDENTITY" ] && SIGN_IDENTITY=$(echo "$IDENTITIES" | sed -n 's/.*"\(iPhone Developer:.*\)"/\1/p' | head -n 1)
+          else
+            SIGN_IDENTITY=$(echo "$IDENTITIES" | sed -n 's/.*"\(Apple Distribution:.*\)"/\1/p' | head -n 1)
+            [ -z "$SIGN_IDENTITY" ] && SIGN_IDENTITY=$(echo "$IDENTITIES" | sed -n 's/.*"\(iPhone Distribution:.*\)"/\1/p' | head -n 1)
+          fi
+
+          if [ -z "$SIGN_IDENTITY" ]; then
+            echo "::error::Provisioning profile '$PROFILE_NAME' is '$EXPORT_METHOD', but the .p12 does not contain a matching signing certificate."
+            exit 1
+          fi
 
           mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          cp "$PP_PATH" ~/Library/MobileDevice/Provisioning\ Profiles/"$UUID".mobileprovision
 
-          UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' /dev/stdin <<< "$(security cms -D -i $PP_PATH)")
+          APS_ENV=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:aps-environment' "$PROFILE_PLIST" 2>/dev/null || true)
 
-          cp $PP_PATH ~/Library/MobileDevice/Provisioning\ Profiles/$UUID.mobileprovision
-      - name: Verify Certificate
+          {
+            printf 'TEAM_ID=%s\n' "$TEAM_ID"
+            printf 'BUNDLE_ID=%s\n' "$BUNDLE_ID"
+            printf 'SIGN_IDENTITY=%s\n' "$SIGN_IDENTITY"
+            printf 'PROFILE_NAME=%s\n' "$PROFILE_NAME"
+            printf 'EXPORT_METHOD=%s\n' "$EXPORT_METHOD"
+            printf 'APS_ENV=%s\n' "$APS_ENV"
+          } >> "$GITHUB_ENV"
+
+      - name: Select Xcode Version
         run: |
-          security find-identity -v -p codesigning
-          security dump-keychain $RUNNER_TEMP/app-signing.keychain-db
-      - name: Debug Code Signing
+          if [ -d "/Applications/Xcode_16.4.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_16.4.app
+          elif [ -d "/Applications/Xcode_16.2.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_16.2.app
+          fi
+          xcodebuild -version
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.14.0
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Setup Ruby & Bundler
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.1'
+
+      - name: Install Ruby Gems
+        run: bundle install
+
+      - name: Install Dependencies
         run: |
-          security find-identity -v -p codesigning
-          ls -la ~/Library/MobileDevice/Provisioning\ Profiles/
+          yarn install
+          yarn patch
 
-      - name: Show Provision Profile Details
-        run: |
-          security cms -D -i ~/Library/MobileDevice/Provisioning\ Profiles/*.mobileprovision > profile.plist
-          cat profile.plist | grep -A 20 DeveloperCertificates
-
-      - name: Clean DerivedData
-        run: |
-          rm -rf ~/Library/Developer/Xcode/DerivedData
-
-      - name: Verify Signing Setup
-        run: |
-
-          echo "==== SIGNING IDENTITIES ===="
-          security find-identity -v -p codesigning
-
-          echo "==== PROFILES ===="
-          ls -la ~/Library/MobileDevice/Provisioning\ Profiles/
-
-          echo "==== PROFILE DETAILS ===="
-          security cms -D \
-            -i ~/Library/MobileDevice/Provisioning\ Profiles/*.mobileprovision \
-            | grep -A 30 Name
-
-      - name: Install xcpretty
-        run: gem install xcpretty
-
-      - name: Bundle React Native JS
+      - name: Create ENV File
         env:
-          ENVFILE: .env.production
+          ENV_FILE_PRODUCTION: ${{ secrets.ENV_FILE_PRODUCTION || secrets.ENV_FILES || secrets.ENV_FILE }}
+          ENV_FILE_DEFAULT: ${{ secrets.ENV_FILE }}
+          ENV_FILE_DEV: ${{ secrets.ENV_FILE_DEV }}
         run: |
-          export ENVFILE=.env.production
+          if [ -z "$ENV_FILE_PRODUCTION" ]; then
+            echo "::error::Secrets ENV_FILE_PRODUCTION / ENV_FILES / ENV_FILE are empty or missing."
+            exit 1
+          fi
+          printf '%s\n' "$ENV_FILE_PRODUCTION" > .env.production
+          [ -n "$ENV_FILE_DEFAULT" ] && printf '%s\n' "$ENV_FILE_DEFAULT" > .env
+          [ -n "$ENV_FILE_DEV" ] && printf '%s\n' "$ENV_FILE_DEV" > .env.dev
+          echo "Configured .env.production keys:"
+          grep -E '^[A-Za-z_][A-Za-z0-9_]*=' .env.production | cut -d= -f1 || true
 
-          npx react-native bundle \
-            --platform ios \
-            --dev false \
-            --entry-file index.js \
-            --bundle-output ios/main.jsbundle \
-            --assets-dest ios
+      - name: Set NODE_BINARY
+        run: echo "export NODE_BINARY=$(command -v node)" > ios/.xcode.env.local
 
-      - name: Build Archive
-        env:
-          ENVFILE: .env.production
+      - name: Install CocoaPods
         run: |
-          export ENVFILE=.env.production
           cd ios
+          bundle exec pod install --repo-update
 
-          xcodebuild \
-            -workspace EpioneCares.xcworkspace \
-            -scheme EpioneCares \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination generic/platform=iOS \
-            -archivePath build/EpioneCares.xcarchive \
-            DEVELOPMENT_TEAM=9HQ94SK78R \
-            PRODUCT_BUNDLE_IDENTIFIER=com.concursive.epionecares \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY="Apple Development" \
-            PROVISIONING_PROFILE_SPECIFIER="EpioneCares" \
-            clean archive
-      - name: Clean Old Bundle
-        run: |
-          rm -rf ios/main.jsbundle
-
-      - name: Debug React Native Config
-        env:
-          ENVFILE: .env.production
-        run: |
-          export ENVFILE=.env.production
-
-          echo "ENVFILE=$ENVFILE"
-
-          cat .env.production
-      
       - name: Build Simulator Release App
-        env:
-          ENVFILE: .env.production
         run: |
-
-          export ENVFILE=.env.production
+          set -o pipefail
           cd ios
-
           xcodebuild \
             -workspace EpioneCares.xcworkspace \
             -scheme EpioneCares \
             -configuration Release \
             -sdk iphonesimulator \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/simulator \
             CODE_SIGNING_ALLOWED=NO \
-            clean build | xcpretty
+            build
 
       - name: Upload Simulator App
         uses: actions/upload-artifact@v4
         with:
           name: EpioneCares-Simulator-App
           path: ios/build/simulator/Build/Products/Release-iphonesimulator/*.app
+          if-no-files-found: error
 
-
-      - name: Export IPA
+      - name: Configure Release Signing & ExportOptions
         run: |
+          if [ -n "$APS_ENV" ]; then
+            /usr/libexec/PlistBuddy -c "Set :aps-environment $APS_ENV" ios/EpioneCares.entitlements
+          fi
 
+          bundle exec ruby -rxcodeproj -e '
+            proj = Xcodeproj::Project.open("ios/EpioneCares.xcodeproj")
+            target = proj.targets.find { |t| t.name == "EpioneCares" } or raise "EpioneCares target not found"
+            target.build_configurations.each do |config|
+              next unless config.name == "Release"
+              config.build_settings["CODE_SIGN_STYLE"] = "Manual"
+              config.build_settings["DEVELOPMENT_TEAM"] = ENV.fetch("TEAM_ID")
+              config.build_settings["PRODUCT_BUNDLE_IDENTIFIER"] = ENV.fetch("BUNDLE_ID")
+              config.build_settings["CODE_SIGN_IDENTITY[sdk=iphoneos*]"] = ENV.fetch("SIGN_IDENTITY")
+              config.build_settings["PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]"] = ENV.fetch("PROFILE_NAME")
+            end
+            proj.save
+          '
+
+          EXTRA_EXPORT_KEYS=""
+          if [ "$EXPORT_METHOD" = "app-store-connect" ]; then
+            EXTRA_EXPORT_KEYS="  <key>destination</key>
+            <string>export</string>
+            <key>uploadSymbols</key>
+            <true/>"
+          fi
+
+          cat <<EOF > ios/ExportOptions.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>${EXPORT_METHOD}</string>
+            <key>teamID</key>
+            <string>${TEAM_ID}</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>signingCertificate</key>
+            <string>${SIGN_IDENTITY}</string>
+          ${EXTRA_EXPORT_KEYS}
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>${BUNDLE_ID}</key>
+              <string>${PROFILE_NAME}</string>
+            </dict>
+          </dict>
+          </plist>
+          EOF
+
+      - name: Build Archive & Export IPA
+        run: |
+          set -o pipefail
           cd ios
+          xcodebuild \
+            -workspace EpioneCares.xcworkspace \
+            -scheme EpioneCares \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/EpioneCares.xcarchive \
+            archive
 
-          ls -la ~/Library/MobileDevice/Provisioning\ Profiles/
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/EpioneCares.xcarchive \
+            build/EpioneCares.xcarchive.zip
 
           xcodebuild \
             -exportArchive \
             -archivePath build/EpioneCares.xcarchive \
             -exportOptionsPlist ExportOptions.plist \
-            -exportPath build/ipa \
-            -allowProvisioningUpdates
+            -exportPath build/ipa
+
+      - name: Upload XCArchive (for manual TestFlight / Xcode Organizer)
+        uses: actions/upload-artifact@v4
+        with:
+          name: EpioneCares-XCArchive
+          path: ios/build/EpioneCares.xcarchive.zip
+          if-no-files-found: error
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: EpioneCares-IPA
           path: ios/build/ipa/*.ipa
+          if-no-files-found: error
 
-      - name: Upload Build Logs
+      - name: Cleanup Keychain
         if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db" || true
+
+      - name: Upload Build Logs on Failure
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: ios-build-logs
           path: |
-            ios/build
             ~/Library/Logs/DiagnosticReports
+            ios/build/*.log
+          if-no-files-found: ignore

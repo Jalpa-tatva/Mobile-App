@@ -1,8 +1,8 @@
-import React, {memo, useState} from 'react';
-import {View, Text, TouchableOpacity} from 'react-native';
-import ShowImage from '@app/components/FastImage/ShowImage';
-import {styles} from './Style';
-import { translate } from '@app/i18n';
+import React, { memo, useState } from "react";
+import { View, Text, TouchableOpacity } from "react-native";
+import ShowImage from "@app/Components/FastImage/ShowImage";
+import { styles } from "./Style";
+import { translate } from "@app/I18n";
 
 export interface IssuesListProps {
   status: string;
@@ -11,7 +11,7 @@ export interface IssuesListProps {
   createdBy: string;
   severity: string;
   enteredText: string;
-  assignedTo: string;
+  assignedTo: string | boolean;
   onPress: () => void;
 }
 
@@ -19,7 +19,7 @@ export const IssuesListItem = memo((props: IssuesListProps) => {
   const [lengthMore, setLengthMore] = useState(false);
   const [textShown, setTextShown] = useState(false);
 
-  const onTextLayout = e => {
+  const onTextLayout = (e) => {
     const lines = e.nativeEvent.lines.length;
     if (lines > 2) setLengthMore(true);
   };
@@ -41,18 +41,19 @@ export const IssuesListItem = memo((props: IssuesListProps) => {
             <Text
               numberOfLines={textShown ? undefined : 2}
               style={styles.Title}
-              onTextLayout={onTextLayout}>
+              onTextLayout={onTextLayout}
+            >
               {props.problem}
             </Text>
           </View>
           {lengthMore && (
             <View>
               <Text onPress={toggleNumberOfLines} style={styles.readMoreText}>
-                {textShown ? 'Read less' : 'Read more'}
+                {textShown ? "Read less" : "Read more"}
               </Text>
             </View>
           )}
-          <Text style={styles.createByLbl}>{`${translate('TabTitle.By')}${
+          <Text style={styles.createByLbl}>{`${translate("TabTitle.By")}${
             props?.createdBy
           }`}</Text>
           {props.assignedTo && (

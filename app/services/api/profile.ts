@@ -1,5 +1,5 @@
-import { endPoint } from "@app/constants";
-import { RequestBuilder } from "./api";
+import { endPoint } from "@app/Constants";
+import { RequestBuilder } from "./Api"
 
 export const getMySettings = () => {
   return RequestBuilder(
@@ -9,7 +9,7 @@ export const getMySettings = () => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -21,7 +21,7 @@ export const getMyPicture = (uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -33,7 +33,7 @@ export const getSupportSite = () => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -53,14 +53,14 @@ export const getFollowingList = (page: number) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
 export const getConnectionList = (
   page: number,
   listType: string,
-  query: string
+  query: string,
 ) => {
   return RequestBuilder(
     `/api/profileList?category=people&view=${listType}&items=10&page=${page}&query=${query}&format=json`,
@@ -69,7 +69,7 @@ export const getConnectionList = (
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -77,7 +77,6 @@ export const addFriends = (uniqueId: string) => {
   const formData = new FormData();
   formData.append("profile", uniqueId);
   formData.append("action", "join");
-  console.log("formdata : ", formData);
 
   return RequestBuilder(
     `/api/profileMembership?format=json`,
@@ -86,7 +85,7 @@ export const addFriends = (uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -94,7 +93,6 @@ export const removeFriends = (uniqueId: string) => {
   const formData = new FormData();
   formData.append("profile", uniqueId);
   formData.append("action", "leave");
-  console.log("formdata : ", formData);
 
   return RequestBuilder(
     `/api/profileMembership?format=json`,
@@ -103,7 +101,7 @@ export const removeFriends = (uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -115,7 +113,7 @@ export const getInvitationList = (page: number) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -131,17 +129,15 @@ export const friendsRequestManagement = (action: string, uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
 export const postMySettings = (userData: object) => {
   const formData = new FormData();
-  for (var key in userData) {
+  for (let key in userData) {
     formData.append(key, userData[key]);
   }
-
-  console.log("formData", formData);
 
   return RequestBuilder(
     `/api/settings?format=json`,
@@ -150,20 +146,19 @@ export const postMySettings = (userData: object) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
 export const changePassword = (
   oldPassword: string,
   newPassword1: string,
-  newPassword2: string
+  newPassword2: string,
 ) => {
   const formData = new FormData();
   formData.append("oldPassword", oldPassword);
   formData.append("newPassword1", newPassword1);
   formData.append("newPassword2", newPassword2);
-  console.log("formdata : ", formData);
 
   return RequestBuilder(
     `/api/changePassword?format=json`,
@@ -172,6 +167,6 @@ export const changePassword = (
     {},
     null,
     null,
-    null
+    null,
   );
 };

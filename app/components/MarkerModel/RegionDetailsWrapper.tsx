@@ -3,11 +3,12 @@ import React from "react";
 import { styles } from "./MarkerStyles";
 import RightIcon from "react-native-vector-icons/AntDesign";
 import { useNavigation } from "@react-navigation/native";
-import { fontSize } from "../../theme";
-import { MODULES } from "@app/constants";
-import { maps } from "@app/redux/reducer/mapReducer";
-import { useRedux } from "@app/redux/hooks";
-import { content } from "@app/utils/string";
+import { fontSize } from "@app/Theme";
+import { MODULES } from "@app/Constants";
+import { maps } from "@app/Redux/Reducer/MapReducer";
+import { useRedux } from "@app/Redux/hooks";
+import { content } from "@app/Utils/String";
+import { translate } from "@app/I18n";
 
 interface RegionDetailsWrapper {
   item: any;
@@ -15,6 +16,7 @@ interface RegionDetailsWrapper {
   onClick: any;
   setReload?: any;
   type?: any;
+  navigation?: any;
 }
 
 const { groups } = content;
@@ -24,7 +26,6 @@ const RegionDetailsWrapper = (props: RegionDetailsWrapper) => {
 
   const { dispatches } = useRedux([groups.dispatch]);
   const navigationHandler = () => {
-
     dispatches(maps(item));
     navigation.navigate(MODULES.OrgDetailScreen, {
       uniqueId: item?.uniqueId,
@@ -39,10 +40,12 @@ const RegionDetailsWrapper = (props: RegionDetailsWrapper) => {
     });
   };
 
-  const addressSaved = (): string => {
-    return item?.description.length > 20
-      ? item?.description.slice(0, 20) + "..."
-      : item?.description;
+  const addressText = () => {
+    if (!item?.description) {
+      return translate("common.no");
+    }
+
+    return item.description;
   };
 
   return (
@@ -52,6 +55,7 @@ const RegionDetailsWrapper = (props: RegionDetailsWrapper) => {
           <View style={styles.callOutContainer}>
             <View style={styles.subWrapper}>
               <TouchableOpacity
+                disabled={props?.navigation === false}
                 style={styles.contentWrapper}
                 onPress={() => {
                   navigationHandler();
@@ -61,9 +65,9 @@ const RegionDetailsWrapper = (props: RegionDetailsWrapper) => {
                 <Text style={styles.labelText} numberOfLines={2}>
                   {item?.title}
                 </Text>
-                {item?.description && (
-                  <Text style={styles.addressLbl}>{addressSaved()}</Text>
-                )}
+                <Text numberOfLines={5} style={styles.addressLbl}>
+                  {addressText()}
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.arrowIcon}

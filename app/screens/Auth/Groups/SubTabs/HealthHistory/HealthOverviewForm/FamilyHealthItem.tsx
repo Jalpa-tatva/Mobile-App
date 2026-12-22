@@ -18,88 +18,57 @@ import {
   WrapperContainer,
   ButtonSheetTitle,
 } from "./familyHealthStyles";
-import { color, fontSize } from "@app/theme";
-import commonStyle from "@app/theme/commonStyle";
+import { color, fontSize } from "@app/Theme";
+import commonStyle from "@app/Theme/commonStyle";
 import {
   ElementIcon,
   Entypo,
   FontAwesome,
   MaterialIcons,
-} from "@app/utils/icons/VectorIcons";
+} from "@app/Utils/Icons/VectorIcons";
 import { stylesBack } from "./BackgroundStyle";
-import { SafeRBSheet } from "@app/constants";
-
-var mArray = [];
-var fArray = [];
-var sArray = [];
-var gpArray = [];
-var cleanedArray = [];
+import { SafeRBSheet } from "@app/Constants";
+import { HoStyles } from "./healthStyle";
 
 export interface FamilyHealthProps {
-  id?: number;
-  diseasesList?: any;
-  selected?: boolean;
-  changes?: boolean;
-  title?: string;
-  relation?: string;
-  onPress?: Function;
-  setChange?: Function;
-  item?: any;
-  arrlenth?: any;
+  readonly title?: string;
+  readonly relation?: any;
+  readonly item?: any;
 }
 
 export function FamilyHealthItem(props: FamilyHealthProps) {
-  const refRelation = useRef(null);
+  const refRelation = useRef<any>(null);
   const [isChecked, setIsChecked] = useState(false);
   const [name, setName] = useState("");
-  const [relationList, setRelationList] = useState([]);
+  const [relationList, setRelationList] = useState<any>([]);
 
   const checkRelationShip = (relation: string) => {
-    var found = false;
-    for (var i = 0; i < relationList.length && !found; i++) {
-      if (relationList[i].relation === relation) {
-        found = true;
-        relationList[i].selected = true;
-        break;
-      }
+    const item = relationList.find((item) => item.relation === relation);
+
+    if (item) {
+      item.selected = true;
     }
   };
 
   const handleRelationShipPress = (index, key) => {
-    let updatedData = props.item.map((object: any, i) => {
-      let val = key.toString() + index.toString();
+    const val = `${key}${index}`;
 
-      if (object.recordNumber == index) {
-        if (object[val] == "true") {
-          object[val] = "false";
-          return object;
-        } else {
-          object[val] = "true";
-          return object;
-        }
-      } else {
-        object[val] = object[val];
-        console.log("none");
+    const updatedData = props.item.map((object: any) => {
+      if (object.recordNumber !== index) {
         return object;
       }
+
+      return {
+        ...object,
+        [val]: object[val] === "true" ? "false" : "true",
+      };
     });
 
-    updatedData.map((obj, index) => {
-      var tempArr = Object.values(obj);
+    const isChecked = updatedData.some((obj: any) =>
+      Object.values(obj).includes("true"),
+    );
 
-      Object.entries(tempArr).shift();
-
-      tempArr.splice(0, 2);
-
-      let ischange = tempArr.includes("true");
-
-      if (ischange == true) {
-        setIsChecked(true);
-      } else {
-        setIsChecked(false);
-      }
-    });
-
+    setIsChecked(isChecked);
     setRelationList(updatedData);
   };
 
@@ -183,7 +152,7 @@ export function FamilyHealthItem(props: FamilyHealthProps) {
                 color={color.secondary}
                 name="check-box"
                 type="materialicons "
-                size={fontSize(24)}
+                size={fontSize(25)}
                 onPress={() => {
                   handleRelationShipPress(index, "M");
                 }}
@@ -195,7 +164,7 @@ export function FamilyHealthItem(props: FamilyHealthProps) {
                 color={color.placeholder}
                 name="check-box-outline-blank"
                 type="materialicons"
-                size={fontSize(24)}
+                size={fontSize(25)}
                 onPress={() => {
                   handleRelationShipPress(index, "M");
                 }}
@@ -282,7 +251,7 @@ export function FamilyHealthItem(props: FamilyHealthProps) {
                 color={color.secondary}
                 name="check-box"
                 type="materialicons "
-                size={fontSize(24)}
+                size={fontSize(25)}
                 onPress={() => {
                   handleRelationShipPress(index, "F");
                 }}
@@ -294,7 +263,7 @@ export function FamilyHealthItem(props: FamilyHealthProps) {
                 color={color.placeholder}
                 name="check-box-outline-blank"
                 type="materialicons "
-                size={fontSize(24)}
+                size={fontSize(25)}
                 onPress={() => {
                   handleRelationShipPress(index, "F");
                 }}
@@ -380,7 +349,7 @@ export function FamilyHealthItem(props: FamilyHealthProps) {
                 color={color.secondary}
                 name="check-box"
                 type="materialicons "
-                size={fontSize(24)}
+                size={fontSize(25)}
                 onPress={() => {
                   handleRelationShipPress(index, "GP");
                 }}
@@ -392,7 +361,7 @@ export function FamilyHealthItem(props: FamilyHealthProps) {
                 color={color.placeholder}
                 name="check-box-outline-blank"
                 type="materialicons "
-                size={fontSize(24)}
+                size={fontSize(25)}
                 onPress={() => {
                   handleRelationShipPress(index, "GP");
                 }}
@@ -479,7 +448,7 @@ export function FamilyHealthItem(props: FamilyHealthProps) {
                 color={color.secondary}
                 name="check-box"
                 type="materialicons "
-                size={fontSize(24)}
+                size={fontSize(25)}
                 onPress={() => {
                   handleRelationShipPress(index, "S");
                 }}
@@ -491,7 +460,7 @@ export function FamilyHealthItem(props: FamilyHealthProps) {
                 color={color.placeholder}
                 name="check-box-outline-blank"
                 type="materialicons "
-                size={fontSize(24)}
+                size={fontSize(25)}
                 onPress={() => {
                   handleRelationShipPress(index, "S");
                 }}
@@ -511,25 +480,14 @@ export function FamilyHealthItem(props: FamilyHealthProps) {
 
   const familyHealthUseEffect = () => {
     props.item.map((obj: any, index) => {
-      var tempArr = Object.values(obj);
+      let tempArr = Object.values(obj);
       Object.entries(tempArr).shift();
       tempArr.splice(0, 2);
       let isCheck = tempArr.includes("true");
 
-      if (isCheck == true) {
+      if (isCheck) {
         setIsChecked(true);
       }
-
-      let mIndex = `M${obj.recordNumber}`;
-      let fIndex = `F${obj.recordNumber}`;
-      let gpIndex = `GP${obj.recordNumber}`;
-      let sIndex = `S${obj.recordNumber}`;
-
-      mArray.push(mIndex);
-      fArray.push(fIndex);
-      sArray.push(sIndex);
-      gpArray.push(gpIndex);
-      cleanedArray.push(mIndex, fIndex, gpIndex, sIndex);
     });
   };
 
@@ -547,7 +505,7 @@ export function FamilyHealthItem(props: FamilyHealthProps) {
           <View style={commonStyle.subSheetContainer}>
             <Entypo
               name="circle-with-cross"
-              size={25}
+              size={fontSize(22)}
               onPress={() => {
                 refRelation.current.close();
               }}
@@ -583,14 +541,14 @@ export function FamilyHealthItem(props: FamilyHealthProps) {
       </SafeRBSheet>
 
       {props.item[0].title != "otherIssue" ? (
-        <>
+        <View style={HoStyles.familyHealthWrapper}>
           <View style={{ marginHorizontal: 10, justifyContent: "center" }}>
-            {isChecked == true ? (
+            {isChecked ? (
               <View style={{ marginHorizontal: 10, justifyContent: "center" }}>
                 <FontAwesome
                   color={color.palette.blackSecondary}
                   name="circle"
-                  size={fontSize(24)}
+                  size={fontSize(25)}
                 />
               </View>
             ) : (
@@ -598,7 +556,7 @@ export function FamilyHealthItem(props: FamilyHealthProps) {
                 <FontAwesome
                   color={color.palette.blackSecondary}
                   name="circle-thin"
-                  size={fontSize(24)}
+                  size={fontSize(25)}
                 />
               </View>
             )}
@@ -613,8 +571,7 @@ export function FamilyHealthItem(props: FamilyHealthProps) {
 
           <TouchableOpacity
             onPress={() => {
-              refRelation.current.open();
-              console.log("props.title", props.item[0].title);
+              refRelation?.current?.open();
 
               setName(props.item[0].title);
               checkRelationShip(props.relation);
@@ -628,12 +585,12 @@ export function FamilyHealthItem(props: FamilyHealthProps) {
             <Text style={relationTitle}>{props.relation}</Text>
             <MaterialIcons
               name="keyboard-arrow-down"
-              size={fontSize(20)}
+              size={fontSize(24)}
               style={{ marginRight: 10 }}
               color={color.palette.blackSecondary}
             />
           </TouchableOpacity>
-        </>
+        </View>
       ) : null}
     </View>
   );

@@ -14,42 +14,36 @@ import {
   Platform,
   AppState,
   Linking,
-  PermissionsAndroid,
 } from "react-native";
 
 // import external libraries
 import I18n from "i18n-js";
 import Snackbar from "react-native-snackbar";
-import {
-  check,
-  checkNotifications,
-  PERMISSIONS,
-} from "react-native-permissions";
 import DeviceInfo from "react-native-device-info";
 
 // import custom function
-import { Loader, EmptyView, Header, LoadMore } from "@components/index";
+import { Loader, EmptyView, Header, LoadMore } from "@app/Components/index";
 import {
   getMyGroupList,
   versionCheck,
   versionSkip,
-} from "@app/services/api/careTeam";
-import { getMyPicture, getMySettings } from "@app/services/api/profile";
+} from "@app/Services/Api/CareTeam";
+import { getMyPicture, getMySettings } from "@app/Services/Api/Profile";
 import { GroupItem } from "./GroupItem";
-import { GROUP_DETAILS, MODULES, PROFILE } from "@app/constants";
+import { GROUP_DETAILS, MODULES, PROFILE } from "@app/Constants";
 
 // import custom styling & utils
-import commonStyle from "@app/theme/commonStyle";
-import { Full, HeaderTop, Body, color, fontSize } from "@theme/index";
+import commonStyle from "@app/Theme/commonStyle";
+import { Full, HeaderTop, Body, color, fontSize } from "@app/Theme/index";
 import { ActionButtonWrapper, AddButton, Style } from "./style";
-import AppUpdateModal from "@app/components/AppUpdate/AppUpdateModal";
-import useAppNavigation from "@app/navigation/navigation";
-import { Fontisto } from "@app/utils/icons/VectorIcons";
-import { useRedux } from "@app/redux/hooks";
-import { content } from "@app/utils/string";
-import { groups } from "@app/redux/reducer/groupsReducer";
-import { profileDetail } from "@app/redux/reducer/profileReducer";
-import { loginDetail } from "@app/redux/reducer/loginReducer";
+import AppUpdateModal from "@app/Components/AppUpdate/AppUpdateModal";
+import useAppNavigation from "@app/Navigation/navigation";
+import { Fontisto } from "@app/Utils/Icons/VectorIcons";
+import { useRedux } from "@app/Redux/hooks";
+import { content } from "@app/Utils/String";
+import { groups } from "@app/Redux/Reducer/GroupsReducer";
+import { profileDetail } from "@app/Redux/Reducer/ProfileReducer";
+import { loginDetail } from "@app/Redux/Reducer/LoginReducer";
 import { useFocusEffect } from "@react-navigation/native";
 
 /**
@@ -82,7 +76,8 @@ export const GroupsScreen: React.FC = () => {
 
   const appState = useRef(AppState.currentState);
   const navigation = useAppNavigation();
-  const [groupList, setGroupList] = useState([]);
+  const [groupList, setGroupList] = useState<GroupsProps[]>([]);
+
   const [page, setPage] = useState(1);
   const [isMoreLoader, setIsMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
@@ -92,11 +87,12 @@ export const GroupsScreen: React.FC = () => {
   const [totalRecords, setTotalRecords] = useState(0);
   const [modal, setModal] = useState(false);
   const [appUpdateDetail, setAppUpdateDetail]: any = useState({});
+  // const [isInitialLoadComplete, setIsInitialLoadComplete] = useState(false);
 
   useEffect(() => {
     const subscription = AppState.addEventListener(
       "change",
-      _handleAppStateChange
+      _handleAppStateChange,
     );
 
     return () => {
@@ -105,10 +101,9 @@ export const GroupsScreen: React.FC = () => {
   }, []);
 
   const _handleAppStateChange = (nextAppState) => {
-    if (
-      appState.current.match(/inactive|background/) &&
-      nextAppState === "active"
-    ) {
+    // Only refresh when returning from true background — not from the
+    // inactive state caused by the notification permission dialog.
+    if (appState.current === "background" && nextAppState === "active") {
       onRefresh();
     }
     appState.current = nextAppState;
@@ -116,7 +111,7 @@ export const GroupsScreen: React.FC = () => {
 
   const pictureAPIService = () => {
     getMyPicture(login_detail?.userUniqueId)
-      .then(async (res) => {
+      .then((res) => {
         let newArray = res?.data;
 
         const updateLoginData = {
@@ -149,13 +144,13 @@ export const GroupsScreen: React.FC = () => {
 
       const backHandler = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
 
       return () => {
         backHandler.remove();
       };
-    }, [navigation])
+    }, [navigation]),
   );
 
   const backAction = () => {
@@ -165,7 +160,7 @@ export const GroupsScreen: React.FC = () => {
 
   const settingAPIService = () => {
     getMySettings()
-      .then(async (res) => {
+      .then((res) => {
         let newArray = res.data;
 
         let data = {
@@ -181,7 +176,6 @@ export const GroupsScreen: React.FC = () => {
           emailOptIn: newArray[0].objectList[0].emailOptIn,
           emailDigest: newArray[0].objectList[0].emailDigest,
         };
-        console.log("12345--------->", login_detail, data);
 
         dispatches(profileDetail(data));
       })
@@ -199,7 +193,7 @@ export const GroupsScreen: React.FC = () => {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             setTotalRecords(res.data[0].status.total);
 
-            const cleanedArray = [];
+            const cleanedArray: GroupsProps[] = [];
             res.data[0].objectList.map((val) => {
               if (val.isActiveMember == "true") {
                 cleanedArray.push(val);
@@ -207,18 +201,14 @@ export const GroupsScreen: React.FC = () => {
             });
 
             setGroupList(cleanedArray);
-            setIsLoader(false);
           } else {
             setGroupList([]);
-            setIsLoader(false);
           }
         } else {
           setGroupList([]);
-          setIsLoader(false);
         }
       })
       .catch((err) => {
-        setIsLoader(false);
         setGroupList([]);
         Snackbar.show({
           text: I18n.t("EmptyView.somethingWentWrong"),
@@ -227,6 +217,9 @@ export const GroupsScreen: React.FC = () => {
           textColor: color.palette.white,
           numberOfLines: 5,
         });
+      })
+      .finally(() => {
+        setIsLoader(false);
       });
   };
 
@@ -234,13 +227,13 @@ export const GroupsScreen: React.FC = () => {
     const { deviceId, appName, version_name } = await deviceInfo();
     const type = Platform.OS;
     setAppUpdateDetail({});
-    await versionCheck(version_name, deviceId, type, appName)
+    versionCheck(version_name, deviceId, type, appName)
       .then((res) => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             setAppUpdateDetail(res?.data[0]?.objectList[0]);
             setModal(
-              JSON.parse(res?.data[0]?.objectList[0]?.showDialog.toLowerCase())
+              JSON.parse(res?.data[0]?.objectList[0]?.showDialog.toLowerCase()),
             );
           } else {
             setAppUpdateDetail({});
@@ -263,7 +256,7 @@ export const GroupsScreen: React.FC = () => {
       .then((res) => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            const cleanedArray = [];
+            const cleanedArray: GroupsProps[] = [];
             res.data[0].objectList.forEach((val) => {
               if (val.isActiveMember == "true") {
                 cleanedArray.push(val);
@@ -271,7 +264,7 @@ export const GroupsScreen: React.FC = () => {
             });
 
             setGroupList(
-              page === 1 ? cleanedArray : [...groupList, ...cleanedArray]
+              page === 1 ? cleanedArray : [...groupList, ...cleanedArray],
             );
 
             setIsMoreLoader(false);
@@ -309,28 +302,8 @@ export const GroupsScreen: React.FC = () => {
     setIsMoreLoader(false);
     setEndReachedMomentum(false);
     settingAPIService();
-    versionCheckApiCall();
+    void versionCheckApiCall();
     myGroupApiCall();
-  };
-
-  useEffect(() => {
-    setTimeout(() => {
-      notificationPermission();
-    }, 1000);
-  }, []);
-
-  const notificationPermission = async () => {
-    try {
-      const { status }: any = await checkNotifications();
-
-      if (status === "denied") {
-        await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
-        );
-      }
-    } catch (e) {
-      console.log("Notification_E", e);
-    }
   };
 
   const skipNowUpdate = useCallback(async () => {
@@ -352,7 +325,7 @@ export const GroupsScreen: React.FC = () => {
   }, []);
 
   const updateApp = useCallback(() => {
-    Linking.openURL(appUpdateDetail.url);
+    void Linking.openURL(appUpdateDetail.url);
   }, []);
 
   const closeModal = useCallback(() => {
@@ -365,7 +338,7 @@ export const GroupsScreen: React.FC = () => {
 
   const softUpdate = useMemo(
     () => appUpdateDetail?.showSkip == "true",
-    [appUpdateDetail]
+    [appUpdateDetail],
   );
 
   const onPressLeft = useCallback(() => {
@@ -460,7 +433,6 @@ const RenderList = (props: any) => {
         openTicketsCount={item.openTicketsCount}
         description={item.description}
         location={item.location}
-        id={item?.uniqueId}
         onPress={() => navigateToScreen(item)}
       />
     );
@@ -484,7 +456,7 @@ const RenderList = (props: any) => {
     }
   };
 
-  if (!isLoader && groupList && groupList.length == 0) {
+  if (!isLoader && groupList.length == 0) {
     return (
       <EmptyView
         title={I18n.t("EmptyView.EmptyCare")}

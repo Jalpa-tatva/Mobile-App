@@ -13,17 +13,17 @@ import Entypo from "react-native-vector-icons/Entypo";
 import I18n from "i18n-js";
 
 // import custom function & component
-import { Loader, EmptyView, Header, LoadMore } from "@components/index";
-import { getConnectionList } from "@app/services/api/profile";
+import { Loader, EmptyView, Header, LoadMore } from "@app/Components/index";
+import { getConnectionList } from "@app/Services/Api/Profile";
 import { ConnectionItem } from "./ConnectionItem";
-import { color, fontSize } from "@theme/index";
-import { MESSAGE } from "@app/constants";
-import useAppNavigation from "@app/navigation/navigation";
-import { useRedux } from "@app/redux/hooks";
+import { color, fontSize } from "@app/Theme/index";
+import { MESSAGE } from "@app/Constants";
+import useAppNavigation from "@app/Navigation/navigation";
+import { useRedux } from "@app/Redux/hooks";
 
 // import custom styling & utils
 import { FULL, BODY, SearchWrapper, TextInputStyle, HEADERTOP } from "./Style";
-import { content } from "@app/utils/string";
+import { content } from "@app/Utils/String";
 
 /**
  * NewConnectionScreen Props
@@ -55,7 +55,7 @@ const NewConnectionScreen: React.FC = () => {
   const navigation = useAppNavigation();
   const { groups } = content;
   const { login_detail } = useRedux([groups.loginDetail]);
-  const [connectionList, setConnectionList] = useState([]);
+  const [connectionList, setConnectionList] = useState<ConnectionProps[]>([]);
   const [searchText, setSearchText] = useState("");
   const [page, setPage] = useState(1);
   const [isMoreLoader, setIsMoreLoader] = useState(false);
@@ -75,7 +75,7 @@ const NewConnectionScreen: React.FC = () => {
 
   const debouncedCall = useCallback(
     debounce(() => myActivitiesApiCall(), 1000),
-    []
+    [],
   );
 
   /**
@@ -92,7 +92,7 @@ const NewConnectionScreen: React.FC = () => {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             setTotalRecords(res.data[0].status.total);
 
-            const cleanedArray = [];
+            const cleanedArray: ConnectionProps[] = [];
             res.data[0].objectList.forEach((val) => {
               if (val.uniqueId !== login_detail?.userUniqueId) {
                 cleanedArray.push(val);
@@ -121,7 +121,7 @@ const NewConnectionScreen: React.FC = () => {
       .then((res) => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            const cleanedArray = [];
+            const cleanedArray: ConnectionProps[] = [];
             res.data[0].objectList.forEach((val) => {
               if (val.uniqueId !== login_detail?.userUniqueId) {
                 cleanedArray.push(val);
@@ -129,7 +129,7 @@ const NewConnectionScreen: React.FC = () => {
             });
 
             setConnectionList(
-              page === 1 ? cleanedArray : [...connectionList, ...cleanedArray]
+              page === 1 ? cleanedArray : [...connectionList, ...cleanedArray],
             );
 
             setIsMoreLoader(false);

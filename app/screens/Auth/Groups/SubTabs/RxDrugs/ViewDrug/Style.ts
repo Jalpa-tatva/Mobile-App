@@ -4,23 +4,23 @@ import {
   ImageStyle,
   Platform,
   StyleSheet,
-} from 'react-native';
-import {color, font, spacing, fontSize} from '@theme/index';
+} from "react-native";
+import { color, font, spacing, fontSize } from "@app/Theme/index";
 
-export const FULL: ViewStyle = {flex: 1, backgroundColor: color.secondary};
+export const FULL: ViewStyle = { flex: 1, backgroundColor: color.secondary };
 export const HEADERTOP: ViewStyle = {
-  alignItems: 'center',
-  justifyContent: 'center',
+  alignItems: "center",
+  justifyContent: "center",
   backgroundColor: color.secondary,
 };
 export const BODY: ViewStyle = {
-  width: '100%',
-  height: '88%',
+  width: "100%",
+  height: "88%",
   flex: 1,
   backgroundColor: color.white,
   borderTopLeftRadius: 30,
   borderTopRightRadius: 30,
-  marginTop: Platform.OS === 'android' ? '-1%' : '-3%',
+  marginTop: Platform.OS === "android" ? "-1%" : "-3%",
 };
 export const IsEditTextInputView: ViewStyle = {
   backgroundColor: color.searchBoxGrey,
@@ -48,7 +48,7 @@ export const SearchTextStyle: TextStyle = {
   borderRadius: 8,
   paddingLeft: 10,
 };
-export const FOOTER: ViewStyle = {marginBottom: 0};
+export const FOOTER: ViewStyle = { marginBottom: 0 };
 
 export const FOOTER_CONTENT: ViewStyle = {
   paddingVertical: spacing[4],
@@ -56,39 +56,39 @@ export const FOOTER_CONTENT: ViewStyle = {
 };
 
 export const ActionButtonWrapper: ViewStyle = {
-  position: 'absolute',
+  position: "absolute",
   bottom: 20,
   right: 20,
-  alignItems: 'center',
-  justifyContent: 'center',
+  alignItems: "center",
+  justifyContent: "center",
 };
 export const FormContainer: ViewStyle = {
-  alignItems: 'center',
+  alignItems: "center",
   backgroundColor: color.primary,
   flex: 1,
 };
 export const RawContainerButton: ViewStyle = {
-  alignItems: 'center',
+  alignItems: "center",
   backgroundColor: color.white,
   flex: 1,
   paddingVertical: 10,
 };
 export const DrugHeader: ViewStyle = {
-  width: '100%',
-  alignItems: 'center',
+  width: "100%",
+  alignItems: "center",
   marginBottom: fontSize(18),
 };
 export const RawContainerMain: ViewStyle = {
   backgroundColor: color.white,
-  width: '92%',
+  width: "92%",
   padding: 10,
   borderRadius: 6,
   marginHorizontal: 20,
   marginTop: 50,
-  alignSelf: 'center',
+  alignSelf: "center",
   borderWidth: 0.5,
   borderColor: color.palette.lighterGrey,
-  justifyContent: 'center',
+  justifyContent: "center",
   shadowOpacity: 0.2,
   shadowOffset: {
     width: 0,
@@ -97,7 +97,7 @@ export const RawContainerMain: ViewStyle = {
   paddingBottom: fontSize(30),
 };
 export const styleWrapper: ViewStyle = {
-  borderColor: '#f8fafb',
+  borderColor: "#f8fafb",
   borderWidth: 0,
 };
 export const LabelStyle: TextStyle = {
@@ -142,8 +142,8 @@ export const DrugTitle: TextStyle = {
 };
 
 export const ButtonWrapperMain1: ViewStyle = {
-  width: '100%',
-  alignItems: 'center',
+  width: "100%",
+  alignItems: "center",
 };
 
 export const BottonTitle: TextStyle = {
@@ -155,7 +155,7 @@ export const BottonTitle: TextStyle = {
 export const ButtonContainer: ViewStyle = {
   marginTop: 25,
   padding: 10,
-  width: '100%',
+  width: "100%",
   borderRadius: fontSize(10),
   height: fontSize(45),
   backgroundColor: color.secondary,
@@ -164,10 +164,10 @@ export const ButtonContainer: ViewStyle = {
 export const addPhoto: ViewStyle = {
   height: 42,
   paddingHorizontal: 5,
-  flexDirection: 'row',
-  width: '100%',
-  alignItems: 'center',
-  alignSelf: 'center',
+  flexDirection: "row",
+  width: "100%",
+  alignItems: "center",
+  alignSelf: "center",
   marginTop: 6,
   backgroundColor: color.white,
   borderWidth: fontSize(0.5),
@@ -184,9 +184,14 @@ export const listLabel: TextStyle = {
 
 export const Style = StyleSheet.create({
   fullwidth: {
-    width: '100%',
+    width: "100%",
   },
-  contentSelf : {
-    justifyContent: 'flex-start'
-  }
+  contentSelf: {
+    justifyContent: "flex-start",
+  },
+  keyboardWrapper: {
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    marginTop: 20,
+  },
 });

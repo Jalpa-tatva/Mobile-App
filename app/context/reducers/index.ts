@@ -1,10 +1,10 @@
-import login from './loginReducer';
-import profile from './profileReducer';
-import picture from './pictureReducer';
-import chat from './chatReducer';
-import member from './memberReducer';
-import activeTab from './activeTabReducer';
-import drawerStatus from './userDrawerReducer';
+import login from './LoginReducer';
+import profile from './ProfileReducer';
+import picture from './PictureReducer';
+import chat from './ChatReducer';
+import member from './MemberReducer';
+import activeTab from './ActiveTabReducer';
+import drawerStatus from './UserDrawerReducer';
 
 const reducer = {
   login,

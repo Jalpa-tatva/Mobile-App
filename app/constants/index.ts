@@ -5,10 +5,13 @@ import { Agenda } from "react-native-calendars";
 import CountryPicker from "react-native-country-picker-modal";
 import { Formik } from "formik";
 import DeviceInfo from "react-native-device-info";
-import * as Keychain from "react-native-keychain";
-import Config from "react-native-config";
 import DropDownPicker from "react-native-dropdown-picker";
+import { getLoginUserCredentials } from "@app/Utils/Keychain";
 
+export const delay = (ms: number): Promise<void> =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
 export const emojiList = [
   { id: 1, emoji: "👍" },
   { id: 2, emoji: "👎" },
@@ -16,25 +19,22 @@ export const emojiList = [
   { id: 4, emoji: "❓" },
   { id: 5, emoji: "❗" },
 ];
+
 export const NAVIGATION_PERSISTENCE_KEY = "NAVIGATION_STATE";
 export type RBSheetRef = {
   open: () => void;
   close: () => void;
 };
 
-export const matcher = /^(?:\w+:)?\/\/([^\s\.]+\.\S{2}|localhost[\:?\d]*)\S*$/;
-
+export const matcher =
+  /^(?:\w+:)?\/\/(?:localhost(?::\d+)?|[^\s./]+\.[^\s/]{2,})(?:\/\S*)?$/;
+  
 export const useRBSheetRef = () => {
   return useRef<RBSheet & RBSheetRef>(null);
 };
 
 export const getUserDetail = async () => {
-  try {
-    const res: any = await Keychain.getInternetCredentials(Config.BASE_URL);
-    return res;
-  } catch (error) {
-    console.log("Error are retrived", error);
-  }
+  return await getLoginUserCredentials();
 };
 export const SafeDropDown =
   DropDownPicker as unknown as React.ComponentType<any>;
@@ -134,9 +134,8 @@ export const TABS = {
   Messages: "Message",
   MapDirection: "Map",
   Resources: "Resources",
-  Tools: "Tools",
   Setup: "Configuration",
-  Biometric: "Biometric",
+  ContactUs: "ContactUs",
 } as const;
 export const GROUP_DETAILS = {
   Activities: "Activities",

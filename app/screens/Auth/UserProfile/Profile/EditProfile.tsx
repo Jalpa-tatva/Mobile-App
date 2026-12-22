@@ -1,16 +1,16 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   View,
-  TouchableWithoutFeedback,
   Keyboard,
   TouchableOpacity,
   BackHandler,
   Alert,
   Platform,
+  TextInput,
 } from "react-native";
 
 // import external libraries
-import { Formik } from "formik";
+import { Formik, FormikProps } from "formik";
 import Snackbar from "react-native-snackbar";
 import * as yup from "yup";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
@@ -25,24 +25,24 @@ import { useNavigation } from "@react-navigation/native";
 import { Country } from "react-native-country-picker-modal";
 
 // import custom ,service & components
-import { Button, Text, Input } from "@app/components";
-import { translate } from "@app/i18n";
+import { Button, Text, Input } from "@app/Components";
+import { translate } from "@app/I18n";
 import {
   getMyPicture,
   getMySettings,
   postMySettings,
-} from "@app/services/api/profile";
-import I18n from "@app/i18n/i18n";
-import { useRedux } from "@app/redux/hooks";
-import { profileDetail } from "@app/redux/reducer/profileReducer";
-import ShowImage from "@app/components/FastImage/ShowImage";
+} from "@app/Services/Api/Profile";
+import I18n from "@app/I18n/I18n";
+import { useRedux } from "@app/Redux/hooks";
+import { profileDetail } from "@app/Redux/Reducer/ProfileReducer";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 import { HeaderItem } from "../HeaderItem";
-import { getUserDetail, SafeCountryPicker, SafeRBSheet } from "@app/constants";
+import { SafeCountryPicker, SafeRBSheet, useRBSheetRef } from "@app/Constants";
 
 // import theme, utils & styles
-import { color, fontSize } from "@app/theme";
-import commonStyle from "@app/theme/commonStyle";
-import { content } from "@app/utils/string";
+import { color, fontSize } from "@app/Theme";
+import commonStyle from "@app/Theme/commonStyle";
+import { content } from "@app/Utils/String";
 import {
   FULL,
   HEADERTOP,
@@ -64,8 +64,8 @@ import {
   OverLayButtonText,
   TopWrapper,
   HEADER_WRAPPER,
-} from "./editProfileStyle";
-import { loginDetail } from "@app/redux/reducer/loginReducer";
+} from "./EditProfileStyle";
+import { loginDetail } from "@app/Redux/Reducer/LoginReducer";
 
 const re = /(\d{3})(\d{3})(\d{4})/;
 
@@ -107,7 +107,12 @@ interface ImageFile {
   path?: string;
   uri?: string;
 }
-
+interface ImageProps {
+  uri: string;
+  width: string | number;
+  height: string | number;
+  mime: string;
+}
 /**
  * EditProfile Component
  */
@@ -121,12 +126,12 @@ export const EditProfile: React.FC = () => {
   ]);
   let userUniqueId = login_detail.userUniqueId;
 
-  const [image, setImage] = useState(null);
+  const [image, setImage] = useState<ImageProps | null>(null);
   const [isCountryVisible, setisCountryVisible] = useState(false);
   const [passwordReset] = useState(false);
   const [country, setCountry] = useState<any>({});
   const [selectedCountry, setSelectedCountry] = useState(
-    profile_detail?.country ? profile_detail.country : "South Africa"
+    profile_detail?.country ? profile_detail.country : "South Africa",
   );
 
   const [isLoader, setIsLoader] = useState(false);
@@ -139,34 +144,34 @@ export const EditProfile: React.FC = () => {
   const [withAlphaFilter] = useState(true);
   const [loginDetails, setLoginDetails] = useState({ email: "", password: "" });
   const [privacyType, setPrivacyType] = useState("");
-  const refRBSheet = useRef(null);
+  const refRBSheet = useRBSheetRef();
   const [emailDigest, setEmailDigest] = useState(profile_detail.emailDigest);
   const [emailOptIn, setEmailOptIn] = useState(profile_detail.emailOptIn);
   const [defaultImage, setDefaultImage] = useState(login_detail.userImageUrl);
   const [isRemove, setIsRemove] = useState(false);
   const [editable, setEditable] = useState(false);
   const inputeFirstName = useRef(null);
-  const inputeLastName = useRef(null);
-  const mobileNo = useRef(null);
+  const inputeLastName = useRef<TextInput>(null);
+  const mobileNo = useRef<TextInput>(null);
   const inputeEmail = useRef(null);
-  const inputeDescription = useRef(null);
-  const inputCity = useRef(null);
-  const inputState = useRef(null);
-  const inputZipcode = useRef(null);
-  const formikRef = useRef(null);
+  const inputeDescription = useRef<TextInput>(null);
+  const inputCity = useRef<TextInput>(null);
+  const inputState = useRef<TextInput>(null);
+  const inputZipcode = useRef<TextInput>(null);
+  const formikRef = useRef<FormikProps<any>>(null);
 
   const openSelection = () => {
-    refRBSheet.current.open();
+    refRBSheet.current?.open();
   };
 
   const onRemove = () => {
-    setImage([]);
+    setImage(null);
     setIsRemove(false);
   };
 
   const onSelect = (country: Country) => {
     setCountryCode(country.cca2);
-    setSelectedCountry(JSON.parse(JSON.stringify(country.name)));
+    setSelectedCountry(country?.name);
     setCountry(country);
   };
 
@@ -198,19 +203,19 @@ export const EditProfile: React.FC = () => {
     getUserData();
     const backHandler = BackHandler.addEventListener(
       "hardwareBackPress",
-      backAction
+      backAction,
     );
 
     return () => backHandler.remove();
   }, []);
 
-  const getUserData = async () => {
-    // const loginData: any = await getUserDetail();
+  const getUserData = () => {
     setLoginDetails({
       email: login_detail?.email,
       password: login_detail?.password,
     });
   };
+
   const backAction = () => {
     navigation.goBack(null);
     return true;
@@ -218,7 +223,7 @@ export const EditProfile: React.FC = () => {
 
   const settingAPIService = () => {
     getMySettings()
-      .then(async (res) => {
+      .then((res) => {
         let newArray = res.data;
 
         let data = {
@@ -235,7 +240,6 @@ export const EditProfile: React.FC = () => {
           emailDigest: newArray[0].objectList[0].emailDigest,
         };
         dispatches(profileDetail(data));
-
         getSettingAPIService();
       })
       .catch((err) => {
@@ -245,8 +249,7 @@ export const EditProfile: React.FC = () => {
 
   const getSettingAPIService = () => {
     getMySettings()
-      .then(async (res) => {
-        console.log("getSettings", JSON.stringify(res.data));
+      .then((res) => {
         let newArray = res.data;
 
         let data = {
@@ -269,9 +272,9 @@ export const EditProfile: React.FC = () => {
       });
   };
 
-  const onRegisterUserApiService = async (userData: object) => {
+  const onRegisterUserApiService = (userData: object) => {
     setIsLoader(true);
-    await postMySettings(userData)
+    postMySettings(userData)
       .then((response: any) => {
         if (response.status == 200) {
           setIsLoader(false);
@@ -295,6 +298,7 @@ export const EditProfile: React.FC = () => {
               });
             }
             setEditable(false);
+            navigation.goBack();
             settingAPIService();
           } else {
             console.log("Fail");
@@ -313,7 +317,7 @@ export const EditProfile: React.FC = () => {
     })
       .then((image) => {
         setImageFile(image);
-        refRBSheet.current.close();
+        refRBSheet.current?.close();
         setIsRemove(true);
         let fileObject = {
           uri: image.path,
@@ -337,7 +341,7 @@ export const EditProfile: React.FC = () => {
       .then((image) => {
         console.log("received image", image);
         setImageFile(image);
-        refRBSheet.current.close();
+        refRBSheet.current?.close();
 
         setIsRemove(true);
         let fileObject = {
@@ -356,17 +360,23 @@ export const EditProfile: React.FC = () => {
 
   const uploadPhoto = () => {
     setIsLoader(true);
-    const uri = imageFile.path.replace("file:///", "/");
-    const path = imageFile.path ? imageFile.path : imageFile.uri;
+
+    const path = imageFile.path || imageFile.uri;
+
+    if (!path) {
+      setIsLoader(false);
+      return;
+    }
+
+    const uri = path.replace("file:///", "/");
     const extension = path.split(".").pop();
     const keyss = `${uuid.v4()}.${extension}`;
-
     const date = new Date().getDate();
     const month = new Date().getMonth() + 1;
     const year = new Date().getFullYear();
     const currentDate = date + "/" + month + "/" + year;
     const ha1 = md5(
-      `${loginDetails?.email}:${Config.REALM}:${loginDetails?.password}`
+      `${loginDetails?.email}:${Config.REALM}:${loginDetails?.password}`,
     );
     const ha2 = md5(`POST:` + "/api/profileImage?format=json");
     const responseAuth = md5(ha1 + ":" + currentDate + ":" + ha2);
@@ -376,7 +386,7 @@ export const EditProfile: React.FC = () => {
       `${Config.BASE_URL}/api/profileImage?format=json`,
       {
         Accept: "application/json",
-        "X-Concursive-Key": Config.AUTH_KEY,
+        "X-Concursive-Key": Config.AUTH_KEY ?? "",
         "X-Concursive-Platform": "android",
         "Content-Type": "multipart/form-data",
         Authorization: `Digest username="${loginDetails?.email}", REALM="${Config.REALM}", nonce="${currentDate}", uri="/api/profileImage?format=json", algorithm="MD5", response="${responseAuth}"`,
@@ -386,16 +396,16 @@ export const EditProfile: React.FC = () => {
         {
           name: "media",
           filename: keyss,
-          type: image.mime,
+          type: image?.mime,
           data: RNFetchBlob.wrap(uri),
         },
-      ]
+      ],
     )
       .then((res) => {
         console.log(
           "=======8989",
           res,
-          `Digest username="${loginDetails?.email}", REALM="${Config.REALM}", nonce="${currentDate}", uri="/api/profileImage?format=json", algorithm="MD5", response="${responseAuth}"`
+          `Digest username="${loginDetails?.email}", REALM="${Config.REALM}", nonce="${currentDate}", uri="/api/profileImage?format=json", algorithm="MD5", response="${responseAuth}"`,
         );
 
         setIsLoader(false);
@@ -439,7 +449,7 @@ export const EditProfile: React.FC = () => {
 
   const pictureAPIService = () => {
     getMyPicture(userUniqueId)
-      .then(async (res) => {
+      .then((res) => {
         let newArray = res.data;
 
         const updateLoginData = {
@@ -465,9 +475,14 @@ export const EditProfile: React.FC = () => {
     navigation.goBack(null);
   }, [navigation]);
 
+  const rightIconRender = () => {
+    if (editable) return "cross";
+    else return "edit";
+  };
+
   const onPressRightIcon = () => {
     if (editable) {
-      refRBSheet.current.close();
+      refRBSheet.current?.close();
       formikRef.current?.resetForm();
       setSelectedCountry(profile_detail?.country || "South Africa");
       setCountry({});
@@ -493,7 +508,7 @@ export const EditProfile: React.FC = () => {
               name="circle-with-cross"
               size={25}
               onPress={() => {
-                refRBSheet.current.close();
+                refRBSheet.current?.close();
               }}
               color={color.palette.blackSecondary}
             />
@@ -537,7 +552,7 @@ export const EditProfile: React.FC = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => refRBSheet.current.close()}
+              onPress={() => refRBSheet.current?.close()}
               style={OverLayButtonContainerCencel}
             >
               <Text style={OverLayButtonText}>
@@ -554,7 +569,7 @@ export const EditProfile: React.FC = () => {
             operation="chevron-left"
             onPressLeft={onPressLeft}
             onPressRightIcon={onPressRightIcon}
-            rightIcon={!isRemove ? (editable ? "cross" : "edit") : null}
+            rightIcon={isRemove ? null : rightIconRender()}
             rightTitle={isRemove ? checkLoading() : null}
             onPressRightTitle={() => (isRemove ? uploadPhoto() : null)}
           />
@@ -602,310 +617,312 @@ export const EditProfile: React.FC = () => {
       </View>
 
       <View style={BODY}>
-        <TouchableWithoutFeedback
-          onPress={() => {
+        <KeyboardAwareScrollView
+          enableOnAndroid={true}
+          enableAutomaticScroll={true}
+          extraScrollHeight={
+            Platform.OS === "ios" ? fontSize(30) : fontSize(50)
+          }
+          extraHeight={fontSize(150)}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 80 }}
+          enableResetScrollToCoords={false}
+          keyboardOpeningTime={0}
+          onScrollBeginDrag={() => {
             Keyboard.dismiss();
             setisCountryVisible(false);
           }}
         >
-          <KeyboardAwareScrollView
-            style={style.keyboardScrollWrapper}
-            enableResetScrollToCoords={false}
-            keyboardShouldPersistTaps="handled"
-            keyboardOpeningTime={Number.MAX_SAFE_INTEGER}
-            showsVerticalScrollIndicator={false}
+          <Formik
+            innerRef={formikRef}
+            enableReinitialize
+            validationSchema={validationSchema}
+            initialValues={initialValues}
+            onSubmit={(values: any) => {
+              Keyboard.dismiss();
+              if (values.firstName && values.lastName) {
+                const userData = {
+                  ...values,
+                  country: country.name ? country.name : values.country,
+                  privacy: privacyType,
+                  emailOptIn: emailOptIn,
+                  emailDigest: emailDigest,
+                  passwordReset: passwordReset === true,
+                  postalCode: values?.zipCode,
+                };
+                userData["mobileno"] = userData["mobileno"].replace(
+                  /[^A-Z0-9]/gi,
+                  "",
+                );
+
+                onRegisterUserApiService(userData);
+              }
+            }}
           >
-            <Formik
-              innerRef={formikRef}
-              enableReinitialize
-              validationSchema={validationSchema}
-              initialValues={initialValues}
-              onSubmit={(values: any) => {
-                Keyboard.dismiss();
-                if (values.firstName && values.lastName) {
-                  const userData = {
-                    ...values,
-                    country: country.name ? country.name : values.country,
-                    privacy: privacyType,
-                    emailOptIn: emailOptIn,
-                    emailDigest: emailDigest,
-                    passwordReset: passwordReset === true,
-                    postalCode: values?.zipCode,
-                  };
-                  userData["mobileno"] = userData["mobileno"].replace(
-                    /[^A-Z0-9]/gi,
-                    ""
-                  );
+            {({
+              handleChange,
+              handleBlur,
+              handleSubmit,
+              setFieldTouched,
+              touched,
+              values,
+              errors,
+            }) => (
+              <>
+                <View style={DetailsWrapper}>
+                  <Input
+                    label={translate("profile.lblfirstName")}
+                    style={IsEditTextInputView}
+                    styleWrapper={
+                      !editable ? style.styleWrapper : style.styleWrapperEnable
+                    }
+                    editable={editable}
+                    styleLable={style.inputLbl}
+                    mandatory={false}
+                    value={values.firstName}
+                    onChangeText={handleChange("firstName")}
+                    onBlur={handleBlur("firstName")}
+                    validation={() => {
+                      void setFieldTouched("firstName");
+                    }}
+                    error={touched.firstName && errors.firstName}
+                    ref={inputeFirstName}
+                    onSubmitEditing={() => {
+                      inputeLastName.current?.focus();
+                    }}
+                    blurOnSubmit={false}
+                    returnKeyType="next"
+                    placeholder={translate("profile.firstName")}
+                  />
 
-                  onRegisterUserApiService(userData);
-                }
-              }}
-            >
-              {({
-                handleChange,
-                handleBlur,
-                handleSubmit,
-                setFieldTouched,
-                touched,
-                values,
-                errors,
-              }) => (
-                <>
-                  <View style={DetailsWrapper}>
-                    <Input
-                      label={translate("profile.lblfirstName")}
-                      style={IsEditTextInputView}
-                      styleWrapper={
-                        editable ? style.styleWrapper : style.styleWrapperEnable
-                      }
-                      editable={editable}
-                      styleLable={style.inputLbl}
-                      mandatory={false}
-                      value={values.firstName}
-                      onChangeText={handleChange("firstName")}
-                      onBlur={handleBlur("firstName")}
-                      validation={() => {
-                        setFieldTouched("firstName");
-                      }}
-                      error={touched.firstName && errors.firstName}
-                      ref={inputeFirstName}
-                      onSubmitEditing={() => {
-                        inputeLastName.current.focus();
-                      }}
-                      blurOnSubmit={false}
-                      returnKeyType="next"
-                      placeholder={translate("profile.firstName")}
-                    />
+                  <Input
+                    label={translate("profile.lbllastName")}
+                    value={values.lastName}
+                    styleWrapper={
+                      !editable ? style.styleWrapper : style.styleWrapperEnable
+                    }
+                    editable={editable}
+                    style={IsEditTextInputView}
+                    styleLable={style.inputLbl}
+                    onChangeText={handleChange("lastName")}
+                    onBlur={handleBlur("lastName")}
+                    validation={() => {
+                      void setFieldTouched("lastName");
+                    }}
+                    onSubmitEditing={() => {
+                      mobileNo.current?.focus();
+                    }}
+                    error={touched.lastName && errors.lastName}
+                    returnKeyType="next"
+                    numberOfLines={10}
+                    textAlignVertical={"top"}
+                    ref={inputeLastName}
+                    blurOnSubmit={false}
+                    placeholder={translate("profile.lastName")}
+                  />
 
-                    <Input
-                      label={translate("profile.lbllastName")}
-                      value={values.lastName}
-                      styleWrapper={
-                        editable ? style.styleWrapper : style.styleWrapperEnable
-                      }
-                      editable={editable}
-                      style={IsEditTextInputView}
-                      styleLable={style.inputLbl}
-                      onChangeText={handleChange("lastName")}
-                      onBlur={handleBlur("lastName")}
-                      validation={() => {
-                        setFieldTouched("lastName");
-                      }}
-                      onSubmitEditing={() => {
-                        mobileNo.current.focus();
-                      }}
-                      error={touched.lastName && errors.lastName}
-                      returnKeyType="next"
-                      numberOfLines={10}
-                      textAlignVertical={"top"}
-                      ref={inputeLastName}
-                      blurOnSubmit={false}
-                      placeholder={translate("profile.lastName")}
-                    />
+                  <Input
+                    label={translate("profile.lblemail")}
+                    value={values.email}
+                    styleWrapper={
+                      !editable ? style.styleWrapper : style.styleWrapperEnable
+                    }
+                    style={IsEditTextInputView}
+                    styleLable={style.inputLbl}
+                    onChangeText={handleChange("email")}
+                    onBlur={handleBlur("email")}
+                    validation={() => {
+                      void setFieldTouched("email");
+                    }}
+                    onSubmitEditing={() => {
+                      mobileNo.current?.focus();
+                    }}
+                    error={touched.email && errors.email}
+                    returnKeyType="next"
+                    editable={false}
+                    numberOfLines={10}
+                    textAlignVertical={"top"}
+                    ref={inputeEmail}
+                    blurOnSubmit={false}
+                    placeholder={translate("profile.email")}
+                  />
 
-                    <Input
-                      label={translate("profile.lblemail")}
-                      value={values.email}
-                      styleWrapper={
-                        editable ? style.styleWrapper : style.styleWrapperEnable
-                      }
-                      style={IsEditTextInputView}
-                      styleLable={style.inputLbl}
-                      onChangeText={handleChange("email")}
-                      onBlur={handleBlur("email")}
-                      validation={() => {
-                        setFieldTouched("email");
-                      }}
-                      onSubmitEditing={() => {
-                        mobileNo.current.focus();
-                      }}
-                      error={touched.email && errors.email}
-                      returnKeyType="next"
-                      editable={false}
-                      numberOfLines={10}
-                      textAlignVertical={"top"}
-                      ref={inputeEmail}
-                      blurOnSubmit={false}
-                      placeholder={translate("profile.email")}
-                    />
-
-                    <Input
-                      maxLength={14}
-                      style={IsEditTextInputView}
-                      styleLable={style.inputLbl}
-                      styleWrapper={
-                        editable ? style.styleWrapper : style.styleWrapperEnable
-                      }
-                      editable={editable}
-                      label={translate("signUp.mobileno")}
-                      value={values.mobileno.replace(
+                  <Input
+                    maxLength={14}
+                    style={IsEditTextInputView}
+                    styleLable={style.inputLbl}
+                    styleWrapper={
+                      !editable ? style.styleWrapper : style.styleWrapperEnable
+                    }
+                    editable={editable}
+                    label={translate("signUp.mobileno")}
+                    value={values.mobileno.replace(
+                      re,
+                      (_, a, b, c) => `(${a}) ${b}-${c}`,
+                    )}
+                    onChangeText={handleChange(
+                      "mobileno".replace(
                         re,
-                        (_, a, b, c) => `(${a}) ${b}-${c}`
-                      )}
-                      onChangeText={handleChange(
-                        "mobileno".replace(
-                          re,
-                          (_, a, b, c) => `(${a}) ${b}-${c}`
-                        )
-                      )}
-                      onBlur={handleBlur("mobileno")}
-                      validation={() => {
-                        setFieldTouched("mobileno");
-                      }}
-                      error={touched.mobileno && errors.mobileno}
-                      ref={mobileNo}
-                      onSubmitEditing={() => {
-                        inputeDescription.current.focus();
-                      }}
-                      blurOnSubmit={false}
-                      returnKeyType={Platform.OS == "ios" ? "done" : "next"}
-                      keyboardType="numeric"
-                      // returnKeyType="next"
-                      placeholder={translate("signUp.mobileno")}
-                    />
+                        (_, a, b, c) => `(${a}) ${b}-${c}`,
+                      ),
+                    )}
+                    onBlur={handleBlur("mobileno")}
+                    validation={() => {
+                      void setFieldTouched("mobileno");
+                    }}
+                    error={touched.mobileno && errors.mobileno}
+                    ref={mobileNo}
+                    onSubmitEditing={() => {
+                      inputeDescription.current?.focus();
+                    }}
+                    blurOnSubmit={false}
+                    returnKeyType={Platform.OS == "ios" ? "done" : "next"}
+                    keyboardType="numeric"
+                    // returnKeyType="next"
+                    placeholder={translate("signUp.mobileno")}
+                  />
 
-                    <Input
-                      label={translate("profile.lblDescription")}
-                      styleLable={style.inputLbl}
-                      value={values.description}
-                      styleWrapper={
-                        editable ? style.styleWrapper : style.styleWrapperEnable
+                  <Input
+                    label={translate("profile.lblDescription")}
+                    styleLable={style.inputLbl}
+                    value={values.description}
+                    styleWrapper={
+                      !editable ? style.styleWrapper : style.styleWrapperEnable
+                    }
+                    editable={editable}
+                    style={IsEditTextInputView}
+                    onChangeText={handleChange("description")}
+                    onBlur={handleBlur("description")}
+                    validation={() => {
+                      void setFieldTouched("description");
+                    }}
+                    onSubmitEditing={() => {
+                      inputCity.current?.focus();
+                    }}
+                    returnKeyType="next"
+                    numberOfLines={10}
+                    textAlignVertical={"top"}
+                    ref={inputeDescription}
+                    blurOnSubmit={false}
+                    placeholder={translate("profile.Description")}
+                  />
+
+                  <Input
+                    label={translate("profile.lblcity")}
+                    styleLable={style.inputLbl}
+                    value={values.city}
+                    style={IsEditTextInputView}
+                    styleWrapper={
+                      !editable ? style.styleWrapper : style.styleWrapperEnable
+                    }
+                    editable={editable}
+                    onChangeText={handleChange("city")}
+                    onBlur={handleBlur("city")}
+                    validation={() => {
+                      void setFieldTouched("city");
+                    }}
+                    onSubmitEditing={() => {
+                      inputState.current?.focus();
+                    }}
+                    error={touched.city && errors.city}
+                    returnKeyType="next"
+                    ref={inputCity}
+                    blurOnSubmit={false}
+                    placeholder={translate("signUp.enterCity")}
+                  />
+
+                  <Input
+                    label={translate("profile.lblstate")}
+                    styleLable={style.inputLbl}
+                    value={values.state}
+                    style={IsEditTextInputView}
+                    styleWrapper={
+                      !editable ? style.styleWrapper : style.styleWrapperEnable
+                    }
+                    editable={editable}
+                    onChangeText={handleChange("state")}
+                    onBlur={handleBlur("state")}
+                    validation={() => {
+                      void setFieldTouched("state");
+                    }}
+                    onSubmitEditing={() => {
+                      inputZipcode.current?.focus();
+                    }}
+                    error={touched.state && errors.state}
+                    returnKeyType="next"
+                    ref={inputState}
+                    blurOnSubmit={false}
+                    placeholder={translate("signUp.enterState")}
+                  />
+
+                  <Input
+                    label={translate("profile.lblpostalCode")}
+                    styleLable={style.inputLbl}
+                    value={values.zipCode}
+                    style={IsEditTextInputView}
+                    onChangeText={handleChange("zipCode")}
+                    onBlur={handleBlur("zipCode")}
+                    styleWrapper={
+                      !editable ? style.styleWrapper : style.styleWrapperEnable
+                    }
+                    editable={editable}
+                    validation={() => {
+                      void setFieldTouched("zipCode");
+                    }}
+                    error={touched.zipCode && errors.zipCode}
+                    returnKeyType="done"
+                    ref={inputZipcode}
+                    blurOnSubmit={false}
+                    placeholder={translate("signUp.zipCode")}
+                    onSubmitEditing={() => Keyboard.dismiss()}
+                  />
+
+                  <View style={style.countryWrap}>
+                    <View style={style.fullWidth}>
+                      <Text style={style.inputLbl}>
+                        {translate("profile.lblcountry")}
+                      </Text>
+                    </View>
+                    <View
+                      style={
+                        !editable
+                          ? { ...COUNTRY_BODY, ...style.styleWrapper }
+                          : { ...COUNTRY_BODY, ...style.styleWrapperEnable }
                       }
-                      editable={editable}
-                      style={IsEditTextInputView}
-                      onChangeText={handleChange("description")}
-                      onBlur={handleBlur("description")}
-                      validation={() => {
-                        setFieldTouched("description");
-                      }}
-                      onSubmitEditing={() => {
-                        inputCity.current.focus();
-                      }}
-                      returnKeyType="next"
-                      numberOfLines={10}
-                      textAlignVertical={"top"}
-                      ref={inputeDescription}
-                      blurOnSubmit={false}
-                      placeholder={translate("profile.Description")}
-                    />
-
-                    <Input
-                      label={translate("profile.lblcity")}
-                      styleLable={style.inputLbl}
-                      value={values.city}
-                      style={IsEditTextInputView}
-                      styleWrapper={
-                        editable ? style.styleWrapper : style.styleWrapperEnable
-                      }
-                      editable={editable}
-                      onChangeText={handleChange("city")}
-                      onBlur={handleBlur("city")}
-                      validation={() => {
-                        setFieldTouched("city");
-                      }}
-                      onSubmitEditing={() => {
-                        inputState.current.focus();
-                      }}
-                      error={touched.city && errors.city}
-                      returnKeyType="next"
-                      ref={inputCity}
-                      blurOnSubmit={false}
-                      placeholder={translate("signUp.enterCity")}
-                    />
-
-                    <Input
-                      label={translate("profile.lblstate")}
-                      styleLable={style.inputLbl}
-                      value={values.state}
-                      style={IsEditTextInputView}
-                      styleWrapper={
-                        editable ? style.styleWrapper : style.styleWrapperEnable
-                      }
-                      editable={editable}
-                      onChangeText={handleChange("state")}
-                      onBlur={handleBlur("state")}
-                      validation={() => {
-                        setFieldTouched("state");
-                      }}
-                      onSubmitEditing={() => {
-                        inputZipcode.current.focus();
-                      }}
-                      error={touched.state && errors.state}
-                      returnKeyType="next"
-                      ref={inputState}
-                      blurOnSubmit={false}
-                      placeholder={translate("signUp.enterState")}
-                    />
-
-                    <Input
-                      label={translate("profile.lblpostalCode")}
-                      styleLable={style.inputLbl}
-                      value={values.zipCode}
-                      style={IsEditTextInputView}
-                      onChangeText={handleChange("zipCode")}
-                      onBlur={handleBlur("zipCode")}
-                      styleWrapper={
-                        editable ? style.styleWrapper : style.styleWrapperEnable
-                      }
-                      editable={editable}
-                      validation={() => {
-                        setFieldTouched("zipCode");
-                      }}
-                      error={touched.zipCode && errors.zipCode}
-                      returnKeyType="done"
-                      ref={inputZipcode}
-                      blurOnSubmit={false}
-                      placeholder={translate("signUp.zipCode")}
-                      onSubmitEditing={() => Keyboard.dismiss()}
-                    />
-
-                    <View style={style.countryWrap}>
-                      <View style={style.fullWidth}>
-                        <Text style={style.inputLbl}>
-                          {translate("profile.lblcountry")}
-                        </Text>
-                      </View>
-                      <View
-                        style={
-                          editable
-                            ? { ...COUNTRY_BODY, ...style.styleWrapper }
-                            : { ...COUNTRY_BODY }
-                        }
+                    >
+                      <TouchableOpacity
+                        style={COUNTRY_BODY_TEXT}
+                        onPress={() => setisCountryVisible(true)}
+                        disabled={!editable}
                       >
-                        <TouchableOpacity
-                          style={COUNTRY_BODY_TEXT}
-                          onPress={() => setisCountryVisible(true)}
-                          disabled={!editable}
-                        >
-                          <SafeCountryPicker
-                            onSelect={(country: Country) => {
-                              handleChange("country");
-                              onSelect(country);
-                            }}
-                            {...{
-                              countryCode,
-                              withFilter,
-                              withCountryNameButton,
-                              withAlphaFilter,
-                              onSelect,
-                              withEmoji,
-                              withFlag,
-                            }}
-                            withFlagButton={false}
-                            visible={isCountryVisible}
-                            onClose={() => {
-                              setisCountryVisible(false);
-                            }}
-                          />
-                          {selectedCountry && (
-                            <Text style={style.inputLbl}>
-                              {selectedCountry}
-                            </Text>
-                          )}
-                        </TouchableOpacity>
-                      </View>
+                        <SafeCountryPicker
+                          onSelect={(country: Country) => {
+                            handleChange("country");
+                            onSelect(country);
+                          }}
+                          {...{
+                            countryCode,
+                            withFilter,
+                            withCountryNameButton,
+                            withAlphaFilter,
+                            withEmoji,
+                            withFlag,
+                          }}
+                          withFlagButton={false}
+                          visible={isCountryVisible}
+                          onClose={() => {
+                            setisCountryVisible(false);
+                          }}
+                        />
+                        {selectedCountry && (
+                          <Text style={style.inputLbl}>{selectedCountry}</Text>
+                        )}
+                      </TouchableOpacity>
                     </View>
                   </View>
+                </View>
+                {editable && (
                   <View style={style.updateWrapper}>
                     <Button
                       tx={"Userprofile.Update"}
@@ -916,11 +933,11 @@ export const EditProfile: React.FC = () => {
                       onPress={() => handleSubmit()}
                     />
                   </View>
-                </>
-              )}
-            </Formik>
-          </KeyboardAwareScrollView>
-        </TouchableWithoutFeedback>
+                )}
+              </>
+            )}
+          </Formik>
+        </KeyboardAwareScrollView>
       </View>
     </View>
   );

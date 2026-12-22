@@ -3,13 +3,15 @@ name: Android Build
 on:
   push:
     branches:
-      - main
-      - mobile_development
-
+      - epionecare_automated-mobile-builds
   pull_request:
     branches:
-      - main
-      - mobile_development
+      - epionecare_automated-mobile-builds
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -22,8 +24,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22.16.0
-          cache: yarn
+          node-version: 24.14.0
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -31,28 +32,60 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Create ENV File
+        env:
+          ENV_FILE_PRODUCTION: ${{ secrets.ENV_FILE_PRODUCTION || secrets.ENV_FILES || secrets.ENV_FILE }}
+          ENV_FILE_DEFAULT: ${{ secrets.ENV_FILE }}
+          ENV_FILE_DEV: ${{ secrets.ENV_FILE_DEV }}
         run: |
-          echo "${{ secrets.ENV_FILES }}" > .env.production
+          if [ -z "$ENV_FILE_PRODUCTION" ]; then
+            echo "::error::Secrets ENV_FILE_PRODUCTION / ENV_FILES / ENV_FILE are empty or missing."
+            exit 1
+          fi
+          printf '%s\n' "$ENV_FILE_PRODUCTION" > .env.production
+          [ -n "$ENV_FILE_DEFAULT" ] && printf '%s\n' "$ENV_FILE_DEFAULT" > .env
+          [ -n "$ENV_FILE_DEV" ] && printf '%s\n' "$ENV_FILE_DEV" > .env.dev
+          echo "Configured .env.production keys:"
+          grep -E '^[A-Za-z_][A-Za-z0-9_]*=' .env.production | cut -d= -f1 || true
 
       - name: Install Dependencies
-        run: yarn install --frozen-lockfile
+        run: |
+          yarn install
+          yarn patch
 
       - name: Decode Android Keystore
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 || secrets.ANDROID_KEYSTORE }}
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE }}" | base64 --decode > android/app/epione-release.keystore
+          if [ -z "$ANDROID_KEYSTORE" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_BASE64 (or ANDROID_KEYSTORE) is empty or missing."
+            exit 1
+          fi
+          printf '%s' "$ANDROID_KEYSTORE" | tr -d '\r\n ' | base64 --decode > android/app/epione-release.keystore
 
       - name: Grant Execute Permission
         run: chmod +x android/gradlew
 
-      - name: Build Android Release APK
+      - name: Build Android Release APK & AAB
+        env:
+          ENVFILE: .env.production
         run: |
-          export ENVFILE=.env.production
           cd android
-          ./gradlew assembleRelease
+          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: android-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error

@@ -4,8 +4,7 @@
  * and a "main" flow (which is contained in your MainNavigator) which the user
  * will use once logged in.
  */
-import React, { useEffect } from "react";
-import notifee, { AndroidImportance } from "@notifee/react-native";
+import React from "react";
 
 // import external libraries
 import {
@@ -16,21 +15,17 @@ import {
   createStackNavigator,
   TransitionPresets,
 } from "@react-navigation/stack";
-import messaging from "@react-native-firebase/messaging";
 
 // import custom function & component
 import { MainNavigator } from "./main-navigator";
 import { DrawerNavigator } from "./main-navigator-drawer";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
-import { chat } from "@app/redux/reducer/chatReducer";
 
 // import app screens
 import {
   SplashScreen,
   LoginScreen,
   SignUpScreen,
-} from "@app/screens/Unauth/index";
+} from "@app/Screens/Unauth/index";
 import {
   AddGroupScreen,
   GroupDetailsScreen,
@@ -57,7 +52,7 @@ import {
   HealthHistoryScreen,
   FollowingScreen,
   PreviousScreen,
-} from "@app/screens/Auth";
+} from "@app/Screens/Auth";
 import {
   STACK,
   MODULES,
@@ -67,18 +62,17 @@ import {
   USER_PROFILE,
   ROLLUP,
   GROUP_DETAILS,
-} from "@app/constants";
-import { VaccineScreen } from "@app/screens/Auth/Groups/SubTabs/HealthHistory/HealthOverviewForm/VaccineScreen";
-import AddNotes from "@app/screens/Auth/Groups/SubTabs/HealthHistory/HealthOverviewForm/AddNotes";
-import { NotesScreen } from "@app/screens/Auth/Groups/SubTabs/HealthHistory/HealthOverviewForm/NotesScreen";
-import MessageDetailScreen from "@app/screens/Auth/Messages/MessageDetailScreen";
-import { SubDocuments } from "@app/screens/Auth/Groups/SubTabs/Documents/SubDocuments";
-import { ActivityScreen } from "@app/screens/Auth/UserProfile/SubTabs/Activity/Activity";
-import MemberListing from "@app/screens/Auth/RollUps/RollUpDetails/MemberListing";
-import { EditProfile } from "@app/screens/Auth/UserProfile/Profile/EditProfile";
-import UserSelection from "@app/screens/Auth/Messages/UserList/UserSelection";
-import { MonitoringScreen } from "@app/screens/Auth/Groups/SubTabs/Monitoring/MonitoringScreen";
-import { Comment } from "@app/screens/Auth/Groups/SubTabs/Activities/Comments/Comment";
+} from "@app/Constants";
+import { VaccineScreen } from "@app/Screens/Auth/Groups/SubTabs/HealthHistory/HealthOverviewForm/VaccineScreen";
+import AddNotes from "@app/Screens/Auth/Groups/SubTabs/HealthHistory/HealthOverviewForm/AddNotes";
+import { NotesScreen } from "@app/Screens/Auth/Groups/SubTabs/HealthHistory/HealthOverviewForm/NotesScreen";
+import MessageDetailScreen from "@app/Screens/Auth/Messages/MessageDetailScreen";
+import { SubDocuments } from "@app/Screens/Auth/Groups/SubTabs/Documents/SubDocuments";
+import MemberListing from "@app/Screens/Auth/RollUps/RollUpDetails/MemberListing";
+import { EditProfile } from "@app/Screens/Auth/UserProfile/Profile/EditProfile";
+import UserSelection from "@app/Screens/Auth/Messages/UserList/UserSelection";
+import { MonitoringScreen } from "@app/Screens/Auth/Groups/SubTabs/Monitoring/MonitoringScreen";
+import { Comment } from "@app/Screens/Auth/Groups/SubTabs/Activities/Comments/Comment";
 
 const Stack = createStackNavigator();
 
@@ -194,7 +188,6 @@ const SplashStack = () => {
       <Stack.Screen name={MODULES.VaccineScreen} component={VaccineScreen} />
       <Stack.Screen name={PROFILE.EditProfile} component={EditProfile} />
       <Stack.Screen name={USER_PROFILE.following} component={FollowingScreen} />
-      <Stack.Screen name={PROFILE.Activity} component={ActivityScreen} />
       <Stack.Screen name={PROFILE.MemberListing} component={MemberListing} />
     </Stack.Navigator>
   );
@@ -237,51 +230,6 @@ export const RootNavigator = React.forwardRef<
   NavigationContainerRef<any>,
   Partial<React.ComponentProps<typeof NavigationContainer>>
 >((props, ref) => {
-  const { groups } = content;
-  const { dispatches } = useRedux([groups.dispatch]);
-
-  const onScreenNotification = (notify) => {
-    notify?.messageId && dispatches(chat(notify));
-  };
-
-  const silentNotification = (fromss) => {
-    return (
-      fromss === global.screenName ||
-      (fromss === "Activity" && global.screenName === "Activity") ||
-      (fromss === "Messages" && global.screenName === "MessageDetail") ||
-      (fromss === "MessagesReaction" && global.screenName === "MessageDetail")
-    );
-  };
-
-  useEffect(() => {
-    const unsubscribe = messaging().onMessage(async (remoteMessage) => {
-      const { notification, messageId, data } = remoteMessage;
-      const fromss = data?.fromss;
-
-      const foreground = silentNotification(fromss);
-      onScreenNotification(remoteMessage);
-
-      if (!foreground) {
-        await notifee.displayNotification({
-          id: messageId,
-          title: notification?.title,
-          body: notification?.body,
-          data: data,
-          ios: {
-            sound: "default",
-          },
-          android: {
-            channelId: "default",
-            importance: AndroidImportance.HIGH,
-            sound: "default",
-          },
-        });
-      }
-    });
-
-    return unsubscribe;
-  }, []);
-
   return (
     <NavigationContainer {...props} ref={ref}>
       <SplashStack />

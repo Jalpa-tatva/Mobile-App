@@ -2,7 +2,7 @@ import * as React from 'react';
 import {ActivityIndicator} from 'react-native';
 
 // import custom styling & utils
-import { color } from '@app/theme';
+import { color } from '@app/Theme';
 import { styles } from './styles';
 
 /**

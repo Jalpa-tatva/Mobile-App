@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { color, font, fontSize } from "@theme/index";
+import { color, font, fontSize, horizontalScale, isTablet } from "@app/Theme/index";
 
 export const styles = StyleSheet.create({
   root: {
@@ -11,18 +11,19 @@ export const styles = StyleSheet.create({
     fontFamily: font.Poppins_Medium,
     color: color.palette.black,
     fontSize: fontSize(14),
+    marginLeft: horizontalScale(5),
   },
   keyboardWrapper: {
     flexGrow: 1,
   },
   saveWrapper: {
-    width: "100%",
-    zIndex: 1,
     marginRight: fontSize(5),
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
   section: {
     marginTop: fontSize(12),
-    marginHorizontal: fontSize(10),
+    marginHorizontal: horizontalScale(isTablet ? 20 : 10),
     paddingHorizontal: 10,
     shadowColor: "#000000",
     shadowOpacity: 0.2,
@@ -41,12 +42,21 @@ export const styles = StyleSheet.create({
 
   horizontalContainer: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     justifyContent: "space-between",
     marginVertical: fontSize(5),
+    width: "100%",
+  },
+  inputFieldLeft: {
+    flex: 1,
+    marginRight: horizontalScale(5),
+  },
+  inputFieldRight: {
+    flex: 1,
+    marginLeft: horizontalScale(5),
   },
   input: {
-    width: fontSize(120),
+    flex: 1,
   },
 
   radioContainer: {
@@ -79,7 +89,8 @@ export const styles = StyleSheet.create({
     backgroundColor: color.secondary,
     marginTop: fontSize(5),
     padding: fontSize(5),
-    height: fontSize(40),
+    height: fontSize(50),
+    width: fontSize(100),
   },
   cancel: {
     width: "90%",
@@ -100,15 +111,18 @@ export const styles = StyleSheet.create({
     paddingHorizontal: fontSize(8),
     marginTop: fontSize(5),
     padding: fontSize(5),
-    height: fontSize(40),
+    height: fontSize(50),
     marginRight: fontSize(10),
+    width: fontSize(100),
   },
   buttonEditCencel: {
     paddingHorizontal: fontSize(8),
     backgroundColor: color.red,
     marginTop: fontSize(5),
     padding: fontSize(5),
-    height: fontSize(40),
+    height: fontSize(50),
+    width: fontSize(100),
+    marginHorizontal: 10,
   },
   buttonEditTitle: {
     fontFamily: font.Poppins_Bold,
@@ -123,7 +137,7 @@ export const styles = StyleSheet.create({
   statusContainer: {
     flexDirection: "row",
     justifyContent: "space-around",
-    paddingHorizontal: fontSize(5),
+    paddingHorizontal: horizontalScale(isTablet ? 20 : 10),
     flex: 1,
   },
   saveRemove: {
@@ -143,13 +157,15 @@ export const styles = StyleSheet.create({
   },
   statusText: {
     color: color.white,
+    fontFamily: font.Poppins_Medium,
+    fontSize: fontSize(12),
   },
   contentContainerStyle: {
     paddingBottom: fontSize(10),
   },
   darkInput: {
     flex: 1,
-    backgroundColor: color.palette.lightGrey,
+    // backgroundColor: color.palette.lightGrey,
   },
   darkInputHorizontal: {
     flex: 1,

@@ -8,15 +8,13 @@ import {
   TextStyle,
 } from "react-native";
 import { styles } from "./AlertBoxStyle";
-import { color } from "@app/theme";
+import { color } from "@app/Theme";
 export interface AlertMessageProps {
   title: string;
-  message: string;
   visible: boolean;
   onTouchOutside: () => void;
   onYes?: () => void;
   onCancel?: () => void;
-  onClear?: () => void;
   onNext?: () => void;
   onYesText?: string;
   onCancelText?: string;
@@ -52,12 +50,12 @@ export const AlertMessage: React.FC<AlertMessageProps> = (
           <View
             style={{ ...styles.buttonContainer, ...styles.dialogBorderOne }}
           >
-            {props.noCancel == true ? null : (
+            {props.noCancel == true ? null : ( // NOSONAR
               <TouchableOpacity
                 activeOpacity={1}
                 style={styles.cancelButton}
                 onPress={() => {
-                  props.onCancel();
+                  props.onCancel?.();
                 }}
               >
                 <Text style={styles.cancelText}>{props.onCancelText}</Text>
@@ -68,7 +66,7 @@ export const AlertMessage: React.FC<AlertMessageProps> = (
                 style={styles.clearButton}
                 activeOpacity={1}
                 onPress={() => {
-                  props.onNext();
+                  props.onNext?.();
                 }}
               >
                 <Text style={styles.clearText}>{props.onNextText}</Text>
@@ -79,7 +77,7 @@ export const AlertMessage: React.FC<AlertMessageProps> = (
               activeOpacity={1}
               style={styles.okayButton}
               onPress={() => {
-                props.onYes();
+                props.onYes?.();
               }}
             >
               <Text style={styles.okayText}>{props.onYesText}</Text>

@@ -11,4 +11,7 @@
 -dontwarn com.polidea.reactnativeble.**
 -keep class com.concursive.epionecares.** { *; }
 -keep public class com.horcrux.svg.** {*;}
+# Note: MainActivity and MainApplication are kept automatically by AAPT2 manifest rules,
+# allowing R8 to obfuscate and shrink all other classes under com.concursive.epionecares.
+
 

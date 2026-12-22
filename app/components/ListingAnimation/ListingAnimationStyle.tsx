@@ -17,7 +17,7 @@ const useListingAnimationStyle = ({
     const isVisible = Boolean(
       viewableItems.value
         .filter(item => item.isViewable)
-        .find(viewableItem => viewableItem.item?.uniqueId === id), // or `uniqueId` if needed
+        .some(viewableItem => viewableItem.item?.uniqueId === id), // or `uniqueId` if needed
     );
 
     return {

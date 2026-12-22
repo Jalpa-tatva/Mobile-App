@@ -1,6 +1,6 @@
-import {ViewStyle, TextStyle, Platform} from 'react-native';
-import {color, font, fontSize} from '@theme/index';
-import styleConfig from '@app/theme/styleConfig';
+import {ViewStyle, TextStyle} from 'react-native';
+import {color, font, fontSize} from '@app/Theme/index';
+import styleConfig from '@app/Theme/styleConfig';
 
 export const SheetWrapper: ViewStyle = {
   justifyContent: 'center',
@@ -78,7 +78,7 @@ export const titleText: TextStyle = {
 
 export const HeadMainStyle: ViewStyle = {
   width: '100%',
-  height: Platform.OS === 'android' ? 60 : 90,
+  // height: Platform.OS === 'android' ? 60 : 90,
   alignItems: 'center',
   justifyContent: 'center',
   backgroundColor: color.secondary,

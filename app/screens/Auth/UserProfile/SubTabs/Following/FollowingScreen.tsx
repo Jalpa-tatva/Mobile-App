@@ -11,21 +11,21 @@ import I18n from "i18n-js";
 import moment from "moment";
 
 // import custom function & component
-import { Loader, EmptyView, LoadMore } from "@components/index";
-import { getFollowingList } from "@app/services/api/profile";
+import { Loader, EmptyView, LoadMore } from "@app/Components/index";
+import { getFollowingList } from "@app/Services/Api/Profile";
 import { FollowingItem } from "./FollowingItem";
-import { method } from "@app/services/api/Method";
-import { GROUP_DETAILS, MODULES, PROFILE } from "@app/constants";
-import { useRedux } from "@app/redux/hooks";
-import { groups } from "@app/redux/reducer/groupsReducer";
+import { method } from "@app/Services/Api/Method";
+import { GROUP_DETAILS, MODULES, PROFILE } from "@app/Constants";
+import { useRedux } from "@app/Redux/hooks";
+import { groups } from "@app/Redux/Reducer/GroupsReducer";
 
 // import custom styling & utils
-import commonStyle from "@app/theme/commonStyle";
+import commonStyle from "@app/Theme/commonStyle";
 import { FULL, BODY, Style } from "./styles";
-import { trackApiEvent } from "@app/utils/appReport/ActivityReport";
-import { points } from "@app/utils/appReport/ReportPoint";
-import { content } from "@app/utils/string";
-import useAppNavigation from "@app/navigation/navigation";
+import { trackApiEvent } from "@app/Utils/AppReport/ActivityReport";
+import { points } from "@app/Utils/AppReport/ReportPoint";
+import { content } from "@app/Utils/String";
+import useAppNavigation from "@app/Navigation/navigation";
 
 /**
  * FollowingsProps
@@ -39,6 +39,7 @@ export interface FollowingsProps {
   startDate: string;
   description: string;
   onPress: Function;
+  id: string;
 }
 
 interface FollowingProps {
@@ -57,7 +58,7 @@ export const FollowingScreen = (props: FollowingProps) => {
     content?.groups.dispatch,
   ]);
 
-  const [activitiesList, setActivitiesList] = useState([]);
+  const [activitiesList, setActivitiesList] = useState<FollowingsProps[]>([]);
   const [page, setPage] = useState(1);
   const [isMoreLoader, setIsMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
@@ -80,7 +81,7 @@ export const FollowingScreen = (props: FollowingProps) => {
     setIsLoader(true);
     setPage(1);
     getFollowingList(1)
-      .then(async (res) => {
+      .then((res) => {
         const list = res?.data?.[0]?.objectList ?? [];
         setTotalRecords(res?.data?.[0]?.status?.total ?? 0);
 
@@ -89,14 +90,14 @@ export const FollowingScreen = (props: FollowingProps) => {
             val.isActiveMember === "true" &&
             val.category !== "People" &&
             val.category !== "Forum" &&
-            val.category !== "Drugs"
+            val.category !== "Drugs",
         );
 
         setActivitiesList(cleanedArray);
         setIsLoader(false);
         setEndReach(cleanedArray.length === 0);
       })
-      .catch(async (err) => {
+      .catch((err) => {
         setIsLoader(false);
         setActivitiesList([]);
       });
@@ -108,7 +109,7 @@ export const FollowingScreen = (props: FollowingProps) => {
 
     setIsMoreLoader(true);
     getFollowingList(nextPage)
-      .then(async (res) => {
+      .then((res) => {
         const list = res?.data?.[0]?.objectList ?? [];
         if (list.length === 0) {
           setEndReach(true);
@@ -119,7 +120,7 @@ export const FollowingScreen = (props: FollowingProps) => {
             val.isActiveMember === "true" &&
             val.category !== "People" &&
             val.category !== "Forum" &&
-            val.category !== "Drugs"
+            val.category !== "Drugs",
         );
 
         setActivitiesList((prev) => [...prev, ...cleanedArray]);
@@ -169,7 +170,7 @@ export const FollowingScreen = (props: FollowingProps) => {
         screen: "profile",
       });
     },
-    [navigation]
+    [navigation],
   );
 
   const listFooterComponent = () => {
@@ -183,7 +184,7 @@ export const FollowingScreen = (props: FollowingProps) => {
         setReload: props?.setReload,
       });
     },
-    [navigation]
+    [navigation],
   );
 
   const renderRaw = (item: FollowingsProps) => {

@@ -5,8 +5,8 @@ import {
   Platform,
   StyleSheet,
 } from "react-native";
-import { color, font, fontSize } from "@theme/index";
-import styleConfig from "@app/theme/styleConfig";
+import { color, font, fontSize } from "@app/Theme/index";
+import styleConfig from "@app/Theme/styleConfig";
 
 export const Full: ViewStyle = { flex: 1, backgroundColor: color.secondary };
 
@@ -52,7 +52,7 @@ export const ReadMoreText: TextStyle = {
 
 export const TitleApproval: TextStyle = {
   // flex: 1,
-  fontSize: fontSize(10.5),
+  fontSize: fontSize(13),
   color: color.secondary,
   fontFamily: font.Poppins_SemiBold,
 };
@@ -177,11 +177,7 @@ export const styles = StyleSheet.create({
     color: color.palette.blackSecondary,
     textAlign: "center",
   },
-  closeLabel: {
-    fontFamily: font.Poppins_Medium,
-    fontSize: fontSize(14),
-    color: color.palette.white,
-  },
+
   mainNavigator: {
     // backgroundColor: 'pink',
     height: fontSize(40),

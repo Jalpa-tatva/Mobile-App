@@ -2,8 +2,8 @@ import React, { JSX, useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
 
 // import external libraries
-import { file } from "../../../../../../assets/images/index";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import { file } from "../../../../../../Assets/images/index";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 
 // import custom styling & utils
 import {
@@ -20,30 +20,29 @@ import {
   folderWrapper,
   DownloadWrapper,
 } from "./Style";
-import { color, fontSize } from "@app/theme";
-import { MaterialCommunityIcons } from "@app/utils/icons/VectorIcons";
+import { color, fontSize } from "@app/Theme";
+import { MaterialCommunityIcons } from "@app/Utils/Icons/VectorIcons";
 
 /**
  *  DocProps
  */
 export interface DocProps {
-  clientFileName?: string;
-  contactText?: string;
-  documentId?: any;
-  documentUrl?: string;
-  type?: string;
-  isFile?: string;
-  progress?: any;
-  createdText?: any;
-  downloadStatus?: any;
-  subject?: any;
-  openDialog?: any;
-  onViewPress?: Function;
-  loader?: {
+  readonly clientFileName?: string;
+  readonly contactText?: string;
+  readonly documentId?: any;
+  readonly documentUrl?: string;
+  readonly isFile?: string;
+  // progress?: any;
+  // createdText?: any;
+  readonly downloadStatus?: any;
+  readonly subject?: any;
+  readonly openDialog?: any;
+  readonly onViewPress: Function;
+  readonly loader?: {
     loader?: boolean;
     selectedID?: number;
   };
-  lastDownloadComplete: any;
+  readonly lastDownloadComplete: any;
 }
 
 /**
@@ -66,7 +65,9 @@ export function DocumentsItem(props: DocProps) {
     const pdfExtensions = ["pdf"];
 
     const getExtension = (url: string): string | null => {
-      const match = url.match(/\.(\w+)(\?.*)?$/);
+      const regex = /\.(\w+)(\?.*)?$/;
+      const match = regex.exec(url);
+
       return match ? match[1] : null;
     };
 
@@ -167,11 +168,11 @@ export function DocumentsItem(props: DocProps) {
     const checkStatus = async () => {
       const checkUpdate = await props?.downloadStatus(
         props?.documentUrl,
-        props?.subject
+        props?.subject,
       );
       setDownload(checkUpdate);
     };
-    checkStatus();
+    void checkStatus();
   }, [props?.lastDownloadComplete]);
 
   const folderRender = () => {

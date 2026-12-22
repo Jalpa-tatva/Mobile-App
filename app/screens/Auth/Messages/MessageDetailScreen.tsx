@@ -1,5 +1,4 @@
 import React, {
-  JSX,
   memo,
   useCallback,
   useEffect,
@@ -14,19 +13,21 @@ import {
   ActivityIndicator,
   RefreshControl,
   Platform,
-  KeyboardAvoidingView,
   TextInput,
-  TouchableWithoutFeedback,
   AppState,
   TouchableOpacity,
   Text,
-  Dimensions,
   Keyboard,
   Alert,
 } from "react-native";
 
 // import external libraries
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import {
+  RouteProp,
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
 import I18n from "i18n-js";
 import Snackbar from "react-native-snackbar";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -42,18 +43,19 @@ import {
   getMyMemberList,
   postEmoji,
   postMessage,
-} from "@app/services/api/groups";
+} from "@app/Services/Api/Groups";
 import { CommentItem } from "./CommentItem";
-import { color, fontSize } from "@theme/index";
-import { loadString } from "@app/utils/storage";
-import { assets } from "../../../../assets/images";
-import { MessageHeader } from "@app/components/MessageHeader/MessageHeader";
-import MessageBox from "@app/components/MessageBox/MessageBox";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import { color, fontSize } from "@app/Theme/index";
+import { loadString } from "@app/Utils/Storage";
+import { getSecureFCMToken } from "@app/Utils/Keychain";
+import { assets } from "@assets/images";
+import { MessageHeader } from "@app/Components/MessageHeader/MessageHeader";
+import MessageBox from "@app/Components/MessageBox/MessageBox";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 import ReactMessages from "./ReactMessages/ReactMessages";
-import { useRedux } from "@app/redux/hooks";
-import { EmptyView, Loader } from "@app/components";
-import { chat } from "@app/redux/reducer/chatReducer";
+import { useRedux } from "@app/Redux/hooks";
+import { EmptyView, Loader } from "@app/Components";
+import { chat } from "@app/Redux/Reducer/ChatReducer";
 
 // import custom styling & utils
 import {
@@ -79,21 +81,21 @@ import {
 import {
   checkPermissionAbove33Version,
   checkPermissionBelow33Version,
-} from "@app/utils/Permissions/Permission";
-import { showErrorMessage } from "@app/utils/commonFunction";
+} from "@app/Utils/Permissions/Permission";
+import { showErrorMessage } from "@app/Utils/CommonFunction";
 import { styles } from "./Styles";
-import styleConfig from "@app/theme/styleConfig";
-import { getMyGroupDetail } from "@app/services/api/careTeam";
+import styleConfig from "@app/Theme/styleConfig";
+import { getMyGroupDetail } from "@app/Services/Api/CareTeam";
 import {
   FontAwesome,
   AntDesign,
   MaterialIcons,
-} from "@app/utils/icons/VectorIcons";
-import { content } from "@app/utils/string";
+} from "@app/Utils/Icons/VectorIcons";
+import { content } from "@app/Utils/String";
 import RBSheet from "react-native-raw-bottom-sheet";
-import { translate } from "@app/i18n";
-import RNKeyboardView from "@app/components/RNKeyboardView/RNKeyboardView";
-import { MESSAGE, MODULES } from "@app/constants";
+import { translate } from "@app/I18n";
+import RNKeyboardView from "@app/Components/CustomKeyboardView/CustomKeyboardView";
+import { MESSAGE } from "@app/Constants";
 
 const moreDetail = [
   {
@@ -142,7 +144,7 @@ export interface ListProps {
     isLoader?: boolean;
     refreshing?: any;
     isMoreLoader?: boolean;
-    groupList?: Array<{}>;
+    groupList?: MessageDetailProps[];
     visible?: boolean;
     commentId?: string;
     closeBottomSheet: any;
@@ -177,7 +179,7 @@ interface SubList {
     message?: string;
     reactions?: Object;
     profile?: string;
-    enteredDate?: string;
+    enteredDate?: string | number;
     id?: string;
     profileImageUrl?: string;
     uniqueId?: string;
@@ -186,13 +188,15 @@ interface SubList {
 }
 
 interface ProfilProps {
-  closeProfile?: any;
+  closeProfile?: (value: boolean) => void;
   profileData?: any;
   memberList?: any;
   profileId?: any;
-
   route?: {
-    params?: { imageUrl?: string; title: string };
+    params?: {
+      imageUrl?: string;
+      title: string;
+    };
   };
 }
 
@@ -202,14 +206,14 @@ const RenderList = (props: SubList) => {
   return (
     <CommentItem
       comment={item?.message}
-      bottomSheetRef={(item1) => onSelectionUser(item1)}
+      bottomSheetRef={(item1) => onSelectionUser?.(item1)}
       emoji={item?.reactions ? JSON.parse(item.reactions as string) : []}
-      from={item.uniqueId}
-      time={item.enteredDate}
-      originalImageUrl={item.profileImageUrl}
-      loginUser={screenParams?.loginData.userUniqueId}
-      id={item.id}
-      reactMessage={screenParams?.reactMessage}
+      from={item?.uniqueId}
+      time={item?.enteredDate}
+      originalImageUrl={item?.profileImageUrl}
+      loginUser={screenParams?.loginData?.userUniqueId}
+      id={item?.id}
+      reactMessage={screenParams?.reactMessage ?? (() => {})}
       visible={screenParams?.visible}
       isLoader={screenParams?.reactLoader}
       commentId={screenParams?.commentId}
@@ -252,7 +256,7 @@ const RenderFlatList = (props: ListProps) => {
   const renderRaw = (item: MessageDetailProps, index) => {
     return (
       <View key={item?.id?.toString()}>
-        {renderDate(item, groupList[Number(index) + 1])}
+        {renderDate(item, groupList?.[Number(index) + 1])}
         <RenderList
           item={item}
           screenParams={screenParams}
@@ -262,11 +266,11 @@ const RenderFlatList = (props: ListProps) => {
     );
   };
 
-  if (!isLoader && groupList && groupList.length == 0) {
+  if (!isLoader && groupList?.length == 0) {
     return (
       <EmptyView
         title={I18n.t("EmptyView.EmptyMessage")}
-        onPressRefresh={() => onRefresh()}
+        onPressRefresh={() => onRefresh?.()}
       />
     );
   } else {
@@ -278,15 +282,15 @@ const RenderFlatList = (props: ListProps) => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 44, flexGrow: 1 }}
         style={style.listing}
-        keyExtractor={(item: { id: string }) => item?.id?.toString()} // Ensure unique keys
+        keyExtractor={(item) => String(item.id)} // Ensure unique keys
         onEndReachedThreshold={0.5}
         onEndReached={loadMorePage}
-        onMomentumScrollBegin={() => setEndReachedMomentum()}
+        onMomentumScrollBegin={() => setEndReachedMomentum?.()}
         ListFooterComponent={renderMoreLoader}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            onRefresh={() => onRefresh()}
+            onRefresh={() => onRefresh?.()}
           />
         }
       />
@@ -295,57 +299,58 @@ const RenderFlatList = (props: ListProps) => {
 };
 
 interface RouteParams {
-  isGroup?: string;
+  isGroup?: "true" | "false"; // restrict values instead of any string
+  imageUrl?: string | null;
+
   profileDetail?: {
-    email: string | boolean;
-    mobile_no: string | boolean;
-    country: string | boolean;
+    email?: string | null;
+    mobile_no?: string | null;
+    country?: string | null;
   };
-  imageUrl?: string;
+
+  title?: string; //  you are using route?.params?.title
 }
 
 const UserProfile = memo((props: ProfilProps) => {
-  const { route, memberList, profileData, closeProfile } = props;
-  const routeData: RouteParams = route?.params;
-  const profile = routeData?.profileDetail;
-  const updateImg = routeData?.imageUrl?.replace("0x0", "200x200");
-  const createDate = moment(Number(profileData?.startDate)).format(
-    "DD/MM/YYYY"
-  );
+  const routeData: RouteParams = props?.route?.params || {};
+  const profile = routeData?.profileDetail || {};
+
+  const updateImg = routeData?.imageUrl?.replace?.("0x0", "200x200") || "";
+
+  const createDate = props?.profileData?.startDate
+    ? moment(Number(props?.profileData?.startDate)).format("DD/MM/YYYY")
+    : "";
+
   const calculateHeight = () => {
-    if (memberList?.length == 1) {
-      return fontSize(50);
-    } else if (memberList?.length == 2) {
-      return fontSize(80);
-    } else {
-      return fontSize(104);
-    }
+    const length = props?.memberList?.length || 0;
+
+    if (length === 1) return fontSize(50);
+    if (length === 2) return fontSize(80);
+    return fontSize(104);
   };
+
   return (
-    <View
-      style={{
-        ...ProfileWrapper,
-        ...ProfileWrapperSpace,
-      }}
-    >
+    <View style={{ ...ProfileWrapper, ...ProfileWrapperSpace }}>
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.closeIcn}
-          onPress={() => closeProfile(false)}
+          onPress={() => props?.closeProfile?.(false)}
         >
           <AntDesign
             size={fontSize(17)}
-            color={color.secondary}
+            color={color?.secondary}
             name={"close"}
           />
         </TouchableOpacity>
+
         <View style={styles.profileWrapper}>
           <ShowImage
-            source={assets.profileBackground}
+            source={assets?.profileBackground}
             imageStyle={styles.profileBackImg}
             resizeMode="cover"
           />
         </View>
+
         <View style={styles.imageWrapper}>
           <ShowImage
             url={updateImg}
@@ -354,92 +359,88 @@ const UserProfile = memo((props: ProfilProps) => {
           />
         </View>
       </View>
+
       <View style={styles.containerWrapper}>
         <View style={styles.userDetail}>
-          {
-            <Text style={styles.name}>
-              {profileData?.title ? profileData?.title : route?.params?.title}
+          <Text style={styles.name}>
+            {props?.profileData?.title || routeData?.title || "N/A"}
+          </Text>
+
+          {routeData?.isGroup === "false" && profile?.email ? (
+            <Text style={styles.groups}>{profile?.email}</Text>
+          ) : null}
+
+          {routeData?.isGroup === "false" && profile?.mobile_no ? (
+            <View style={styles.groupsWrap}>
+              <Text style={styles.groups}>{`${profile?.mobile_no || ""}`}</Text>
+
+              {profile?.country ? (
+                <View style={{ ...styles.groupsWrap, ...styles.spaceStart }}>
+                  <View style={styles.locationIcn}>
+                    <FontAwesome
+                      name="map-marker"
+                      size={fontSize(13)}
+                      color={color?.palette?.darkGray}
+                    />
+                  </View>
+                  <Text style={styles.designation}>{profile?.country}</Text>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+
+          {routeData?.isGroup === "true" ? (
+            <Text style={styles.groups}>
+              <Text style={styles.groupBold}>Group</Text>
+              {`  ${props?.memberList?.length || 0} members`}
             </Text>
-          }
-          {routeData?.isGroup == "false" && routeData.profileDetail.email && (
-            <Text style={styles.groups}>{routeData?.profileDetail?.email}</Text>
-          )}
-          {routeData?.isGroup == "false" &&
-            routeData?.profileDetail?.mobile_no && (
-              <View style={styles.groupsWrap}>
-                <Text style={styles.groups}>
-                  {`${routeData?.profileDetail?.mobile_no},`}
-                </Text>
-                {profile?.country && (
-                  <View style={{ ...styles.groupsWrap, ...styles.spaceStart }}>
-                    <View style={styles.locationIcn}>
-                      <FontAwesome
-                        name="map-marker"
-                        size={fontSize(13)}
-                        color={color.palette.darkGray}
-                      />
-                    </View>
-                    <Text style={styles.designation}>{profile.country}</Text>
+          ) : null}
+        </View>
+
+        {(props?.profileData?.description || props?.profileData?.startDate) && (
+          <View style={styles.detailWrap}>
+            {props?.profileData?.description ? (
+              <Text style={styles.designation} numberOfLines={3}>
+                {props?.profileData?.description}
+              </Text>
+            ) : null}
+
+            {createDate ? (
+              <Text style={styles.createDate}>
+                {`Created on ${createDate}`}
+              </Text>
+            ) : null}
+          </View>
+        )}
+
+        {routeData?.isGroup === "true" && (
+          <View style={style.memberListing}>
+            <Text style={style.members}>Members</Text>
+
+            <View
+              style={[style.listingWrapper, { maxHeight: calculateHeight() }]}
+            >
+              <FlatList
+                data={props?.memberList || []}
+                showsVerticalScrollIndicator={false}
+                keyExtractor={(_, index) => index.toString()}
+                renderItem={({ item }) => (
+                  <View style={style.profileCal}>
+                    <ShowImage
+                      url={item?.imageUrl || ""}
+                      imageStyle={style.profileImage}
+                    />
+                    <Text style={style.profileName}>
+                      {item?.uniqueId === props?.profileId
+                        ? "You"
+                        : item?.name || "N/A"}
+                    </Text>
                   </View>
                 )}
-              </View>
-            )}
-          {routeData?.isGroup == "true" && (
-            <View>
-              <Text style={styles.groups}>
-                <Text style={styles.groupBold}>{"Group"}</Text>
-                {`  ${memberList?.length} members`}
-              </Text>
+              />
             </View>
-          )}
-        </View>
-        <>
-          {(profileData.description || profileData?.startDate) && (
-            <View style={styles.detailWrap}>
-              {profileData.description && (
-                <Text style={styles.designation} numberOfLines={3}>
-                  {profileData.description}
-                </Text>
-              )}
-              {profileData?.startDate && (
-                <Text
-                  style={styles.createDate}
-                >{`Created on ${createDate}`}</Text>
-              )}
-            </View>
-          )}
-
-          {routeData?.isGroup == "true" && (
-            <View style={style.memberListing}>
-              <Text style={style.members}>Members</Text>
-              <View
-                style={[style.listingWrapper, { maxHeight: calculateHeight() }]}
-              >
-                <FlatList
-                  data={memberList}
-                  showsVerticalScrollIndicator={false}
-                  keyExtractor={(item, index) => index.toString()}
-                  renderItem={(item) => {
-                    console.log("item", item);
-                    return (
-                      <View style={style.profileCal}>
-                        <ShowImage
-                          url={item?.item?.imageUrl}
-                          imageStyle={style.profileImage}
-                        />
-                        <Text style={style.profileName}>
-                          {item?.item?.uniqueId == props?.profileId
-                            ? "You"
-                            : item?.item?.name}
-                        </Text>
-                      </View>
-                    );
-                  }}
-                />
-              </View>
-            </View>
-          )}
-        </>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -449,18 +450,18 @@ const UserProfile = memo((props: ProfilProps) => {
  * MessageDetail Props
  */
 export interface MessageDetailProps {
-  comment: string;
-  from: string;
-  time: string;
-  originalImageUrl: string;
+  comment?: string;
+  from?: string;
+  time?: string;
+  originalImageUrl?: string;
   message?: any;
   emoji?: Array<{}>;
-  reactions: Array<{}>;
+  reactions?: string | Array<{}>;
   profile?: string;
-  enteredDate?: string;
+  enteredDate?: string | number;
   profileImageUrl?: string;
   id?: string;
-  isGroup: boolean;
+  isGroup?: boolean;
 }
 
 /**
@@ -494,8 +495,8 @@ const MessageDetailScreen: React.FC = () => {
   const messageTitle = route?.params?.title;
   const snapPoints = useMemo(() => ["30%", "30%", "30%"], []);
   const appState = useRef(AppState.currentState);
-  const [groupList, setGroupList] = useState([]);
-  const [memberList, setMemberList] = useState([]);
+  const [groupList, setGroupList] = useState<MessageDetailProps[]>([]);
+  const [memberList, setMemberList] = useState<ProfilProps[]>([]);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [endReachedMomentum, setEndReachedMomentum] = useState(true);
@@ -516,7 +517,7 @@ const MessageDetailScreen: React.FC = () => {
   const refRBSheetAlbum = useRef<RBSheet>(null);
 
   const createNewMessage = (notifyData, message) => ({
-    recordNumber: Math.floor(Math.random() * 20),
+    recordNumber: Date.now(),
     recordName: "message",
     id: notifyData?.messageId,
     subject: "Individual message",
@@ -529,7 +530,7 @@ const MessageDetailScreen: React.FC = () => {
 
   const findUserReaction = (reactions, userName) => {
     return Object.keys(reactions).find((key) =>
-      reactions[key]?.users?.some((u) => u.name === userName)
+      reactions[key]?.users?.some((u) => u.name === userName),
     );
   };
 
@@ -583,16 +584,10 @@ const MessageDetailScreen: React.FC = () => {
 
     if (!notifyData) return;
 
-    const messageText = styleConfig?.isIphone
-      ? chat_detail?.notification?.body
-      : chat_detail?.message;
+    const messageText = chat_detail?.notification?.body ?? "";
 
     if (fromss === "Messages") {
       const newMessage = createNewMessage(notifyData, messageText);
-      console.log("Notification data received MessageDetailScreen:", [
-        newMessage,
-        ...groupList,
-      ]);
       setGroupList([newMessage, ...groupList]);
       return;
     }
@@ -622,7 +617,7 @@ const MessageDetailScreen: React.FC = () => {
     const unsubscribe = navigation.addListener("blur", () => {
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -632,9 +627,10 @@ const MessageDetailScreen: React.FC = () => {
 
   useEffect(() => {
     const focus = navigation.addListener("focus", () => {
+      global.screenName = "MessageDetail";
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -642,29 +638,30 @@ const MessageDetailScreen: React.FC = () => {
     return focus;
   }, []);
 
+  useFocusEffect(
+    useCallback(() => {
+      myCommentApiCall();
+      memberListService();
+    }, [navigation]),
+  );
+
   useEffect(() => {
-    myCommentApiCall();
-    memberListService();
-    const subscribe = navigation.addListener("focus", () => {
-      global.screenName = "MessageDetail";
-    });
     const unsubscribe = navigation.addListener("blur", () => {
       global.screenName = null;
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
     return () => {
-      subscribe();
       unsubscribe();
     };
   }, []);
 
   const memberListService = async () => {
     setIsLoader(true);
-    const commonArray = [];
+    const commonArray: ProfilProps[] = [];
     try {
       const memberData = await getMyMemberList(conversationid);
       setIsLoader(false);
@@ -676,8 +673,7 @@ const MessageDetailScreen: React.FC = () => {
           commonArray.push(val);
           // }
         });
-        setMemberList(JSON.parse(JSON.stringify(commonArray)));
-        console.log("commonArray", commonArray);
+        setMemberList(commonArray);
       } else {
         setIsLoader(false);
 
@@ -710,13 +706,13 @@ const MessageDetailScreen: React.FC = () => {
     (text) => {
       setComment(text);
     },
-    [comment]
+    [comment],
   );
 
   useEffect(() => {
     const subscription = AppState.addEventListener(
       "change",
-      _handleAppStateChange
+      _handleAppStateChange,
     );
 
     return () => {
@@ -758,7 +754,7 @@ const MessageDetailScreen: React.FC = () => {
     setIsLoader(true);
     getMessageDetail(conversationid, 1)
       .then((res) => {
-        let cleanData = [];
+        let cleanData: MessageDetailProps[] = [];
 
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
@@ -802,13 +798,13 @@ const MessageDetailScreen: React.FC = () => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             const newItems = res.data[0].objectList.filter(
-              (val) => val?.enteredDate
+              (val) => val?.enteredDate,
             );
 
             // Ensure uniqueness by checking for duplicate IDs
             const existingIds = new Set(groupList.map((item) => item.id));
             const uniqueNewItems = newItems.filter(
-              (item) => !existingIds.has(item.id)
+              (item) => !existingIds.has(item.id),
             );
 
             if (uniqueNewItems.length > 0) {
@@ -936,7 +932,7 @@ const MessageDetailScreen: React.FC = () => {
       prevReactionId,
       selectedEmojiId,
       userName,
-      image
+      image,
     );
 
     // --- 4. Server call -------------------------------------------
@@ -953,10 +949,10 @@ const MessageDetailScreen: React.FC = () => {
       }
 
       // --- 5. Update message list on UI -----------------------------
-      const updatedData = groupList.map((item) =>
+      const updatedData: MessageDetailProps[] = groupList.map((item) =>
         item.id === id
           ? { ...item, reactions: JSON.stringify(updatedReactions) }
-          : item
+          : item,
       );
 
       setGroupList(updatedData);
@@ -970,33 +966,23 @@ const MessageDetailScreen: React.FC = () => {
     reactMessage(
       react?.emoji,
       commentId,
-      loginData?.userName,
+      loginData?.user_name,
       react?.profileImageUrl,
-      userList?.reaction
+      userList?.reaction,
     );
     setEmojiUser(false);
-  };
-
-  const showAllTab = () => {
-    return (
-      <ReactMessages
-        data={userList?.emojiUser}
-        loginUser={loginData.userName}
-        reactMessage={(react) => showUsers(react)}
-      />
-    );
   };
 
   const addMessage = (message) => {
     setComment("");
     let arr = groupList;
     const newRecord = {
-      recordNumber: Math.floor(Math.random() * 10),
+      recordNumber: Date.now(),
       recordName: "message",
       id: Date.now().toString(),
       subject: "group message 1",
       message: message,
-      profile: loginData.userName,
+      profile: loginData.user_name,
       uniqueId: conversationid,
       thumbnail: message.thumbnail,
       profileImageUrl:
@@ -1067,11 +1053,10 @@ const MessageDetailScreen: React.FC = () => {
    */
 
   const postCommentService = async (comment: string) => {
-    let fcmtoken = await AsyncStorage.getItem("fcmtoken");
-    console.log("fcmtoken", loginData);
+    let fcmtoken = await getSecureFCMToken();
 
     setIsSendMessage(true);
-    postMessage(conversationid, comment, fcmtoken)
+    postMessage(conversationid, comment, fcmtoken ?? "")
       .then((res) => {
         setIsSendMessage(false);
         if (res.data && res.data.length > 0) {
@@ -1083,8 +1068,10 @@ const MessageDetailScreen: React.FC = () => {
               enteredDate: Date.now(),
               uniqueId: loginData?.userUniqueId,
             };
-            const updatedArray = [newComment, ...groupList];
-            console.log("in then responsse", res.data[0].objectList);
+            const updatedArray: MessageDetailProps[] = [
+              newComment,
+              ...groupList,
+            ];
             setGroupList(updatedArray);
             setComment("");
           } else {
@@ -1157,9 +1144,12 @@ const MessageDetailScreen: React.FC = () => {
   };
   * */
 
-  const getFileExtention = (fileUrl) => {
-    return /[.]/.exec(fileUrl) ? /[^.]+$/.exec(fileUrl) : undefined;
+  const getFileExtention = (fileUrl: string): string | undefined => {
+    const lastDotIndex = fileUrl.lastIndexOf(".");
+
+    return lastDotIndex !== -1 ? fileUrl.slice(lastDotIndex + 1) : undefined;
   };
+
   const checkPermission = async (document) => {
     const { name: subject, documentUrl } = document;
 
@@ -1178,8 +1168,8 @@ const MessageDetailScreen: React.FC = () => {
           Alert.alert("Error", I18n.t("groupDetails.StoragePermissionDenied"));
         }
       } catch (err) {
-        console.log("++++" + err);
-        Alert.alert("Error", err);
+        const message = err instanceof Error ? err.message : String(err);
+        Alert.alert("Error", message);
       }
     }
   };
@@ -1229,9 +1219,8 @@ const MessageDetailScreen: React.FC = () => {
         console.log("error:", error);
       });
   };
-  const [init] = useState({ width: Dimensions.get("window").width });
 
-  const downloadIos = async (documentUrl, subject) => {
+  const downloadIos = (documentUrl, subject) => {
     setIsLoader(true);
 
     let subjectName = subject;
@@ -1242,7 +1231,7 @@ const MessageDetailScreen: React.FC = () => {
 
     const raw = getFileExtention(url);
     const ext = "." + String(raw)?.[0];
-    RNFetchBlob.config({
+    void RNFetchBlob.config({
       fileCache: true,
       path: dirs + "/File" + subjectName + ext,
     })
@@ -1342,9 +1331,6 @@ const MessageDetailScreen: React.FC = () => {
                 onPressLeft={onLeftCall}
                 leftImage={route?.params?.imageUrl}
                 iconRightother={"ellipsis-v"}
-                titleStyle={TitleTxt}
-                containerStyle={CenterContainerOther}
-                leftContainerStyle={leftContainer}
                 onPressRightOther={onRightCall}
               />
             )}
@@ -1364,7 +1350,7 @@ const MessageDetailScreen: React.FC = () => {
               styleConfig?.isIphone ? fontSize(10) : fontSize(46)
             }
             from={MESSAGE.messageDetail}
-            containerStyle={{backgroundColor:color.secondary}}
+            containerStyle={{ backgroundColor: color.secondary }}
             onPress={parentCall}
           >
             <View style={BODY}>
@@ -1384,7 +1370,7 @@ const MessageDetailScreen: React.FC = () => {
                   style={TextInputStyle}
                   multiline
                   placeholder={I18n.t(
-                    "sendReportPlaceholder.MessageYourMessage"
+                    "sendReportPlaceholder.MessageYourMessage",
                   )}
                   placeholderTextColor={color.white}
                   ref={CommentRef}
@@ -1454,7 +1440,7 @@ const MessageDetailScreen: React.FC = () => {
             <View style={styles.fullFlex}>
               <ReactMessages
                 data={userList?.emojiUser}
-                loginUser={loginData.userName}
+                loginUser={loginData.user_name}
                 reactMessage={(react) => showUsers(react)}
               />
             </View>

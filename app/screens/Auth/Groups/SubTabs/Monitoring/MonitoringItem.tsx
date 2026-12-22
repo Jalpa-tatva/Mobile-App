@@ -1,7 +1,7 @@
 import React, { memo, useCallback } from "react";
 import { View, Image, Text, TouchableOpacity, FlatList } from "react-native";
-import { color, fontSize } from "@theme/index";
-import { bleDevices } from "../../../../../../assets/images/index";
+import { color, fontSize } from "@app/Theme/index";
+import { bleDevices } from "../../../../../../Assets/images/index";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 
 import {
@@ -28,7 +28,6 @@ import {
 import I18n from "i18n-js";
 
 export interface MonitoringProps {
-  id: string;
   deviceName: string;
   userName: string;
   StartText: string;

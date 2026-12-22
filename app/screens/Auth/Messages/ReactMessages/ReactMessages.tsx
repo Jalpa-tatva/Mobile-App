@@ -6,7 +6,7 @@ import { FlatList } from "react-native-gesture-handler";
 
 // import custom styling & component
 import { styles } from "./style";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 
 /**
  * ReactMessages Props
@@ -14,7 +14,6 @@ import ShowImage from "@app/components/FastImage/ShowImage";
 const ReactMessages = (props) => {
   const renderItem = ({ item }) => {
     const updateUser = item?.name === props?.loginUser ? "You" : item?.name;
-console.log("item",item);
 
     return (
       <TouchableOpacity

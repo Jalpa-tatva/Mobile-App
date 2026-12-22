@@ -5,32 +5,32 @@ import { View, TouchableOpacity, BackHandler, Image } from "react-native";
 import { useRoute } from "@react-navigation/native";
 
 // import custom function & component
-import { Text } from "@components/index";
+import { Text } from "@app/Components/index";
 import { HeaderItem } from "./HeaderItem";
-import { getUserDetail, PROFILE, USER_PROFILE } from "@app/constants";
+import { PROFILE, USER_PROFILE } from "@app/Constants";
 import {
   getConnectionList,
   getFollowingList,
   getInvitationList,
-} from "@app/services/api/profile";
-import { ActivityScreen } from "./SubTabs/Activity/Activity";
+} from "@app/Services/Api/Profile";
+import { Activity as ActivityScreen } from "./SubTabs/Activity/Activity";
 import { Tabs } from "./Profile/CustomHeader";
-import ShowImage from "@app/components/FastImage/ShowImage";
-import { assets } from "../../../../assets/images";
-import { useRedux } from "@app/redux/hooks";
-import useAppNavigation from "@app/navigation/navigation";
+import ShowImage from "@app/Components/FastImage/ShowImage";
+import { assets } from "@assets/images";
+import { useRedux } from "@app/Redux/hooks";
+import useAppNavigation from "@app/Navigation/navigation";
 import {
   FollowingScreen,
   ConnectionScreen,
   InvitationScreen,
-} from "@app/screens/Auth/index";
+} from "@app/Screens/Auth/index";
 
 // import custom styling & utils
 import { FULL } from "./style";
-import { color, fontSize } from "@app/theme";
+import { color, fontSize } from "@app/Theme";
 import { styles } from "./Profile/style";
-import { content } from "@app/utils/string";
-import { FontAwesome } from "@app/utils/icons/VectorIcons";
+import { content } from "@app/Utils/String";
+import { FontAwesome } from "@app/Utils/Icons/VectorIcons";
 
 const HEADER_HEIGHT = 250;
 
@@ -116,6 +116,10 @@ type RouteParams = {
     initalScreen?: string;
   };
 };
+interface Connection {
+  uniqueId: string;
+  [key: string]: unknown;
+}
 
 export const UserProfileScreen: React.FC = () => {
   const navigation = useAppNavigation();
@@ -126,9 +130,9 @@ export const UserProfileScreen: React.FC = () => {
   ]);
   const [loginDetail, setLoginDetail] = useState({ email: "", password: "" });
 
-  const userName = login_detail?.userName;
+  const userName = login_detail?.user_name;
   const location = `${profile_detail?.city}, ${profile_detail?.country}`;
-  const [userFriends, setUserFriend] = useState({
+  const [userFriends, setUserFriends] = useState({
     following: 0,
     followers: 0,
     invites: 0,
@@ -137,11 +141,11 @@ export const UserProfileScreen: React.FC = () => {
   const route: RouteParams = useRoute();
 
   useEffect(() => {
-    getUserData();
+    void getUserData();
     const focus = navigation.addListener("focus", () => {
       const backHandler = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
 
       return () => backHandler.remove();
@@ -154,7 +158,7 @@ export const UserProfileScreen: React.FC = () => {
     followinglistApiCall();
   }, []);
 
-  const getUserData = async () => {
+  const getUserData =  () => {
     // const loginData: any = await getUserDetail();
     setLoginDetail({
       email: login_detail?.email,
@@ -166,25 +170,25 @@ export const UserProfileScreen: React.FC = () => {
       .then((res) => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            setUserFriend((prevStats) => ({
+            setUserFriends((prevStats) => ({
               ...prevStats,
               following: Number(res?.data[0]?.objectList?.length),
             }));
           } else {
-            setUserFriend((prevStats) => ({
+            setUserFriends((prevStats) => ({
               ...prevStats,
               following: 0,
             }));
           }
         } else {
-          setUserFriend((prevStats) => ({
+          setUserFriends((prevStats) => ({
             ...prevStats,
             following: 0,
           }));
         }
       })
       .catch((err) => {
-        setUserFriend((prevStats) => ({
+        setUserFriends((prevStats) => ({
           ...prevStats,
           following: 0,
         }));
@@ -194,31 +198,32 @@ export const UserProfileScreen: React.FC = () => {
       .then((res) => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            const cleanedArray = [];
+            const cleanedArray: Connection[] = [];
+
             res.data[0].objectList.forEach((val) => {
               if (val.uniqueId !== login_detail?.userUniqueId) {
                 cleanedArray.push(val);
               }
             });
-            setUserFriend((prevStats) => ({
+            setUserFriends((prevStats) => ({
               ...prevStats,
               followers: Number(cleanedArray?.length),
             }));
           } else {
-            setUserFriend((prevStats) => ({
+            setUserFriends((prevStats) => ({
               ...prevStats,
               followers: 0,
             }));
           }
         } else {
-          setUserFriend((prevStats) => ({
+          setUserFriends((prevStats) => ({
             ...prevStats,
             followers: 0,
           }));
         }
       })
       .catch((err) => {
-        setUserFriend((prevStats) => ({
+        setUserFriends((prevStats) => ({
           ...prevStats,
           followers: 0,
         }));
@@ -231,28 +236,28 @@ export const UserProfileScreen: React.FC = () => {
             console.log(
               "res.data[0].objectList.length",
               res.data[0].status.total,
-              res.data[0].objectList.length
+              res.data[0].objectList.length,
             );
 
-            setUserFriend((prevStats) => ({
+            setUserFriends((prevStats) => ({
               ...prevStats,
               invites: Number(res?.data[0]?.objectList?.length),
             }));
           } else {
-            setUserFriend((prevStats) => ({
+            setUserFriends((prevStats) => ({
               ...prevStats,
               invites: 0,
             }));
           }
         } else {
-          setUserFriend((prevStats) => ({
+          setUserFriends((prevStats) => ({
             ...prevStats,
             invites: 0,
           }));
         }
       })
       .catch((err) => {
-        setUserFriend((prevStats) => ({
+        setUserFriends((prevStats) => ({
           ...prevStats,
           invites: 0,
         }));
@@ -307,9 +312,7 @@ export const UserProfileScreen: React.FC = () => {
           </Tabs.ScrollView>
         </Tabs.Tab>
         <Tabs.Tab name={USER_PROFILE.Connection}>
-          <Tabs.ScrollView>
-            <ConnectionScreen />
-          </Tabs.ScrollView>
+          <ConnectionScreen />
         </Tabs.Tab>
         <Tabs.Tab name={USER_PROFILE.Invite}>
           <Tabs.ScrollView>

@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity } from "react-native";
 import React from "react";
 import { styles } from "./style";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 import { FlatList } from "react-native-gesture-handler";
 import moment from "moment";
 

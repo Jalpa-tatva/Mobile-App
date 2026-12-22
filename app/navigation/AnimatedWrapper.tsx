@@ -1,4 +1,4 @@
-import { color } from "@app/theme";
+import { color } from "@app/Theme";
 import { useDrawerProgress } from "@react-navigation/drawer";
 import { ReactNode, useEffect } from "react";
 import { StyleSheet } from "react-native";
@@ -10,7 +10,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 interface AnimatedWrapperProps {
-  children: ReactNode;
+  readonly children: ReactNode;
 }
 
 export function AnimatedWrapper({ children }: AnimatedWrapperProps) {
@@ -23,31 +23,31 @@ export function AnimatedWrapper({ children }: AnimatedWrapperProps) {
     entryProgress.value = withTiming(1, { duration: 500 });
   }, []);
   const destScale = 0.85;
-  const animatedStyle = useAnimatedStyle(() => {
+  const animatedStyle = useAnimatedStyle((): any => {
     const scale = interpolate(
       isDrawerProgress.value,
       [0, 1],
       [1, destScale],
-      "clamp"
+      "clamp",
     );
     // const translate = withSpring(-80);
     const translateX = interpolate(
       isDrawerProgress.value,
       [0, 1],
       [0, -22],
-      "clamp"
+      "clamp",
     );
     const borderRadius = interpolate(
       isDrawerProgress.value,
       [0, 1],
       [1, 10],
-      "clamp"
+      "clamp",
     );
     const borderWidth = interpolate(
       isDrawerProgress.value,
       [0, 1],
       [0, 2],
-      "clamp"
+      "clamp",
     );
 
     return {
@@ -60,7 +60,6 @@ export function AnimatedWrapper({ children }: AnimatedWrapperProps) {
       borderRadius,
       borderWidth,
     };
-    ``;
   });
   return (
     <Animated.View style={[styles.animatedViewStyle, animatedStyle]}>

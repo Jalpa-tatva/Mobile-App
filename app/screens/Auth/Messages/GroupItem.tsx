@@ -6,29 +6,33 @@ import moment from "moment";
 import Animated from "react-native-reanimated";
 
 // Components & styles
-import ShowImage from "@app/components/FastImage/ShowImage";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 import { styles } from "./Styles";
 
 /*
   GroupsProps
 */
 type GroupProps = Readonly<{
-  title: string;
+  title?: string;
   description?: string | boolean;
   status?: string | boolean;
-  imageUrl: string;
+  imageUrl?: string;
   onPress?: Function;
-  dateTime?: string;
+  dateTime?: string | number;
 }>;
 
 /*
   GroupItem Component
 */
 export function GroupItem(props: GroupProps) {
-  const [lastMsgDate, setLastMsgDate] = useState(null);
+  const [lastMsgDate, setLastMsgDate] = useState<string | null>(null);
 
   useEffect(() => {
-    const timestampDate = new Date(parseInt(props.dateTime));
+    const timestampDate = new Date(
+      typeof props.dateTime === "string"
+        ? Number.parseInt(props.dateTime, 10)
+        : Number(props.dateTime),
+    );
     const currentDate = new Date();
     const differenceInTime = Number(currentDate) - Number(timestampDate);
     const differenceInDays = Math.floor(differenceInTime / (1000 * 3600 * 24));
@@ -46,55 +50,7 @@ export function GroupItem(props: GroupProps) {
 
   return (
     <Animated.View style={[styles.mainContainerStyle]}>
-      {/* <Animated.View style={[styles.mainContainerStyle, r1Style]}> */}
-      <TouchableOpacity
-        // style={styles.mainContainerStyle}
-        onPress={() => props.onPress()}
-      >
-        {/* <View style={styles.sub1ContainerStyle}>
-        <View style={styles.imageStyle}>
-          <View style={styles.ImageBg}>
-            <ShowImage
-              url={props.imageUrl}
-              imageStyle={styles.profileStyle}
-              resizeMode="cover"
-            />
-          </View>
-        </View>
-
-        <View style={styles.titleStyle}>
-          <View style={styles.topWrapper}>
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.textStyle,
-                (!props.description || !props?.status) && styles.addTopSpace,
-              ]}>
-              {props.title}
-            </Text>
-            {props.dateTime && (
-              <Text numberOfLines={2} style={styles.timeStyle}>
-                {props.dateTime && lastMsgDate}
-              </Text>
-            )}
-          </View>
-          {props.description || props.count || props?.status ? (
-            <View style={styles.detailWrapper}>
-              <Text numberOfLines={2} style={styles.text1Style}>
-                {props.description ? props.description : props?.status}
-              </Text>
-
-              {props.count ? (
-                <View style={styles.countContainer}>
-                  <View style={styles.countView}>
-                    <Text style={styles.countTxtStyle}>{'5'}</Text>
-                  </View>
-                </View>
-              ) : null}
-            </View>
-          ) : null}
-        </View>
-      </View> */}
+      <TouchableOpacity onPress={() => props.onPress?.()}>
         <View style={styles.subWrapper}>
           <View style={styles.ImageBg}>
             <ShowImage
@@ -117,7 +73,7 @@ export function GroupItem(props: GroupProps) {
             </View>
             {props.description && (
               <View style={styles.userDetailWrap}>
-                <Text style={styles.userDetail} numberOfLines={1}>
+                <Text style={styles.userDetailLbl} numberOfLines={1}>
                   {props.description}
                 </Text>
               </View>

@@ -1,48 +1,46 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { BackHandler, View } from "react-native";
 import { RouteProp, useRoute } from "@react-navigation/native";
-import { EmptyView, Loader, Header } from "@components/index";
+import { EmptyView, Loader, Header } from "@app/Components/index";
 import { FULL, HEADERTOP, BODY } from "./PreviewReportStyle";
 import I18n from "i18n-js";
-import { postPreviewReport } from "@app/services/api/groups";
+import { postPreviewReport } from "@app/Services/Api/Groups";
 import Snackbar from "react-native-snackbar";
-import { color } from "@app/theme/color";
-import useAppNavigation from "@app/navigation/navigation";
+import { color } from "@app/Theme/color";
+import useAppNavigation from "@app/Navigation/navigation";
 
-type RouteParam = {
-  PreviewReportScreen: {
-    previewData:
-      | {
-          profile?: string;
-          filter?: string;
-          emailFirst?: string;
-          namefirst?: string;
-          emailSecond?: string;
-          subject?: string;
-          message?: string;
-          other?: string;
-          healthInfoAbout?: string;
-          nameSecond?: string;
-          backgroundInformationReport?: string;
-          familyHealthHistoryReport?: string;
-          healthOverviewReport?: string;
-          personalHealthHistoryReport?: string;
-          readingsReport?: string;
-          vaccineReport?: string;
-        }
-      | undefined;
-  };
-};
 export const PreviewReportScreen: React.FC = () => {
+  type RouteParam = {
+    PreviewReportScreen: {
+      previewData: {
+        profile: string;
+        filter: string;
+        emailFirst: string;
+        namefirst: string;
+        emailSecond: string;
+        nameSecond: string;
+        subject: string;
+        message: string;
+        other: string;
+        healthInfoAbout: string;
+        backgroundInformationReport: string;
+        familyHealthHistoryReport: string;
+        healthOverviewReport: string;
+        personalHealthHistoryReport: string;
+        readingsReport: string;
+        vaccineReport: string;
+      };
+    };
+  };
   const navigation = useAppNavigation();
   const route = useRoute<RouteProp<RouteParam, "PreviewReportScreen">>();
 
   const previewData = route.params.previewData;
-  const [isLoader, setIsloader] = useState(true);
+  const [isLoader, setIsLoader] = useState(true);
   const [basePdf, setBasePdf] = useState("");
 
   const callpostHovApi = () => {
-    setIsloader(true);
+    setIsLoader(true);
 
     const formData = new FormData();
     formData.append("profile", previewData.profile);
@@ -57,23 +55,23 @@ export const PreviewReportScreen: React.FC = () => {
     formData.append("healthInformationAbout", previewData.healthInfoAbout);
     formData.append(
       "backgroundInformationReport",
-      previewData.backgroundInformationReport
+      previewData.backgroundInformationReport,
     );
     formData.append(
       "familyHealthHistoryReport",
-      previewData.familyHealthHistoryReport
+      previewData.familyHealthHistoryReport,
     );
     formData.append("healthOverviewReport", previewData.healthOverviewReport);
     formData.append(
       "personalHealthHistoryReport",
-      previewData.personalHealthHistoryReport
+      previewData.personalHealthHistoryReport,
     );
     formData.append("readingsReport", previewData.readingsReport);
     formData.append("vaccineReport", previewData.vaccineReport);
 
     postPreviewReport(formData)
       .then((res) => {
-        setIsloader(false);
+        setIsLoader(false);
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             setBasePdf(res.data[0].objectList[0].content);
@@ -97,7 +95,7 @@ export const PreviewReportScreen: React.FC = () => {
         }
       })
       .catch((err) => {
-        setIsloader(false);
+        setIsLoader(false);
         console.log("err==", err);
       });
   };
@@ -107,7 +105,7 @@ export const PreviewReportScreen: React.FC = () => {
       callpostHovApi();
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });

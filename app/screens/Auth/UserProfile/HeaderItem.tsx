@@ -5,7 +5,7 @@ import { View, Text, TouchableOpacity } from "react-native";
 import Icons from "react-native-vector-icons/Entypo";
 
 // import custom styling, theme & utils
-import { color, fontSize } from "@theme/index";
+import { color, fontSize } from "@app/Theme/index";
 import {
   subContainer,
   view1Style,
@@ -14,19 +14,18 @@ import {
   HeadMainStyle,
   viewRightStyle,
 } from "./dialogStyle";
-import { notchSpace } from "@app/utils/commonFunction";
 
 /**
  * HeaderProps
  */
 export interface HeaderProps {
-  title: string;
-  rightTitle?: string;
-  rightIcon?: string;
-  onPressLeft?: () => void;
-  onPressRightTitle?: () => void;
-  onPressRightIcon?: () => void;
-  operation?: "menu" | "back" | "circle-with-cross" | "chevron-left";
+  readonly title: string;
+  readonly rightTitle?: any;
+  readonly rightIcon?: any;
+  readonly onPressLeft?: () => void;
+  readonly onPressRightTitle?: () => void;
+  readonly onPressRightIcon?: () => void;
+  readonly operation?: "menu" | "back" | "circle-with-cross" | "chevron-left";
 }
 
 /**
@@ -34,14 +33,16 @@ export interface HeaderProps {
  */
 export function HeaderItem(props: HeaderProps) {
   return (
-    <View style={[HeadMainStyle, { paddingTop: notchSpace() }]}>
-      <View style={[subContainer]}>
+    <View style={HeadMainStyle}>
+      <View style={subContainer}>
         <TouchableOpacity style={view1Style} onPress={props.onPressLeft}>
-          <Icons
-            name={props?.operation}
-            color={color.white}
-            size={fontSize(28)}
-          />
+          {props?.operation && (
+            <Icons
+              name={props.operation}
+              color={color.white}
+              size={fontSize(28)}
+            />
+          )}
         </TouchableOpacity>
 
         <View style={view2Style}>

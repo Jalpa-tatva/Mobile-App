@@ -1,6 +1,6 @@
-import { endPoint } from "@app/constants";
+import { endPoint } from "@app/Constants";
 
-import { RequestBuilder } from "./api";
+import { RequestBuilder } from "./Api";
 
 export const getMyGroupList = (page: number) => {
   return RequestBuilder(
@@ -11,12 +11,12 @@ export const getMyGroupList = (page: number) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const getMyGroupDetail = (
   uniqueId: string,
-  category: string = "Careteams"
+  category: string = "Careteams",
 ) => {
   return RequestBuilder(
     // `/api/profileList?view=mine&category=Groups&subcategory=care&&items=10&page=${page}&format=json&fields=openTicketsCount`,
@@ -26,7 +26,7 @@ export const getMyGroupDetail = (
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const getMyOrganizationsList = (page: number, query: string) => {
@@ -38,7 +38,7 @@ export const getMyOrganizationsList = (page: number, query: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -50,7 +50,7 @@ export const getMyAlbumList = (uniqueId) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const getMyDocument = (uniqueId) => {
@@ -61,7 +61,7 @@ export const getMyDocument = (uniqueId) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -73,7 +73,7 @@ export const getMyVideos = (uniqueId) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -85,7 +85,7 @@ export const getMyGroupDocument = (page: number, uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -97,7 +97,7 @@ export const getMyBlogList = (page: number, uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -110,7 +110,7 @@ export const getActivityList = (page: number, uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -122,7 +122,7 @@ export const getHealthHistoryList = (page: number, uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -134,7 +134,7 @@ export const getOpenIssueList = (page: number, uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -146,14 +146,14 @@ export const getClosedIssueList = (page: number, uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
 export const closeIssue = (
   solution: string,
   issueId: string,
-  close: boolean
+  close: boolean,
 ) => {
   const formData = new FormData();
   formData.append("close", close);
@@ -167,7 +167,7 @@ export const closeIssue = (
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -183,7 +183,7 @@ export const deleteIssue = (profile: string, issueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -191,7 +191,7 @@ export const versionCheck = (
   version: string,
   deviceId: string,
   type: string,
-  appName: string
+  appName: string,
 ) => {
   const formData = new FormData();
   formData.append("deviceId", deviceId);
@@ -205,7 +205,7 @@ export const versionCheck = (
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const versionSkip = (deviceId: string, appName: string) => {
@@ -216,7 +216,7 @@ export const versionSkip = (deviceId: string, appName: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 // export const deleteIssue = (profile: string, issueId: string) => {
@@ -240,7 +240,7 @@ export const getMyGroupVideoList = (page: number, uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -252,7 +252,7 @@ export const getMyGroupPhotoList = (page: number, uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -264,7 +264,7 @@ export const getMyMemberPendingList = (uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -276,7 +276,7 @@ export const getMyMemberList = (uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const getMineMemberList = (uniqueId: string) => {
@@ -287,7 +287,7 @@ export const getMineMemberList = (uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -303,7 +303,7 @@ export const sendGroupInvitation = (uniqueIds: string, invites: any) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -319,32 +319,13 @@ export const groupProfileManagement = (uniqueId: string, action: string) => {
     {},
     null,
     null,
-    null
-  );
-};
-
-export const editGroup = (formData: any) => {
-  return RequestBuilder(
-    `/api/profile?format=json`,
-    formData,
-    "POST",
-    {},
     null,
-    null,
-    null
   );
 };
 
 export const addNewGroup = (formData: any) => {
-  return RequestBuilder(
-    `/api/profile?format=json`,
-    formData,
-    "POST",
-    {},
-    null,
-    null,
-    null
-  );
+  formData.append("format", "json");
+  return RequestBuilder(`/api/profile`, formData, "POST", {}, null, null, null);
 };
 
 export const addEventData = (eventData: any) => {
@@ -360,10 +341,7 @@ export const addEventData = (eventData: any) => {
   formData.append("city", eventData?.city);
   formData.append("state", eventData?.state);
   formData.append("postalCode", eventData?.postalCode);
-  formData.append(
-    "country",
-    eventData?.country == undefined ? "United States" : eventData?.country
-  );
+  formData.append("country", eventData?.country ?? "United States");
   // formData.append('privacy', 'member');
   return RequestBuilder(
     "/api/profile?format=json",
@@ -372,7 +350,7 @@ export const addEventData = (eventData: any) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -384,27 +362,15 @@ export const addEventGroup = (formData: any) => {
     {},
     null,
     null,
-    null
-  );
-};
-
-export const editEventGroup = (formData: any) => {
-  return RequestBuilder(
-    `/api/event?format=json`,
-    formData,
-    "POST",
-    {},
     null,
-    null,
-    null
   );
 };
 
 export const postUpdateStatus = (
   uniqueId: string,
   body: string,
-  token: string,
-  id?: string
+  token: string | null,
+  id?: string,
 ) => {
   const formData = new FormData();
   formData.append("profile", uniqueId);
@@ -412,8 +378,6 @@ export const postUpdateStatus = (
   formData.append("token", token);
   formData.append("notifyAll", "yes");
   id && formData.append("replyParentId", id);
-  console.log("data of reccord",formData);
-  
 
   return RequestBuilder(
     `/api/status?format=json`,
@@ -422,31 +386,14 @@ export const postUpdateStatus = (
     {},
     null,
     null,
-    null
-  );
-};
-
-export const groupProfileInvitation = (uniqueId: string, invites: any[]) => {
-  console.log("invites1111", invites);
-
-  const formData = new FormData();
-  formData.append("uniqueId", uniqueId);
-  formData.append("invites", JSON.stringify(invites));
-  return RequestBuilder(
-    `/api/profileInvitation?format=json`,
-    formData,
-    "POST",
-    {},
     null,
-    null,
-    null
   );
 };
 
 export const groupProfileChangeRole = (
   uniqueId: string,
   action: string,
-  role: string
+  role: string,
 ) => {
   const formData = new FormData();
   formData.append("id", uniqueId);
@@ -460,7 +407,7 @@ export const groupProfileChangeRole = (
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const getMyActivityList = (page: number, uniqueId: string) => {
@@ -471,7 +418,7 @@ export const getMyActivityList = (page: number, uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const getRxDrugList = (page: number, uniqueId: string) => {
@@ -482,7 +429,7 @@ export const getRxDrugList = (page: number, uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -502,7 +449,7 @@ export const deleteRxDrug = (bookmarkId: string, uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -512,7 +459,7 @@ export const addDrug = (
   customDataDosage: string,
   customDataFrequency: string,
   customDataMedicationForm: string,
-  note: string
+  note: string,
 ) => {
   let cdata = {
     customDataDosage: customDataDosage,
@@ -534,7 +481,7 @@ export const addDrug = (
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -545,7 +492,7 @@ export const editDrug = (
   customDataDosage: string,
   customDataFrequency: string,
   customDataMedicationForm: string,
-  note: string
+  note: string,
 ) => {
   let cdata = {
     customDataDosage: customDataDosage,
@@ -568,13 +515,11 @@ export const editDrug = (
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
 export const inviteUsers = (uniqueId: string, invites: any[]) => {
-  console.log("invites1111", invites);
-
   const formData = new FormData();
   formData.append("uniqueId", uniqueId);
   formData.append("invites", JSON.stringify(invites));
@@ -585,7 +530,7 @@ export const inviteUsers = (uniqueId: string, invites: any[]) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -597,7 +542,7 @@ export const searchInUser = (query: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -609,7 +554,7 @@ export const searchRxDrugList = (page: number, query: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -621,7 +566,7 @@ export const getEventList = (uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -633,7 +578,7 @@ export const getTaskFolderList = (uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const getTaskFolderDetails = (uniqueId: string, folderId: number) => {
@@ -644,13 +589,13 @@ export const getTaskFolderDetails = (uniqueId: string, folderId: number) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const getTaskFolderDetailsData = (
   uniqueId: string,
   folderId: number,
-  taskId: number
+  taskId: number,
 ) => {
   return RequestBuilder(
     `/api/taskList?profile=${uniqueId}&folderId=${folderId}&taskId=${taskId}&format=json`,
@@ -659,7 +604,7 @@ export const getTaskFolderDetailsData = (
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -670,7 +615,7 @@ export const addTask = (
   notes: string,
   assignedTo: string,
   priority: string,
-  completed: string
+  completed: string,
 ) => {
   const formData = new FormData();
   formData.append("profile", profile);
@@ -688,21 +633,31 @@ export const addTask = (
     {},
     null,
     null,
-    null
+    null,
   );
 };
-
-export const editTask = (
-  profile: string,
-  folderId: string,
-  taskId: string,
-  description: string,
-  notes: string,
-  assignedTo: string,
-  priority: string,
-  completed: string
-) => {
+interface EditTaskParams {
+  readonly profile: string;
+  readonly folderId: string;
+  readonly taskId: string;
+  readonly description: string;
+  readonly notes: string;
+  readonly assignedTo: string;
+  readonly priority: string;
+  readonly completed: string;
+}
+export const editTask = ({
+  profile,
+  folderId,
+  taskId,
+  description,
+  notes,
+  assignedTo,
+  priority,
+  completed,
+}: EditTaskParams) => {
   const formData = new FormData();
+
   formData.append("profile", profile);
   formData.append("folderId", folderId);
   formData.append("taskId", taskId);
@@ -719,7 +674,7 @@ export const editTask = (
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -735,7 +690,7 @@ export const deleteTask = (profile: string, taskId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -743,7 +698,7 @@ export const deleteTask = (profile: string, taskId: string) => {
 
 export const registerUser = (userData: object) => {
   const formData = new FormData();
-  for (var key in userData) {
+  for (let key in userData) {
     formData.append(key, userData[key]);
   }
   return RequestBuilder(
@@ -753,14 +708,14 @@ export const registerUser = (userData: object) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
 export const addUserFitnessData = (
   profile: string,
   deviceName: string,
-  data: any
+  data: any,
 ) => {
   const formData = new FormData();
   formData.append("profile", profile);
@@ -774,7 +729,7 @@ export const addUserFitnessData = (
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -786,7 +741,7 @@ export const getHealthOverview = (uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -798,7 +753,7 @@ export const getManualDataEntry = (uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const getProfileBackground = (uniqueId: string) => {
@@ -809,7 +764,7 @@ export const getProfileBackground = (uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const getPersonalHealthDetails = (uniqueId: string) => {
@@ -820,7 +775,7 @@ export const getPersonalHealthDetails = (uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -832,14 +787,14 @@ export const getfamilyHealthHistory = (uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
 export const postFamilyHealthHistory = (
   values: string,
   otherIssue: string,
-  profile: string
+  profile: string,
 ) => {
   const formData = new FormData();
   formData.append("values", values);
@@ -853,7 +808,7 @@ export const postFamilyHealthHistory = (
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -865,13 +820,11 @@ export const postProfileBackground = (formData: any) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
 export const postHealthOverview = (formData: any) => {
-  console.log("formData", JSON.stringify(formData));
-
   return RequestBuilder(
     `/api/healthOverview?format=json`,
     formData,
@@ -879,12 +832,10 @@ export const postHealthOverview = (formData: any) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const postPreviewReport = (formData: any) => {
-  console.log("formData", JSON.stringify(formData));
-
   return RequestBuilder(
     `/api/sendReport?format=json`,
     formData,
@@ -892,13 +843,11 @@ export const postPreviewReport = (formData: any) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
 export const postPersonalHealthDetails = (formData: any) => {
-  console.log("formData", JSON.stringify(formData));
-
   return RequestBuilder(
     `/api/personalHealthDetails?format=json`,
     formData,
@@ -906,12 +855,10 @@ export const postPersonalHealthDetails = (formData: any) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const postManualData = (formData: any) => {
-  console.log("formData", JSON.stringify(formData));
-
   return RequestBuilder(
     `/api/manualDataEntry?format=json`,
     formData,
@@ -919,7 +866,7 @@ export const postManualData = (formData: any) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -931,7 +878,7 @@ export const getSendMonitorReportHistory = (uniqueId: string, page: number) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const getUserFitnessData = (uniqueId: string) => {
@@ -942,7 +889,7 @@ export const getUserFitnessData = (uniqueId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -952,9 +899,8 @@ export const getUserFitnessHistoryData = (
   userId: string,
   page_no: number,
   start_date: string,
-  end_date: string
+  end_date: string,
 ) => {
-  console.log("start_date", start_date);
   if (start_date) {
     return RequestBuilder(
       `/api/userFitenessData?profile=${uniqueId}&type=filter&format=json&deviceName=${deviceName}&userId=${userId}&page_no=${page_no}&items=4&start_date=${start_date}&end_date=${end_date}`,
@@ -963,7 +909,7 @@ export const getUserFitnessHistoryData = (
       {},
       null,
       null,
-      null
+      null,
     );
   } else {
     return RequestBuilder(
@@ -973,7 +919,7 @@ export const getUserFitnessHistoryData = (
       {},
       null,
       null,
-      null
+      null,
     );
   }
 };

@@ -11,7 +11,7 @@ import {
   TextInput,
 } from "react-native";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
-import { Loader, Header, Button } from "@components/index";
+import { Loader, Header, Button } from "@app/Components/index";
 
 import Snackbar from "react-native-snackbar";
 import moment from "moment";
@@ -51,17 +51,17 @@ import {
   OverTitle,
   Style,
 } from "./Style";
-import { color, fontSize } from "@app/theme";
+import { color, fontSize } from "@app/Theme";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import Entypo from "react-native-vector-icons/Entypo";
 import RBSheet from "react-native-raw-bottom-sheet";
-import commonStyle from "@app/theme/commonStyle";
-import { addFriends, removeFriends } from "@app/services/api/profile";
+import commonStyle from "@app/Theme/commonStyle";
+import { addFriends, removeFriends } from "@app/Services/Api/Profile";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
-import { translate } from "@app/i18n";
+import { translate } from "@app/I18n";
 import I18n from "i18n-js";
-import { SafeOverlay, SafeRBSheet } from "@app/constants";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import { SafeOverlay, SafeRBSheet } from "@app/Constants";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 
 export interface FriendDetailsProps {
   id: number;
@@ -96,8 +96,6 @@ export const FriendDetailScreen: React.FC = () => {
 
   const item = route.params.item;
 
-  console.log("item", item);
-
   const [isLoader, setIsLoader] = useState(false);
   const [request, setRequest] = useState("");
 
@@ -105,14 +103,14 @@ export const FriendDetailScreen: React.FC = () => {
 
   const refRBSheet = useRef<RBSheet>(null);
 
-  var enteredDate = moment(item.startDate.slice(0, -3) * 1000).format(
-    "MMM DD, YYYY, HH:mm a"
+  let enteredDate = moment(item.startDate.slice(0, -3) * 1000).format(
+    "MMM DD, YYYY, HH:mm a",
   );
 
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       "hardwareBackPress",
-      backAction
+      backAction,
     );
 
     return () => backHandler.remove();
@@ -129,9 +127,7 @@ export const FriendDetailScreen: React.FC = () => {
       .then((res) => {
         setIsLoader(false);
 
-        console.log("AddFriends : ", JSON.stringify(res.data));
         if (res.data[0].status.code === 0) {
-          console.log("code1121");
           Snackbar.show({
             text: I18n.t("Userprofile.FriendRequestCancel"),
             duration: Snackbar.LENGTH_LONG,
@@ -162,7 +158,7 @@ export const FriendDetailScreen: React.FC = () => {
       });
   };
 
-  const unFollowService = (uniqueiD: string, title: string) => {
+  const unFollowService = (uniqueiD: string | null, title: string) => {
     Alert.alert(
       I18n.t("Userprofile.RemoveFriend"),
       I18n.t("Userprofile.confirmRemove") +
@@ -179,7 +175,7 @@ export const FriendDetailScreen: React.FC = () => {
           text: "No",
           onPress: () => {},
         },
-      ]
+      ],
     );
   };
 
@@ -195,9 +191,7 @@ export const FriendDetailScreen: React.FC = () => {
       .then((res) => {
         setIsLoader(false);
 
-        console.log("AddFriends : ", JSON.stringify(res.data));
         if (res.data[0].status.code === 0) {
-          console.log("code1121");
           Snackbar.show({
             text: I18n.t("Userprofile.FriendRequestSent"),
             duration: Snackbar.LENGTH_LONG,
@@ -245,7 +239,7 @@ export const FriendDetailScreen: React.FC = () => {
               name="circle-with-cross"
               size={25}
               onPress={() => {
-                refRBSheet.current.close();
+                refRBSheet.current?.close();
               }}
               color={color.palette.blackSecondary}
             />
@@ -257,8 +251,8 @@ export const FriendDetailScreen: React.FC = () => {
               <TouchableOpacity
                 style={WrapperContainer}
                 onPress={() => {
-                  refRBSheet.current.close();
-                  unFollowService(item.uniqueId, item.title);
+                  refRBSheet.current?.close();
+                  unFollowService(item.uniqueId ?? "", item.title ?? "");
                 }}
               >
                 <MaterialCommunityIcons
@@ -278,7 +272,7 @@ export const FriendDetailScreen: React.FC = () => {
               <TouchableOpacity
                 style={WrapperContainer}
                 onPress={() => {
-                  refRBSheet.current.close();
+                  refRBSheet.current?.close();
                   onCheckAccess();
                 }}
               >
@@ -299,8 +293,8 @@ export const FriendDetailScreen: React.FC = () => {
               <TouchableOpacity
                 style={WrapperContainer}
                 onPress={() => {
-                  refRBSheet.current.close();
-                  unFollowService(item.uniqueId, item.title);
+                  refRBSheet.current?.close();
+                  unFollowService(item.uniqueId ?? "", item.title ?? "");
                 }}
               >
                 <MaterialCommunityIcons
@@ -317,7 +311,7 @@ export const FriendDetailScreen: React.FC = () => {
             ) : null}
 
             <TouchableOpacity
-              onPress={() => refRBSheet.current.close()}
+              onPress={() => refRBSheet.current?.close()}
               style={OverLayButtonContainerCencel}
             >
               <Text style={OverLayButtonText}>
@@ -418,14 +412,14 @@ export const FriendDetailScreen: React.FC = () => {
             navigation.goBack();
           }}
           onPressRight={() => {
-            refRBSheet.current.open();
+            refRBSheet.current?.open();
           }}
         />
       </View>
 
       <View style={BODY}>
         <View style={DetailsContainer}>
-          {isLoader == true ? (
+          {isLoader ? (
             <Loader />
           ) : (
             <View>

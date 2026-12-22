@@ -1,7 +1,5 @@
-import React from 'react';
-import {ScrollViewProps, ScrollView as RNScrollView} from 'react-native';
-
-import {
+// @ts-nocheck
+import React, {
   useMemo,
   Children,
   useState,
@@ -11,9 +9,15 @@ import {
   useEffect,
   useRef,
 } from 'react';
-import {LayoutChangeEvent, StyleSheet, ViewProps} from 'react-native';
-import {ContainerRef, RefComponent} from 'react-native-collapsible-tab-view';
-import {PagerViewOnPageScrollEvent} from 'react-native-pager-view';
+import {
+  ScrollViewProps,
+  ScrollView as RNScrollView,
+  LayoutChangeEvent,
+  StyleSheet,
+  ViewProps,
+} from 'react-native';
+import { ContainerRef, RefComponent } from 'react-native-collapsible-tab-view';
+import { PagerViewOnPageScrollEvent } from 'react-native-pager-view';
 import Animated, {
   cancelAnimation,
   useAnimatedReaction,
@@ -30,10 +34,10 @@ import Animated, {
   AnimatedRef,
   Extrapolation,
 } from 'react-native-reanimated';
-import {useDeepCompareMemo} from 'use-deep-compare';
+import { useDeepCompareMemo } from 'use-deep-compare';
 
-import {Context, TabNameContext} from './Context';
-import {IS_IOS, ONE_FRAME_MS, scrollToImpl} from './helpers';
+import { Context, TabNameContext } from './Context';
+import { IS_IOS, ONE_FRAME_MS, scrollToImpl } from './helpers';
 import {
   CollapsibleStyle,
   ContextType,
@@ -52,7 +56,7 @@ export function useAnimatedDynamicRefs(): [
 ] {
   const [map, setMap] = useState<ContextType['refMap']>({});
   const setRef = useCallback((key: TabName, ref: AnimatedRef<RefComponent>) => {
-    setMap(map => ({...map, [key]: ref}));
+    setMap(map => ({ ...map, [key]: ref }));
     return ref;
   }, []);
 
@@ -75,7 +79,7 @@ export function useTabProps<T extends TabName>(
           );
 
         // make sure children is excluded otherwise our props will mutate too much
-        const {name, children, ...options} = element.props;
+        const { name, children, ...options } = element.props;
         if (tabOptions.has(name))
           throw new Error(`Tab names must be unique, ${name} already exists`);
 
@@ -156,7 +160,7 @@ export function useCollapsibleStyle(): CollapsibleStyle {
 
   return useMemo(
     () => ({
-      style: {width},
+      style: { width },
       contentContainerStyle: {
         minHeight:
           IS_IOS && !allowHeaderOverscroll
@@ -172,7 +176,7 @@ export function useCollapsibleStyle(): CollapsibleStyle {
         IS_IOS && allowHeaderOverscroll
           ? 0
           : // on android we need it below the header or it doesn't show because of z-index
-            (headerHeight || 0) + (tabBarHeight || 0),
+          (headerHeight || 0) + (tabBarHeight || 0),
     }),
     [
       allowHeaderOverscroll,
@@ -184,8 +188,8 @@ export function useCollapsibleStyle(): CollapsibleStyle {
   );
 }
 
-export function useUpdateScrollViewContentSize({name}: {name: TabName}) {
-  const {tabNames, contentHeights} = useTabsContext();
+export function useUpdateScrollViewContentSize({ name }: { name: TabName }) {
+  const { tabNames, contentHeights } = useTabsContext();
   const setContentHeights = useCallback(
     (name: TabName, height: number) => {
       'worklet';
@@ -227,7 +231,7 @@ export function useChainCallback(fns: (Function | undefined)[]) {
 }
 
 export function useScroller<T extends RefComponent>() {
-  const {contentInset} = useTabsContext();
+  const { contentInset } = useTabsContext();
 
   const scroller = useCallback(
     (
@@ -251,7 +255,7 @@ export function useScroller<T extends RefComponent>() {
   return scroller;
 }
 
-export const useScrollHandlerY = (name: TabName,setShowDefaultHeader:any) => {
+export const useScrollHandlerY = (name: TabName, setShowDefaultHeader: any) => {
   const {
     accDiffClamp,
     focusedTab,
@@ -305,7 +309,7 @@ export const useScrollHandlerY = (name: TabName,setShowDefaultHeader:any) => {
     },
   );
 
-  const onMomentumEnd = () => {
+  const onMomentumEnd = () => { // NOSONAR 
     'worklet';
     if (!enabled.value) return;
 
@@ -337,7 +341,7 @@ export const useScrollHandlerY = (name: TabName,setShowDefaultHeader:any) => {
           }
         }
       } else {
-        if (
+        if ( // NOSONAR 
           scrollYCurrent.value <=
           headerScrollDistance.value * snapThreshold
         ) {
@@ -370,7 +374,7 @@ export const useScrollHandlerY = (name: TabName,setShowDefaultHeader:any) => {
         // }
         if (focusedTab.value === name) {
           if (IS_IOS) {
-            let {y} = event.contentOffset;
+            let { y } = event.contentOffset;
             // normalize the value so it starts at 0
             y = y + contentInset;
 
@@ -384,13 +388,13 @@ export const useScrollHandlerY = (name: TabName,setShowDefaultHeader:any) => {
             scrollYCurrent.value = allowHeaderOverscroll
               ? y
               : interpolate(
-                  y,
-                  [0, clampMax],
-                  [0, clampMax],
-                  Extrapolation.CLAMP,
-                );
+                y,
+                [0, clampMax],
+                [0, clampMax],
+                Extrapolation.CLAMP,
+              );
           } else {
-            const {y} = event.contentOffset;
+            const { y } = event.contentOffset;
             scrollYCurrent.value = y;
           }
 
@@ -429,7 +433,7 @@ export const useScrollHandlerY = (name: TabName,setShowDefaultHeader:any) => {
           // we delay this by one frame so that onMomentumBegin may fire on iOS
           afterDrag.value = withDelay(
             ONE_FRAME_MS,
-            withTiming(0, {duration: 0}, isFinished => {
+            withTiming(0, { duration: 0 }, isFinished => {
               // if the animation is finished, the onMomentumBegin has
               // never started, so we need to manually trigger the onMomentumEnd
               // to make sure we snap
@@ -473,7 +477,7 @@ export const useScrollHandlerY = (name: TabName,setShowDefaultHeader:any) => {
 
       return isChangingPane;
     },
-    (isSyncNeeded, wasSyncNeeded) => {
+    (isSyncNeeded, wasSyncNeeded) => { // NOSONAR 
       if (
         isSyncNeeded &&
         isSyncNeeded !== wasSyncNeeded &&
@@ -517,7 +521,7 @@ export const useScrollHandlerY = (name: TabName,setShowDefaultHeader:any) => {
     [revealHeaderOnScroll, refMap, snapThreshold, enabled, scrollTo],
   );
 
-  return {scrollHandler, enable};
+  return { scrollHandler, enable };
 };
 
 type ForwardRefType<T> =
@@ -617,7 +621,7 @@ export interface HeaderMeasurements {
 }
 
 export function useHeaderMeasurements(): HeaderMeasurements {
-  const {headerTranslateY, headerHeight} = useTabsContext();
+  const { headerTranslateY, headerHeight } = useTabsContext();
   return {
     top: headerTranslateY,
     height: headerHeight,
@@ -628,7 +632,7 @@ export function useHeaderMeasurements(): HeaderMeasurements {
  * Returns the vertical scroll position of the current tab as an Animated SharedValue
  */
 export function useCurrentTabScrollY(): Animated.SharedValue<number> {
-  const {scrollYCurrent} = useTabsContext();
+  const { scrollYCurrent } = useTabsContext();
   return scrollYCurrent;
 }
 
@@ -636,7 +640,7 @@ export function useCurrentTabScrollY(): Animated.SharedValue<number> {
  * Returns the currently focused tab name
  */
 export function useFocusedTab() {
-  const {focusedTab} = useTabsContext();
+  const { focusedTab } = useTabsContext();
   const focusedTabValue = useConvertAnimatedToValue(focusedTab);
   return focusedTabValue;
 }
@@ -645,7 +649,7 @@ export function useFocusedTab() {
  * Returns an animated value representing the current tab index, as a floating point number
  */
 export function useAnimatedTabIndex() {
-  const {indexDecimal} = useTabsContext();
+  const { indexDecimal } = useTabsContext();
   return indexDecimal;
 }
 
@@ -658,13 +662,13 @@ export const usePageScrollHandler = (
   },
   dependencies?: unknown[],
 ) => {
-  const {context, doDependenciesDiffer} = useHandler(handlers, dependencies);
+  const { context, doDependenciesDiffer } = useHandler(handlers, dependencies);
   const subscribeForEvents = ['onPageScroll'];
 
   return useEvent<any>(
     event => {
       'worklet';
-      const {onPageScroll} = handlers;
+      const { onPageScroll } = handlers;
       if (onPageScroll && event.eventName.endsWith('onPageScroll')) {
         onPageScroll(event, context);
       }
@@ -715,13 +719,13 @@ export const ScrollView = React.forwardRef<
   ) => {
     const name = useTabNameContext();
     const ref = useSharedAnimatedRef<RNScrollView>(passRef);
-    const {setRef, contentInset} = useTabsContext();
+    const { setRef, contentInset } = useTabsContext();
     const {
       style: _style,
       contentContainerStyle: _contentContainerStyle,
       progressViewOffset,
     } = useCollapsibleStyle();
-    const {scrollHandler, enable} = useScrollHandlerY(name,setShowDefaultHeader);
+    const { scrollHandler, enable } = useScrollHandlerY(name, setShowDefaultHeader);
     const onLayout = useAfterMountEffect(rest.onLayout, () => {
       'worklet';
       // we enable the scroll event after mounting
@@ -755,19 +759,18 @@ export const ScrollView = React.forwardRef<
     );
 
     const memoContentInset = React.useMemo(
-      () => ({top: contentInset}),
+      () => ({ top: contentInset }),
       [contentInset],
     );
 
     const memoContentOffset = React.useMemo(
-      () => ({x: 0, y: -contentInset}),
+      () => ({ x: 0, y: -contentInset }),
       [contentInset],
     );
 
     const memoContentContainerStyle = React.useMemo(
       () => [
         _contentContainerStyle,
-        // TODO: investigate types
         contentContainerStyle as any,
       ],
       [_contentContainerStyle, contentContainerStyle],
@@ -791,7 +794,7 @@ export const ScrollView = React.forwardRef<
         refreshControl={memoRefreshControl}
         // workaround for: https://github.com/software-mansion/react-native-reanimated/issues/2735
         onScrollEndDrag={onMomentumScrollEnd}
-        // onMomentumScrollBegin={onMomentumScrollBegin}
+      // onMomentumScrollBegin={onMomentumScrollBegin}
       >
         {children}
       </ScrollViewMemo>

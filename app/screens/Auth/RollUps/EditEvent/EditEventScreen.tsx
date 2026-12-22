@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   BackHandler,
   Image,
+  TextInput,
 } from "react-native";
 
 // import external libraries
@@ -16,12 +17,12 @@ import RNFetchBlob from "rn-fetch-blob";
 import ImagePicker from "react-native-image-crop-picker";
 import { Country } from "react-native-country-picker-modal";
 import { RouteProp, useRoute } from "@react-navigation/native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import moment from "moment";
+
 // import custom function
-import { Button, Header, Text, Input, Loader } from "@app/components";
-import I18n from "@app/i18n/i18n";
-import { translate } from "@app/i18n";
+import { Button, Header, Text, Input } from "@app/Components";
+import I18n from "@app/I18n/I18n";
+import { translate } from "@app/I18n";
 import uuid from "react-native-uuid";
 import { Config } from "react-native-config";
 
@@ -57,17 +58,19 @@ import {
   ButtonSheetTitle,
   Style,
 } from "./Style";
-import { color, fontSize } from "@app/theme";
-import commonStyle from "@app/theme/commonStyle";
-import { RNCalendarPicker } from "@app/components/CalendarPicker/RNCalendarPicker";
-import TimePickerClock from "@app/components/TimePickerClock/TimePickerClock";
-import ShowImage from "@app/components/FastImage/ShowImage";
-import { SafeCountryPicker, SafeRBSheet, useRBSheetRef } from "@app/constants";
-import useAppNavigation from "@app/navigation/navigation";
-import { AntDesign, Entypo, Feather } from "@app/utils/icons/VectorIcons";
-import RNKeyboardView from "@app/components/RNKeyboardView/RNKeyboardView";
-import { useRedux } from "@app/redux/hooks";
-import { content } from "@app/utils/string";
+import { color, fontSize } from "@app/Theme";
+import commonStyle from "@app/Theme/commonStyle";
+import { RNCalendarPicker } from "@app/Components/CalendarPicker/RNCalendarPicker";
+import TimePickerClock from "@app/Components/TimePickerClock/TimePickerClock";
+import ShowImage from "@app/Components/FastImage/ShowImage";
+import { SafeCountryPicker, SafeRBSheet, useRBSheetRef } from "@app/Constants";
+import useAppNavigation from "@app/Navigation/navigation";
+import { AntDesign, Entypo, Feather } from "@app/Utils/Icons/VectorIcons";
+import RNKeyboardView from "@app/Components/CustomKeyboardView/CustomKeyboardView";
+import { useRedux } from "@app/Redux/hooks";
+import { content } from "@app/Utils/String";
+import cloneDeep from "lodash/cloneDeep";
+import { getSecureFCMToken } from "@app/Utils/Keychain";
 
 // Declare Variables
 let sFullDate = "";
@@ -116,7 +119,6 @@ type EditEventParams = {
       [key: string]: any;
     };
     From?: string;
-    setReload: any;
   };
 };
 
@@ -129,7 +131,7 @@ const { groups } = content;
 export const EditEventScreen: React.FC = () => {
   const navigation = useAppNavigation();
   const route = useRoute<RouteType>();
-  const item = route?.params?.item;
+  const item = route?.params?.item ?? {};
   const from = route.params?.From;
   const timezoneReg = /GMT([-+]\d{4})/;
   const execResult = timezoneReg.exec(new Date().toString());
@@ -138,18 +140,19 @@ export const EditEventScreen: React.FC = () => {
   const [sTime, setSTime] = useState(
     moment(item.startDate.slice(0, -3) * 1000)
       .seconds(0)
-      .format("HH:mm:ss")
+      .format("HH:mm:ss"),
   );
   const [sDate, setSDate] = useState(
-    moment(item.startDate.slice(0, -3) * 1000).format("DD-MM-YYYY")
+    moment(item.startDate.slice(0, -3) * 1000).format("DD-MM-YYYY"),
   );
+
   const [eDate, setEDate] = useState(
-    moment(item.endDate.slice(0, -3) * 1000).format("DD-MM-YYYY")
+    moment(item.endDate.slice(0, -3) * 1000).format("DD-MM-YYYY"),
   );
   const [eTime, setETime] = useState(
     moment(item.endDate.slice(0, -3) * 1000)
       .seconds(0)
-      .format("HH:mm:ss")
+      .format("HH:mm:ss"),
   );
 
   let fullDate = `${sDate}T${sTime}${currentOffset}`;
@@ -157,15 +160,15 @@ export const EditEventScreen: React.FC = () => {
   let fullDateStamp = moment(fullDate).unix();
   let efullDateStamp = moment(efullDate).unix();
 
-  sFullDate = JSON.parse(JSON.stringify(fullDate));
-  eFullDate = JSON.parse(JSON.stringify(efullDate));
-  sFullDateStamp = JSON.parse(JSON.stringify(fullDateStamp));
-  eFullDateStamp = JSON.parse(JSON.stringify(efullDateStamp));
+  sFullDate = cloneDeep(fullDate);
+  eFullDate = cloneDeep(efullDate);
+  sFullDateStamp = cloneDeep(fullDateStamp);
+  eFullDateStamp = cloneDeep(efullDateStamp);
   const [imageFile, setImageFile] = useState<any>({});
   const [isCountryVisible, setisCountryVisible] = useState(false);
   const [country, setCountry] = useState<any>({});
   const [selectedCountry, setSelectedCountry] = useState(
-    item?.country ? item?.country.trim() : "United States"
+    item?.country ? item?.country.trim() : "United States",
   );
 
   const [isLoader, setIsLoader] = useState(false);
@@ -184,23 +187,23 @@ export const EditEventScreen: React.FC = () => {
   const [loginDetail, setLoginDetail] = useState({ email: "", password: "" });
 
   const inputeEventName = useRef(null);
-  const inputDescription = useRef(null);
-  const inputStartDate = useRef(null);
-  const inputStartTime = useRef(null);
+  const inputDescription = useRef<TextInput>(null);
+  const inputStartDate = useRef<TextInput>(null);
+  const inputStartTime = useRef<TextInput>(null);
   const inputEndDate = useRef(null);
   const inputEndTime = useRef(null);
-  const inputLocation = useRef(null);
-  const inputStreet = useRef(null);
-  const inputCity = useRef(null);
-  const inputState = useRef(null);
-  const inputZipcode = useRef(null);
+  const inputLocation = useRef<TextInput>(null);
+  const inputStreet = useRef<TextInput>(null);
+  const inputCity = useRef<TextInput>(null);
+  const inputState = useRef<TextInput>(null);
+  const inputZipcode = useRef<TextInput>(null);
   const inputDetailsUrl = useRef(null);
-  const inputRegistationUrl = useRef(null);
-  const inputTicketUrl = useRef(null);
+  const inputRegistationUrl = useRef<TextInput>(null);
+  const inputTicketUrl = useRef<TextInput>(null);
 
   const onSelect = (country: Country) => {
     setCountryCode(country.cca2);
-    setSelectedCountry(JSON.parse(JSON.stringify(country.name)));
+    setSelectedCountry(country.name);
     setCountry(country);
   };
 
@@ -224,10 +227,8 @@ export const EditEventScreen: React.FC = () => {
   };
 
   const addGroupApiCall = async (values) => {
-    console.log("========>", "hey cook");
-
     const ha1 = md5(
-      `${loginDetail?.email}:${Config.REALM}:${loginDetail?.password}`
+      `${loginDetail?.email}:${Config.REALM}:${loginDetail?.password}`,
     );
     const ha2 = md5(`POST:/api/event?format=json`);
     const currentDate = new Date().toISOString().slice(0, 10); // Format: yyyy-mm-dd
@@ -236,7 +237,7 @@ export const EditEventScreen: React.FC = () => {
     const headers = {
       Accept: "application/json",
       "Content-Type": "multipart/form-data",
-      "X-Concursive-Key": Config.AUTH_KEY,
+      "X-Concursive-Key": Config.AUTH_KEY ?? "",
       "X-Concursive-Platform": "android",
       Authorization: `Digest username="${loginDetail?.email}", Config.REALM="${Config.REALM}", nonce="${currentDate}", uri="/api/event?format=json", algorithm="MD5", response="${responseAuth}"`,
     };
@@ -257,7 +258,7 @@ export const EditEventScreen: React.FC = () => {
       { name: "detailsUrl", data: values.detailUrl },
       { name: "registrationUrl", data: values.registationUrl },
       { name: "ticketsUrl", data: values.ticketUrl },
-      { name: "token", data: await AsyncStorage.getItem("fcmtoken") },
+      { name: "token", data: await getSecureFCMToken().catch(() => null) },
       { name: "country", data: country.name || "United States" },
     ];
 
@@ -281,12 +282,12 @@ export const EditEventScreen: React.FC = () => {
       "POST",
       `${Config.BASE_URL}/api/event?format=json`,
       headers,
-      formData
+      formData,
     )
       .then((res) => {
         setIsLoader(false);
         const response = JSON.parse(res.data);
-        route?.params?.setReload(true);
+
         if (response && response.length > 0) {
           if (response[0]?.objectList?.length > 0) {
             Snackbar.show({
@@ -296,7 +297,7 @@ export const EditEventScreen: React.FC = () => {
               textColor: color.palette.white,
               numberOfLines: 5,
             });
-            global.refreshList = true;
+            globalThis.refreshList = true;
             from === "calender" ? navigation.goBack() : navigation.pop(2);
           } else {
             Snackbar.show({
@@ -337,7 +338,7 @@ export const EditEventScreen: React.FC = () => {
     })
       .then((image) => {
         setImageFile(image);
-        refRBSheetImage.current.close();
+        refRBSheetImage.current?.close();
 
         setIsLoader(false);
       })
@@ -361,7 +362,7 @@ export const EditEventScreen: React.FC = () => {
     })
       .then((image) => {
         setImageFile(image);
-        refRBSheetImage.current.close();
+        refRBSheetImage.current?.close();
 
         setIsLoader(false);
       })
@@ -383,7 +384,7 @@ export const EditEventScreen: React.FC = () => {
     const focus = navigation.addListener("focus", () => {
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -400,7 +401,7 @@ export const EditEventScreen: React.FC = () => {
     return true;
   };
 
-  const getData = async () => {
+  const getData = () => {
     // const loginData: any = await getUserDetail();
     setLoginDetail({
       email: login_detail?.email,
@@ -458,7 +459,7 @@ export const EditEventScreen: React.FC = () => {
       currentDate.getDate(),
       hour,
       time.selectedMinute,
-      0 // Seconds are 0
+      0, // Seconds are 0
     );
 
     // Check if the selected time is in the past
@@ -501,7 +502,7 @@ export const EditEventScreen: React.FC = () => {
       currentDate.getDate(),
       hour,
       time.selectedMinute,
-      0
+      0,
     );
 
     // Convert to ISO string in UTC
@@ -542,7 +543,7 @@ export const EditEventScreen: React.FC = () => {
               name="circle-with-cross"
               size={25}
               onPress={() => {
-                refRBSheetImage.current.close();
+                refRBSheetImage.current?.close();
               }}
               color={color.palette.blackSecondary}
             />
@@ -586,7 +587,7 @@ export const EditEventScreen: React.FC = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => refRBSheetImage.current.close()}
+              onPress={() => refRBSheetImage.current?.close()}
               style={OverLayButtonContainerCencel}
             >
               <Text style={OverLayButtonText}>
@@ -596,7 +597,6 @@ export const EditEventScreen: React.FC = () => {
           </View>
         </View>
       </SafeRBSheet>
-
       <View style={HEADERTOP}>
         <Header
           title={translate("TabTitle.EditEvent")}
@@ -645,10 +645,10 @@ export const EditEventScreen: React.FC = () => {
             initialValues={initialValues}
             onSubmit={(values: any) => {
               let updateSDate = moment(sDate, "DD-MM-YYYY").format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               );
               let updateEDate = moment(eDate, "DD-MM-YYYY").format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               );
               let fullsDate = `${updateSDate}T${sTime}${currentOffset}`;
               let fullsDateStamp = moment(fullsDate).unix();
@@ -663,7 +663,7 @@ export const EditEventScreen: React.FC = () => {
               if (values.eventName && values.description) {
                 if (moment(eFullDate).isSameOrAfter(sFullDate)) {
                   Keyboard.dismiss();
-                  addGroupApiCall(values);
+                  void addGroupApiCall(values);
                 } else {
                   Snackbar.show({
                     text: I18n.t("TabTitle.StartEnddateValidation"),
@@ -703,12 +703,12 @@ export const EditEventScreen: React.FC = () => {
                     onChangeText={handleChange("eventName")}
                     onBlur={handleBlur("eventName")}
                     validation={() => {
-                      setFieldTouched("eventName");
+                      void setFieldTouched("eventName");
                     }}
                     error={touched.eventName && errors.eventName}
                     ref={inputeEventName}
                     onSubmitEditing={() => {
-                      inputDescription.current.focus();
+                      inputDescription.current?.focus();
                     }}
                     blurOnSubmit={false}
                     returnKeyType="next"
@@ -724,10 +724,10 @@ export const EditEventScreen: React.FC = () => {
                     onChangeText={handleChange("description")}
                     onBlur={handleBlur("description")}
                     validation={() => {
-                      setFieldTouched("description");
+                      void setFieldTouched("description");
                     }}
                     onSubmitEditing={() => {
-                      inputLocation.current.focus();
+                      inputLocation.current?.focus();
                     }}
                     error={touched.description && errors.description}
                     returnKeyType="next"
@@ -754,10 +754,10 @@ export const EditEventScreen: React.FC = () => {
                         onChangeText={handleChange("startDate")}
                         onBlur={handleBlur("startDate")}
                         validation={() => {
-                          setFieldTouched("startDate");
+                          void setFieldTouched("startDate");
                         }}
                         onSubmitEditing={() => {
-                          inputStartTime.current.focus();
+                          inputStartTime.current?.focus();
                         }}
                         onFocus={() => {
                           showDatePicker();
@@ -784,7 +784,7 @@ export const EditEventScreen: React.FC = () => {
                         onChangeText={handleChange("startTime")}
                         onBlur={handleBlur("startTime")}
                         validation={() => {
-                          setFieldTouched("startTime");
+                          void setFieldTouched("startTime");
                         }}
                         error={touched.startTime && errors.startTime}
                         returnKeyType="next"
@@ -811,7 +811,7 @@ export const EditEventScreen: React.FC = () => {
                         onChangeText={handleChange("endDate")}
                         onBlur={handleBlur("endDate")}
                         validation={() => {
-                          setFieldTouched("endDate");
+                          void setFieldTouched("endDate");
                         }}
                         error={touched.startDate && errors.startDate}
                         returnKeyType="next"
@@ -834,7 +834,7 @@ export const EditEventScreen: React.FC = () => {
                         onChangeText={handleChange("endTime")}
                         onBlur={handleBlur("endTime")}
                         validation={() => {
-                          setFieldTouched("endTime");
+                          void setFieldTouched("endTime");
                         }}
                         error={touched.endTime && errors.endTime}
                         returnKeyType="next"
@@ -891,7 +891,7 @@ export const EditEventScreen: React.FC = () => {
                           />
                           <TouchableOpacity
                             style={BrowseFile}
-                            onPress={() => refRBSheetImage.current.open()}
+                            onPress={() => refRBSheetImage.current?.open()}
                           >
                             <Text style={plusLabel}>{"Browse image"}</Text>
                           </TouchableOpacity>
@@ -918,12 +918,12 @@ export const EditEventScreen: React.FC = () => {
                     onChangeText={handleChange("address")}
                     onBlur={handleBlur("address")}
                     validation={() => {
-                      setFieldTouched("address");
+                      void setFieldTouched("address");
                     }}
                     error={touched.address && errors.address}
                     ref={inputLocation}
                     onSubmitEditing={() => {
-                      inputStreet.current.focus();
+                      inputStreet.current?.focus();
                     }}
                     blurOnSubmit={false}
                     returnKeyType="next"
@@ -940,12 +940,12 @@ export const EditEventScreen: React.FC = () => {
                     onChangeText={handleChange("street")}
                     onBlur={handleBlur("street")}
                     validation={() => {
-                      setFieldTouched("street");
+                      void setFieldTouched("street");
                     }}
                     error={touched.street && errors.street}
                     ref={inputStreet}
                     onSubmitEditing={() => {
-                      inputCity.current.focus();
+                      inputCity.current?.focus();
                     }}
                     blurOnSubmit={false}
                     returnKeyType="next"
@@ -961,10 +961,10 @@ export const EditEventScreen: React.FC = () => {
                     onChangeText={handleChange("city")}
                     onBlur={handleBlur("city")}
                     validation={() => {
-                      setFieldTouched("city");
+                      void setFieldTouched("city");
                     }}
                     onSubmitEditing={() => {
-                      inputState.current.focus();
+                      inputState.current?.focus();
                     }}
                     error={touched.city && errors.city}
                     returnKeyType="next"
@@ -982,10 +982,10 @@ export const EditEventScreen: React.FC = () => {
                     onChangeText={handleChange("state")}
                     onBlur={handleBlur("state")}
                     validation={() => {
-                      setFieldTouched("state");
+                      void setFieldTouched("state");
                     }}
                     onSubmitEditing={() => {
-                      inputZipcode.current.focus();
+                      inputZipcode.current?.focus();
                     }}
                     error={touched.state && errors.state}
                     returnKeyType="next"
@@ -1003,7 +1003,7 @@ export const EditEventScreen: React.FC = () => {
                     onChangeText={handleChange("postalCode")}
                     onBlur={handleBlur("postalCode")}
                     validation={() => {
-                      setFieldTouched("postalCode");
+                      void setFieldTouched("postalCode");
                     }}
                     error={touched.postalCode && errors.postalCode}
                     returnKeyType="next"
@@ -1031,7 +1031,6 @@ export const EditEventScreen: React.FC = () => {
                             withFilter,
                             withCountryNameButton,
                             withAlphaFilter,
-                            onSelect,
                             withEmoji,
                             withFlag,
                           }}
@@ -1066,12 +1065,12 @@ export const EditEventScreen: React.FC = () => {
                     onChangeText={handleChange("detailUrl")}
                     onBlur={handleBlur("detailUrl")}
                     validation={() => {
-                      setFieldTouched("detailUrl");
+                      void setFieldTouched("detailUrl");
                     }}
                     error={touched.detailUrl && errors.detailUrl}
                     ref={inputDetailsUrl}
                     onSubmitEditing={() => {
-                      inputRegistationUrl.current.focus();
+                      inputRegistationUrl.current?.focus();
                     }}
                     blurOnSubmit={false}
                     returnKeyType="next"
@@ -1087,10 +1086,10 @@ export const EditEventScreen: React.FC = () => {
                     onChangeText={handleChange("registationUrl")}
                     onBlur={handleBlur("registationUrl")}
                     validation={() => {
-                      setFieldTouched("registationUrl");
+                      void setFieldTouched("registationUrl");
                     }}
                     onSubmitEditing={() => {
-                      inputTicketUrl.current.focus();
+                      inputTicketUrl.current?.focus();
                     }}
                     error={touched.registationUrl && errors.registationUrl}
                     returnKeyType="next"
@@ -1108,7 +1107,7 @@ export const EditEventScreen: React.FC = () => {
                     onChangeText={handleChange("ticketUrl")}
                     onBlur={handleBlur("ticketUrl")}
                     validation={() => {
-                      setFieldTouched("ticketUrl");
+                      void setFieldTouched("ticketUrl");
                     }}
                     error={touched.ticketUrl && errors.ticketUrl}
                     returnKeyType="done"

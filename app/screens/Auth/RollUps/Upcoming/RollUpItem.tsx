@@ -4,9 +4,9 @@ import { View, TouchableOpacity, Text } from "react-native";
 // import custom styling utils
 import { styles } from "./styles";
 import moment from "moment";
-import { color, fontSize } from "@app/theme";
+import { color, fontSize } from "@app/Theme";
 import Animated from "react-native-reanimated";
-import { translate } from "@app/i18n";
+import { translate } from "@app/I18n";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 
 /**

@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { color, font, fontSize } from "@theme/index";
+import { color, font, fontSize, horizontalScale } from "@app/Theme/index";
 import styleConfig from "./styleConfig";
 
 export default StyleSheet.create({
@@ -95,7 +95,7 @@ export default StyleSheet.create({
     marginVertical: 8,
     borderColor: color.border,
     borderWidth: fontSize(0.8),
-    
+
     backgroundColor: color.white,
   },
   DropDownitemStyle: {
@@ -471,7 +471,9 @@ export default StyleSheet.create({
     // paddingBottom: 10,
     paddingTop: 10,
   },
-
+  spaceBothPadding: {
+    paddingHorizontal: horizontalScale(10),
+  },
   // custom bottom tab
   customTabMainStyle: {
     marginBottom: 20,

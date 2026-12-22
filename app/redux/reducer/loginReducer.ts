@@ -1,4 +1,4 @@
-import { content } from "@app/utils/string";
+import { content } from "@app/Utils/String";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface LoginState {

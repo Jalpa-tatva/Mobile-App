@@ -7,20 +7,20 @@ import DeviceInfo from "react-native-device-info";
 
 // Import the styles, components and theme.
 import { styles } from "./styles";
-import I18n from "@app/i18n/i18n";
-import { Header } from "@app/components";
-import useAppNavigation from "@app/navigation/navigation";
-import { useRedux } from "@app/redux/hooks";
-import { content } from "@app/utils/string";
-import { translate } from "@app/i18n";
-import { color, fontSize } from "@app/theme";
+import I18n from "@app/I18n/I18n";
+import { Header } from "@app/Components";
+import useAppNavigation from "@app/Navigation/navigation";
+import { useRedux } from "@app/Redux/hooks";
+import { content } from "@app/Utils/String";
+import { translate } from "@app/I18n";
+import { color, fontSize } from "@app/Theme";
 import {
   biometricPermission,
   checkBiometricAvailability,
   getUserCredentials,
   removeBiometric,
   setBiometricPromptShown,
-} from "@app/components/Biometric/biometric";
+} from "@app/Components/Biometric/Biometric";
 
 const BiometricSetting = () => {
   const navigation = useAppNavigation();
@@ -32,11 +32,11 @@ const BiometricSetting = () => {
 
   const toggleSwitch = () => {
     if (isEnabled) {
-      removeBiometric(login_detail?.email);
+      void removeBiometric(login_detail?.email);
       setIsEnabled((previous) => !previous);
     } else {
       setIsEnabled((previous) => !previous);
-      enableBiometric();
+      void enableBiometric();
     }
   };
 
@@ -58,7 +58,7 @@ const BiometricSetting = () => {
   };
 
   useEffect(() => {
-    getKeyValue();
+    void getKeyValue();
   }, []);
 
   const getKeyValue = async () => {

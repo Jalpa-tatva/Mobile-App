@@ -1,68 +1,99 @@
-import { color, font, fontSize } from "@app/theme";
 import { StyleSheet } from "react-native";
+import { color, font, fontSize } from "@app/Theme";
 
 export const styles = StyleSheet.create({
-  overlay: {
+  centeredView: {
+    // backgroundColor: "rgba(0,0,0,0.5)",
+    // backgroundColor: "red",
+  },
+  centeredView1: {
     flex: 1,
+    justifyContent: "flex-end",
+    // alignItems: "center",
     backgroundColor: "rgba(0,0,0,0.6)",
+  },
+  updateNow: {
     justifyContent: "center",
     alignItems: "center",
+    marginTop: fontSize(16),
+    marginBottom: 5,
   },
-
-  modalContainer: {
-    width: "88%",
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 20,
-    elevation: 10,
-    shadowColor: "#000",
-    shadowOpacity: 0.25,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 10,
+  updateNowBtn: {
+    backgroundColor: color.palette.white,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: fontSize(8),
+    borderRadius: fontSize(12),
+    width: "85%",
   },
-
-  headerRow: {
+  skipNowTxt: {
+    fontSize: fontSize(16),
+    fontFamily: font.Poppins_Bold,
+    color: color.palette.white,
+    letterSpacing: 0.3,
+  },
+  UpdateNowTxt: {
+    fontSize: fontSize(16),
+    fontFamily: font.Poppins_Bold,
+    color: color.secondary,
+  },
+  paragraphContent: {
+    paddingTop: 5,
+    width: "80%",
+    marginBottom: 5,
+  },
+  modalView: {
+    borderWidth: 0.5,
+    borderColor: color.secondary,
+    // width: "90%",
+    backgroundColor: color.secondary,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    paddingBottom: fontSize(25),
+    shadowColor: "white",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 5,
+    paddingVertical: fontSize(22),
+    paddingHorizontal: fontSize(22),
+  },
+  skipForNow: {
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: fontSize(12),
+  },
+  modalHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    paddingTop: fontSize(5),
   },
-
-  title: {
-    fontSize: fontSize(20),
+  modalTitle: {
+    fontSize: fontSize(21.5),
     fontFamily: font.Poppins_SemiBold,
-    color: "#111",
+    color: color.palette.white,
   },
-
-  subtitle: {
-    fontSize: fontSize(14),
+  modalSubTitle: {
+    fontSize: fontSize(14.5),
     fontFamily: font.Poppins_Regular,
-    color: "#555",
-    marginTop: 10,
-    lineHeight: 20,
+    color: color.palette.white,
   },
-
-  buttonPrimary: {
-    backgroundColor: color.secondary,
-    paddingVertical: 12,
-    borderRadius: 10,
+  modalImageContainer: {
     alignItems: "center",
-    marginTop: 20,
+    width: fontSize(50),
+    height: fontSize(50),
+    justifyContent: "center",
+    backgroundColor: color.imagebg,
+    borderWidth: fontSize(0.7),
+    borderColor: color.palette.lightGrey,
   },
-
-  buttonPrimaryText: {
-    color: "#fff",
-    fontSize: fontSize(15),
-    fontFamily: font.Poppins_Bold,
-  },
-
-  buttonSecondary: {
-    marginTop: 14,
+  imgStyle: {
+    width: fontSize(50),
+    height: fontSize(50),
+    justifyContent: "center",
     alignItems: "center",
-  },
-
-  buttonSecondaryText: {
-    color: "#888",
-    fontSize: fontSize(14),
-    fontFamily: font.Poppins_Regular,
   },
 });

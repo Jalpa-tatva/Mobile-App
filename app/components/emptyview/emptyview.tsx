@@ -1,21 +1,21 @@
-import React from 'react';
-import {View} from 'react-native';
+import React from "react";
+import { View } from "react-native";
 
 // import external libraries
-import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import {fontSize} from '@app/theme';
+import FontAwesome from "react-native-vector-icons/FontAwesome";
+import { fontSize } from "@app/Theme";
 
 // import custom styling & utils
-import {Text} from '../text/text';
-import {Style} from './style';
+import { Text } from "../Text/Text";
+import { Style } from "./style";
 
 /**
  * EmptyView Props
  */
 export interface EmptyViewProps {
-  title: string;
-  onPressRefresh: () => void;
-  type?: string;
+  readonly title: string;
+  readonly onPressRefresh: () => void;
+  readonly type?: string;
 }
 
 /**
@@ -25,12 +25,13 @@ export function EmptyView(props: EmptyViewProps) {
   return (
     <View
       style={
-        props?.type
-          ? {...Style.baseview, ...Style.mainBottomSpace}
+        props.type
+          ? { ...Style.baseview, ...Style.mainBottomSpace }
           : Style.baseview
-      }>
+      }
+    >
       <FontAwesome
-        name={'refresh'}
+        name="refresh"
         onPress={props.onPressRefresh}
         size={fontSize(30)}
         style={Style.spaceBottom}

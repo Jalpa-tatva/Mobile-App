@@ -2,10 +2,6 @@ import React from "react";
 import { View, TouchableOpacity, TextInput } from "react-native";
 
 // import external libraries
-import Icons from "react-native-vector-icons/Entypo";
-import FontAwesome from "react-native-vector-icons/FontAwesome";
-import Ionicons from "react-native-vector-icons/Ionicons";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // import custom styling & utils
 
@@ -18,40 +14,36 @@ import {
   SearchContainer,
   SearchTextInput,
 } from "./style";
-import { Text } from "../text/text";
-import { color, fontSize } from "@app/theme";
-import styleConfig from "@app/theme/styleConfig";
-import { Option } from "../../../assets/svg/Option";
+import { Text } from "../Text/Text";
+import { color, fontSize } from "@app/Theme";
+import { Option } from "../../../Assets/svg/Option";
+import { FontAwesome, Entypo } from "@app/Utils/Icons/VectorIcons";
 
 /**
  * Header Props
  */
 export interface HeaderProps {
-  title?: string;
-  icon?: string;
-  iconRight?: string;
-  iconRightother?: string;
-  searchTextplaceholder?: string;
-  searchText?: string;
-  onPressLeft?: () => void;
-  onPressRight?: () => void;
-  onPressRightOther?: () => void;
-  onChangeText?: () => void;
-  onPressCross?: () => void;
-  isOpen?: boolean;
-  other?: boolean;
+  readonly title?: string;
+  readonly icon: string;
+  readonly iconRight?: any;
+  readonly iconRightother?: string;
+  readonly searchTextplaceholder?: string;
+  readonly searchText?: string;
+  readonly onPressLeft?: () => void;
+  readonly onPressRight?: () => void;
+  readonly onPressRightOther?: () => void;
+  readonly onChangeText?: () => void;
+  readonly onPressCross?: () => void;
+  readonly isOpen?: boolean;
+  readonly other?: boolean;
 }
 
 /**
  * Header component
  */
 export function Header(props: HeaderProps) {
-  const insets = useSafeAreaInsets();
-  const iphoneTopSpace = insets?.top >= 50 ? fontSize(34) : fontSize(28);
-  const spaceTop = styleConfig?.isAndroid ? 0 : iphoneTopSpace;
-
   return (
-    <View style={[MainContainer, { paddingTop: spaceTop }]}>
+    <View style={MainContainer}>
       {props.isOpen ? (
         <View style={SearchContainer}>
           <TextInput
@@ -67,7 +59,7 @@ export function Header(props: HeaderProps) {
           />
 
           {props.searchText != "" ? (
-            <Icons
+            <Entypo
               name={"circle-with-cross"}
               size={fontSize(20)}
               style={{ marginRight: 10 }}
@@ -79,7 +71,7 @@ export function Header(props: HeaderProps) {
       ) : (
         <View style={SubContainer}>
           <TouchableOpacity style={LeftContainer} onPress={props.onPressLeft}>
-            <Icons name={props.icon} color={color.white} size={fontSize(28)} />
+            <Entypo name={props.icon} color={color.white} size={fontSize(28)} />
           </TouchableOpacity>
 
           <View style={CenterContainer}>
@@ -95,7 +87,7 @@ export function Header(props: HeaderProps) {
               {props?.iconRight === "options" ? (
                 <Option />
               ) : (
-                <Icons
+                <Entypo
                   name={props.iconRight}
                   color={color.white}
                   size={fontSize(22)}
@@ -110,7 +102,7 @@ export function Header(props: HeaderProps) {
               onPress={props.onPressRightOther}
             >
               <FontAwesome
-                name={props.iconRightother}
+                name={props.iconRightother??"question-circle"}
                 color={color.white}
                 size={fontSize(22)}
               />

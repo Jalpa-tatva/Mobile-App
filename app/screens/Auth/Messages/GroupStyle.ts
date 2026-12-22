@@ -1,5 +1,5 @@
-import {ViewStyle, Platform, TextStyle, StyleSheet} from 'react-native';
-import {fontSize, color, font} from '@theme/index';
+import { ViewStyle, TextStyle, StyleSheet } from "react-native";
+import { fontSize, color, font, moderateScale } from "@app/Theme/index";
 
 export const FULL: ViewStyle = {flex: 1, backgroundColor: color.secondary};
 export const HEADERTOP: ViewStyle = {

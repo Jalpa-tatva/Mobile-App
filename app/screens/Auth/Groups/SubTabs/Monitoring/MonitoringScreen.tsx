@@ -1,23 +1,23 @@
-import React, {useCallback, useEffect, useState} from 'react';
-import {View, FlatList, RefreshControl, BackHandler} from 'react-native';
+import React, { useCallback, useEffect, useState } from "react";
+import { View, FlatList, RefreshControl, BackHandler } from "react-native";
 
 // import external libraries
-import I18n from 'i18n-js';
-import {useRoute} from '@react-navigation/native';
+import I18n from "i18n-js";
+import { useRoute } from "@react-navigation/native";
 
 // import custom function
-import {Loader, EmptyView, Header} from '@components/index';
-import {MonitoringItem} from './MonitoringItem';
-import {getUserFitnessData} from '@app/services/api/groups';
-import {MODULES} from '@app/constants';
-import useAppNavigation from '@app/navigation/navigation';
-import {method} from '@app/services/api/Method';
+import { Loader, EmptyView, Header } from "@app/Components/index";
+import { MonitoringItem } from "./MonitoringItem";
+import { getUserFitnessData } from "@app/Services/Api/Groups";
+import { MODULES } from "@app/Constants";
+import useAppNavigation from "@app/Navigation/navigation";
+import { method } from "@app/Services/Api/Method";
 
 // import custom styling & utils
-import {FULL, HEADERTOP, BODY, styles} from './Style';
-import commonStyle from '@app/theme/commonStyle';
-import {trackApiEvent} from '@app/utils/appReport/ActivityReport';
-import {points} from '@app/utils/appReport/ReportPoint';
+import { FULL, HEADERTOP, BODY, styles } from "./Style";
+import commonStyle from "@app/Theme/commonStyle";
+import { trackApiEvent } from "@app/Utils/AppReport/ActivityReport";
+import { points } from "@app/Utils/AppReport/ReportPoint";
 
 /**
  * MonitoringProps
@@ -43,13 +43,13 @@ export const MonitoringScreen: React.FC = () => {
   const route: any = useRoute();
   const uniqueId = route?.params?.uniqueId;
   const [isLoader, setIsLoader] = useState(false);
-  const [dataList, setDataList] = useState([]);
+  const [dataList, setDataList] = useState<MonitoringProps[]>([]);
   const [refreshing] = useState(false);
 
   useEffect(() => {
-    const focus = navigation.addListener('focus', () => {
+    const focus = navigation.addListener("focus", () => {
       const backHandler = BackHandler.addEventListener(
-        'hardwareBackPress',
+        "hardwareBackPress",
         backAction,
       );
 
@@ -64,15 +64,8 @@ export const MonitoringScreen: React.FC = () => {
     return true;
   };
 
-  // useEffect(() => {
-  //   BleManager.start({showAlert: false}).then(() => {
-  //     BleManager.checkState();
-  //     console.log('Module initialized');
-  //   });
-  // }, []);
-
   useEffect(() => {
-    const focus = navigation.addListener('focus', () => {
+    const focus = navigation.addListener("focus", () => {
       testHex();
       getUserFitnessDataApiCall();
     });
@@ -81,21 +74,22 @@ export const MonitoringScreen: React.FC = () => {
   }, []);
 
   const testHex = () => {
-    let sourceCmd = [81, 38, 0, 0, 0, 0, 163];
+    const sourceCmd = [81, 38, 0, 0, 0, 0, 163];
 
-    let sourceCmdLength = sourceCmd.length - 1;
+    const sourceCmdLength = sourceCmd.length - 1;
 
-    let checkSum = calculateOneByteCheckSum(sourceCmd, 0, sourceCmdLength);
+    const checkSum = calculateOneByteCheckSum(sourceCmd, 0, sourceCmdLength);
 
-    let arrTest = [];
+    const arrTest: number[] = [];
     arrTest.length = sourceCmd.length + 1;
 
     for (let i = 0; i < sourceCmd.length; i++) {
       arrTest[i] = sourceCmd[i];
     }
+
     arrTest[sourceCmd.length] = checkSum;
 
-    console.log('arrTest', arrTest);
+    console.log("arrTest", arrTest);
 
     return arrTest;
   };
@@ -119,7 +113,7 @@ export const MonitoringScreen: React.FC = () => {
     setDataList([]);
     setIsLoader(true);
     getUserFitnessData(uniqueId)
-      .then(async res => {
+      .then(async (res) => {
         setDataList(res.data[0].objectList);
         const statusCode = res?.data?.[0]?.status?.code || 200;
         await trackApiEvent({
@@ -140,14 +134,14 @@ export const MonitoringScreen: React.FC = () => {
           setDataList([]);
         }
       })
-      .catch(async err => {
+      .catch(async (err) => {
         await trackApiEvent({
           screen: MODULES.MonitoringScreen,
           endpoint: points.userFitnessRecord,
           method: method.GET,
           status: err?.response?.status || 500,
           response: err,
-          messageKey: I18n.t('EmptyView.somethingWentWrong'),
+          messageKey: I18n.t("EmptyView.somethingWentWrong"),
         });
         setIsLoader(false);
         setDataList([]);
@@ -155,7 +149,7 @@ export const MonitoringScreen: React.FC = () => {
   };
 
   const navigateToScreen = useCallback(
-    item => {
+    (item) => {
       navigation.navigate(MODULES.MonitoringChartScreen, {
         deviceName: item.deviceName,
         profile: item.profile,
@@ -172,7 +166,6 @@ export const MonitoringScreen: React.FC = () => {
       <MonitoringItem
         key={item.id}
         deviceName={item.deviceName}
-        id={item.id}
         userName={item.userName}
         StartText={item.StartText}
         data={updateData}
@@ -261,7 +254,7 @@ export const MonitoringScreen: React.FC = () => {
     <View testID="MonitoringScreen" style={FULL}>
       <View style={HEADERTOP}>
         <Header
-          title={I18n.t('monitoring.Monitoring')}
+          title={I18n.t("monitoring.Monitoring")}
           icon="chevron-left"
           onPressLeft={navigateBack}
         />
@@ -311,17 +304,17 @@ export const MonitoringScreen: React.FC = () => {
 
         {!isLoader && dataList.length == 0 ? (
           <EmptyView
-            title={I18n.t('EmptyView.EmptyHealthRecord')}
+            title={I18n.t("EmptyView.EmptyHealthRecord")}
             onPressRefresh={() => getUserFitnessDataApiCall()}
           />
         ) : (
           <FlatList
             data={dataList}
-            renderItem={({item}) => renderRaw(item)}
+            renderItem={({ item }) => renderRaw(item)}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={commonStyle.flatBottomSpace}
             style={commonStyle.flatRadiousStyle}
-            keyExtractor={item => item.id}
+            keyExtractor={(item) => item.id}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }

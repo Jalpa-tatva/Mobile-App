@@ -21,7 +21,6 @@ export interface ReportHistoryProps {
   userName: string;
   userImageUrl: string;
   userEmailId: string;
-  userRole: string;
 }
 
 export const ReportHistoryItem = memo((props: ReportHistoryProps) => {

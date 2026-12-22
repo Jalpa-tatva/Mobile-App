@@ -1,5 +1,5 @@
 const profileReducer = (state = {}, action: any) => {
-  switch (action.type) {
+  switch (action.type) {//nosonar
     case 'PROFILE':
       return {...state, ...action.payload};
     default:

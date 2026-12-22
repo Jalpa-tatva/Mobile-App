@@ -5,8 +5,8 @@ import {
   TouchableOpacityProps,
   ViewStyle,
 } from 'react-native';
-import {ButtonPresetNames} from './button.presets';
-import {TxKeyPath} from '@lang/index';
+import {ButtonPresetNames} from './Button.presets';
+import {TxKeyPath} from '@app/I18n/index';
 
 export interface ButtonProps extends TouchableOpacityProps {
   /**

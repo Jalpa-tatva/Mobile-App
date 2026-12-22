@@ -5,7 +5,6 @@ import { View, TouchableOpacity, TextInput } from "react-native";
 import Icons from "react-native-vector-icons/Entypo";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import Ionicons from "react-native-vector-icons/Ionicons";
-import Entypo from "react-native-vector-icons/Entypo";
 
 // import custom styling & utils
 
@@ -20,32 +19,26 @@ import {
   Style,
   RightContainer,
 } from "./styles";
-import { Text } from "../text/text";
-import { color, fontSize } from "@app/theme";
+import { Text } from "../Text/Text";
+import { color, fontSize } from "@app/Theme";
 import ShowImage from "../FastImage/ShowImage";
-import { notchSpace } from "@app/utils/commonFunction";
 
 /**
  * Header Props
  */
 export interface HeaderProps {
-  title?: string;
-  icon?: string;
-  iconRight?: string;
-  iconRightother?: string;
-  searchTextplaceholder?: string;
-  searchText?: string;
-  onPressLeft?: () => void;
-  onPressRight?: Function;
-  onPressRightOther?: () => void;
-  onChangeText?: () => void;
-  onPressCross?: () => void;
-  isOpen?: boolean;
-  other?: boolean;
-  titleStyle?: any;
-  containerStyle?: any;
-  leftContainerStyle?: any;
-  leftImage?: any;
+ readonly title?: string;
+ readonly icon?: string;
+ readonly iconRightother?: string;
+ readonly searchTextplaceholder?: string;
+ readonly searchText?: string;
+ readonly onPressLeft?: () => void;
+ readonly onPressRightOther?: () => void;
+ readonly onChangeText?: () => void;
+ readonly onPressCross?: () => void;
+ readonly isOpen?: boolean;
+ readonly other?: boolean;
+ readonly leftImage?: any;
 }
 
 /**
@@ -53,7 +46,7 @@ export interface HeaderProps {
  */
 export function MessageHeader(props: HeaderProps) {
   return (
-    <View style={[MainContainer, { paddingTop: notchSpace() }]}>
+    <View style={[MainContainer]}>
       {props.isOpen ? (
         <View style={SearchContainer}>
           <TextInput
@@ -69,7 +62,7 @@ export function MessageHeader(props: HeaderProps) {
           />
 
           {props.searchText != "" ? (
-            <Entypo
+            <Icons
               name={"circle-with-cross"}
               size={fontSize(20)}
               style={{ marginRight: 10 }}
@@ -81,7 +74,7 @@ export function MessageHeader(props: HeaderProps) {
       ) : (
         <View style={SubContainer}>
           <TouchableOpacity style={LeftContainer} onPress={props.onPressLeft}>
-            <Icons name={props.icon} color={color.white} size={fontSize(28)} />
+            <Icons name={props.icon ?? ""} color={color.white} size={fontSize(28)} />
           </TouchableOpacity>
 
           <View style={CenterContainer}>
@@ -107,7 +100,7 @@ export function MessageHeader(props: HeaderProps) {
                   />
                 ) : (
                   <FontAwesome
-                    name={props.iconRightother}
+                    name={props.iconRightother ?? "question-circle"}
                     color={color.white}
                     size={fontSize(22)}
                   />

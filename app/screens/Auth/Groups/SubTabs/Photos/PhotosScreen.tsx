@@ -1,25 +1,23 @@
 import React, { useEffect, useState } from "react";
-import { View, FlatList, RefreshControl } from "react-native";
+import { View, FlatList, RefreshControl, TouchableOpacity } from "react-native";
 
 // Import the external lib.
 import Snackbar from "react-native-snackbar";
 import I18n from "i18n-js";
 
 // Import the custom function and common components.
-import { Loader, EmptyView, LoadMore } from "@components/index";
-import { getMyGroupPhotoList } from "@app/services/api/groups";
-import commonStyle from "@app/theme/commonStyle";
-import { PhotoItem } from "./PhotoItem";
+import { Loader, EmptyView, LoadMore } from "@app/Components/index";
+import { getMyGroupPhotoList } from "@app/Services/Api/Groups";
+import commonStyle from "@app/Theme/commonStyle";
 
 // Import the style and utils
 import { styles } from "./Styles";
-import { color } from "@theme/index";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
+import { color, isTablet } from "@app/Theme/index";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
 import { useRoute } from "@react-navigation/native";
-import { TouchableOpacity } from "react-native";
 import FastImage from "react-native-fast-image";
-import ImagePreview from "@app/components/ImagePreview/ImagePreview";
+import ImagePreview from "@app/Components/ImagePreview/ImagePreview";
 /**
  * Photo props
  */
@@ -27,15 +25,26 @@ interface PhotosProps {
   imageUrl: string;
   onPress: Function;
   link: string;
+  id?: any;
 }
-
+export interface GroupDetailsContextType {
+  reload: boolean;
+  setReload: (reload: boolean) => void;
+  isModalOpen: boolean;
+}
 /**
  * PhotosScreen components
  */
 export const PhotosScreen: React.FC<{
   reload?: boolean;
-  setReload: any;
-}> = ({ reload, setReload }) => {
+  setReload?: any;
+}> = (props) => {
+  const GroupDetailsContext =
+    React.createContext<GroupDetailsContextType | null>(null);
+
+  const context = React.useContext(GroupDetailsContext);
+  const reload = props.reload ?? context?.reload;
+  const setReload = props.setReload ?? context?.setReload;
   const route: any = useRoute();
   const { groups } = content;
   const { group_detail, map_detail } = useRedux([
@@ -47,7 +56,7 @@ export const PhotosScreen: React.FC<{
     route?.params?.isType == "maps"
       ? map_detail?.uniqueId
       : group_detail?.uniqueId;
-  const [photoList, setPhotoList] = useState([]);
+  const [photoList, setPhotoList] = useState<PhotosProps[]>([]);
   const [page, setPage] = useState(1);
   const [isMoreLoader, setMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
@@ -55,7 +64,6 @@ export const PhotosScreen: React.FC<{
   const [refreshing] = useState(false);
   const [endReachedMomentum, setEndReachedMomentum] = useState(true);
   const [totalRecords, setTotalRecords] = useState(0);
-  const [photosUrl, setPhotosUrl] = useState([]);
   const [visible, setVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
@@ -71,20 +79,16 @@ export const PhotosScreen: React.FC<{
   }, [reload]);
 
   const getMyGroupPhotoListApiCall = () => {
-    let photoArr = [];
     setPhotoList([]);
     setIsLoader(true);
     getMyGroupPhotoList(1, uniqueId)
       .then((res) => {
+        console.log("getMyGroupPhotoList", JSON.stringify(res));
         setIsLoader(false);
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             setTotalRecords(res.data[0].status.total);
             setPhotoList(res.data[0].objectList);
-            res.data[0].objectList.map(async (photos) => {
-              photoArr.push({ uri: photos.imageUrl });
-            });
-            setPhotosUrl(photoArr);
           } else {
             setPhotoList([]);
           }
@@ -117,7 +121,7 @@ export const PhotosScreen: React.FC<{
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             let groupObjectList = res.data[0].objectList;
             setPhotoList(
-              page === 1 ? groupObjectList : [...photoList, ...groupObjectList]
+              page === 1 ? groupObjectList : [...photoList, ...groupObjectList],
             );
             setMoreLoader(false);
           } else {
@@ -172,6 +176,12 @@ export const PhotosScreen: React.FC<{
     );
   };
 
+  const moreLoader = () => {
+    if (isMoreLoader) {
+      return <LoadMore animating={isMoreLoader} />;
+    } else return null;
+  };
+
   return (
     <View testID="PhotosScreen" style={styles.full}>
       <View style={styles.body}>
@@ -186,18 +196,17 @@ export const PhotosScreen: React.FC<{
             data={photoList}
             renderItem={({ item, index }) => renderRaw(item, index)}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={[commonStyle.flatBottomSpace]}
-            style={{ ...commonStyle.flatRadiousStyle, ...styles.padLeft }}
-            numColumns={3}
+            contentContainerStyle={[
+              commonStyle.flatBottomSpace,
+              styles.padLeft,
+            ]}
+            style={{ ...commonStyle.flatRadiousStyle }}
+            numColumns={isTablet ? 4 : 3}
             keyExtractor={(item) => item.id}
             onEndReachedThreshold={0.1}
-            onEndReached={() => (endReach == false ? loadMorePage() : null)}
+            onEndReached={() => (!endReach ? loadMorePage() : null)}
             onMomentumScrollBegin={() => setEndReachedMomentum(false)}
-            ListFooterComponent={() => {
-              return isMoreLoader ? (
-                <LoadMore animating={isMoreLoader} />
-              ) : null;
-            }}
+            ListFooterComponent={moreLoader}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }

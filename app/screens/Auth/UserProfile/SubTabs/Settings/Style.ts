@@ -1,5 +1,5 @@
 import { ViewStyle, TextStyle, StyleSheet, Platform } from "react-native";
-import { color, font, fontSize } from "@theme/index";
+import { color, font, fontSize, horizontalScale, moderateScale } from "@app/Theme/index";
 
 export const FULL: ViewStyle = { flex: 1, backgroundColor: color.secondary };
 export const HEADERTOP: ViewStyle = {
@@ -23,7 +23,7 @@ export const COUNTRY_BODY: ViewStyle = {
   alignItems: "center",
   backgroundColor: color.palette.white,
   borderWidth: 1,
-  borderColor: "#bdbdbd",
+  borderColor: color.grayOne,
   borderRadius: 4,
   marginBottom: 3,
   marginVertical: 4,
@@ -50,7 +50,7 @@ export const ButtonWrapper1: ViewStyle = {
 export const DetailsWrapper: ViewStyle = {
   width: "100%",
   backgroundColor: color.palette.white,
-  borderWidth: 0.8,
+  borderWidth: fontSize(0.8),
   borderColor: color.border,
   borderRadius: 8,
   paddingHorizontal: 10,
@@ -215,8 +215,9 @@ export const style = StyleSheet.create({
     width: "100%",
     flex: 1,
     backgroundColor: color.white,
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-    marginTop: Platform.OS === "android" ? "-1%" : "-3%",
+    borderTopLeftRadius: moderateScale(30),
+    borderTopRightRadius: moderateScale(30),
+    paddingHorizontal:horizontalScale(20)
+    // marginTop: Platform.OS === "android" ? "-1%" : "-3%",
   },
 });

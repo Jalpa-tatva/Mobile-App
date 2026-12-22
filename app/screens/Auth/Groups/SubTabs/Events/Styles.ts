@@ -1,5 +1,5 @@
 import { StyleSheet, ViewStyle } from "react-native";
-import { color } from "@theme/index";
+import { color } from "@app/Theme/index";
 
 export const FULL: ViewStyle = { flex: 1, backgroundColor: color.white };
 

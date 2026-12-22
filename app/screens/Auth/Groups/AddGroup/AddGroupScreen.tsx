@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useRef, memo } from "react";
-import { View, Keyboard, TouchableOpacity, BackHandler } from "react-native";
+import {
+  View,
+  Keyboard,
+  TouchableOpacity,
+  BackHandler,
+  TextInput,
+} from "react-native";
 
 // import external libraries
 import { Formik } from "formik";
@@ -8,10 +14,10 @@ import * as yup from "yup";
 import { Country } from "react-native-country-picker-modal";
 
 // import custom function & component
-import I18n from "@app/i18n/i18n";
-import { Button, Header, Text, Input } from "@app/components";
-import { addNewGroup } from "@app/services/api/groups";
-import { translate } from "@app/i18n";
+import I18n from "@app/I18n/I18n";
+import { Button, Header, Text, Input } from "@app/Components";
+import { addNewGroup } from "@app/Services/Api/Groups";
+import { translate } from "@app/I18n";
 
 // import custom styling & utils
 import {
@@ -31,12 +37,12 @@ import {
   LabelStyle,
   Style,
 } from "./Style";
-import { color, fontSize } from "@app/theme";
+import { color, fontSize } from "@app/Theme";
 import { styleWrapper } from "../SubTabs/Issues/AddIssue/styles";
-import useAppNavigation from "@app/navigation/navigation";
-import { SafeCountryPicker } from "@app/constants";
-import RNKeyboardView from "@app/components/RNKeyboardView/RNKeyboardView";
-import styleConfig from "@app/theme/styleConfig";
+import useAppNavigation from "@app/Navigation/navigation";
+import { SafeCountryPicker } from "@app/Constants";
+import RNKeyboardView from "@app/Components/CustomKeyboardView/CustomKeyboardView";
+import styleConfig from "@app/Theme/styleConfig";
 
 /**
  * Create a country picker component
@@ -67,13 +73,12 @@ const CustomCountryPicker = memo((props: CountryPickerProps) => {
     handleChange,
     setCountryParams: {
       countryCode,
-      onSelect,
       withFlag,
       withFilter,
       withCountryNameButton,
       withAlphaFilter,
       withEmoji,
-    },
+    } = {},
   } = props;
 
   const handleCountrySelect = (country: Country) => {
@@ -92,7 +97,6 @@ const CustomCountryPicker = memo((props: CountryPickerProps) => {
             onSelect={handleCountrySelect}
             {...{
               countryCode,
-              onSelect,
               withFlag,
               withFilter,
               withCountryNameButton,
@@ -103,7 +107,7 @@ const CustomCountryPicker = memo((props: CountryPickerProps) => {
             visible={isCountryVisible}
             onClose={() => setCountryVisibleCall(false)}
           />
-          <Text>{selectedCountry}</Text>
+          <Text style={CountryLabel}>{selectedCountry}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -149,24 +153,24 @@ export const AddGroupScreen: React.FC = () => {
   const navigation = useAppNavigation();
 
   const [isCountryVisible, setisCountryVisible] = useState(false);
-  const [selectedCountry, setSelectedCountry] = useState("United States");
+  const [selectedCountry, setSelectedCountry] = useState<any>("United States");
 
   const [isLoader, setIsLoader] = useState(false);
 
   const [countryCode, setCountryCode] = useState("US");
   const [withFlag] = useState(true);
-  const inputGroupName = useRef(null);
-  const inputDescription = useRef(null);
-  const inputLocation = useRef(null);
-  const inputCity = useRef(null);
-  const inputState = useRef(null);
-  const inputZipcode = useRef(null);
+  const inputGroupName = useRef<TextInput>(null);
+  const inputDescription = useRef<TextInput>(null);
+  const inputLocation = useRef<TextInput>(null);
+  const inputCity = useRef<TextInput>(null);
+  const inputState = useRef<TextInput>(null);
+  const inputZipcode = useRef<TextInput>(null);
 
   useEffect(() => {
     const focus = navigation.addListener("focus", () => {
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -181,7 +185,7 @@ export const AddGroupScreen: React.FC = () => {
 
   const onSelect = (country: Country) => {
     setCountryCode(country.cca2);
-    setSelectedCountry(JSON.parse(JSON.stringify(country.name)));
+    setSelectedCountry(country.name);
   };
 
   const initialValues: AddCareTeamValues = {
@@ -195,7 +199,7 @@ export const AddGroupScreen: React.FC = () => {
     privacy: "private",
   };
 
-  const addGroupApiCall = async (values: any) => {
+  const addGroupApiCall = (values: any) => {
     const formData = new FormData();
     formData.append("title", values.groupName);
     formData.append("category", "Careteams");
@@ -278,9 +282,11 @@ export const AddGroupScreen: React.FC = () => {
   };
   const setCountryParams = {
     countryCode: countryCode,
-    onSelect: onSelect,
     withFlag: withFlag,
+    withFilter: true,
+    withCountryNameButton: false,
     withAlphaFilter: true,
+    withEmoji: true,
   };
 
   return (
@@ -332,12 +338,12 @@ export const AddGroupScreen: React.FC = () => {
                     onChangeText={handleChange("groupName")}
                     onBlur={handleBlur("groupName")}
                     validation={() => {
-                      setFieldTouched("groupName");
+                      void setFieldTouched("groupName");
                     }}
                     error={touched.groupName && errors.groupName}
                     ref={inputGroupName}
                     onSubmitEditing={() => {
-                      inputDescription.current.focus();
+                      inputDescription.current?.focus();
                     }}
                     blurOnSubmit={false}
                     returnKeyType="next"
@@ -353,10 +359,10 @@ export const AddGroupScreen: React.FC = () => {
                     onChangeText={handleChange("description")}
                     onBlur={handleBlur("description")}
                     validation={() => {
-                      setFieldTouched("description");
+                      void setFieldTouched("description");
                     }}
                     onSubmitEditing={() => {
-                      inputLocation.current.focus();
+                      inputLocation.current?.focus();
                     }}
                     error={touched.description && errors.description}
                     returnKeyType="next"
@@ -387,12 +393,12 @@ export const AddGroupScreen: React.FC = () => {
                     onChangeText={handleChange("address")}
                     onBlur={handleBlur("address")}
                     validation={() => {
-                      setFieldTouched("address");
+                      void setFieldTouched("address");
                     }}
                     error={touched.address && errors.address}
                     ref={inputLocation}
                     onSubmitEditing={() => {
-                      inputCity.current.focus();
+                      inputCity.current?.focus();
                     }}
                     blurOnSubmit={false}
                     returnKeyType="next"
@@ -408,10 +414,10 @@ export const AddGroupScreen: React.FC = () => {
                     onChangeText={handleChange("city")}
                     onBlur={handleBlur("city")}
                     validation={() => {
-                      setFieldTouched("city");
+                      void setFieldTouched("city");
                     }}
                     onSubmitEditing={() => {
-                      inputState.current.focus();
+                      inputState.current?.focus();
                     }}
                     error={touched.city && errors.city}
                     returnKeyType="next"
@@ -429,10 +435,10 @@ export const AddGroupScreen: React.FC = () => {
                     onChangeText={handleChange("state")}
                     onBlur={handleBlur("state")}
                     validation={() => {
-                      setFieldTouched("state");
+                      void setFieldTouched("state");
                     }}
                     onSubmitEditing={() => {
-                      inputZipcode.current.focus();
+                      inputZipcode.current?.focus();
                     }}
                     error={touched.state && errors.state}
                     returnKeyType="next"
@@ -450,7 +456,7 @@ export const AddGroupScreen: React.FC = () => {
                     onChangeText={handleChange("zipCode")}
                     onBlur={handleBlur("zipCode")}
                     validation={() => {
-                      setFieldTouched("zipCode");
+                      void setFieldTouched("zipCode");
                     }}
                     error={touched.zipCode && errors.zipCode}
                     returnKeyType="next"

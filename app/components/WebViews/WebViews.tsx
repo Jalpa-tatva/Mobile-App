@@ -13,7 +13,6 @@ import { styles } from "./style";
 export interface WebViewsProps {
   type: string;
   source: string;
-  onStartLoading?: Function;
 }
 
 /**

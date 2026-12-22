@@ -6,7 +6,14 @@ import {
   StyleSheet,
   Dimensions,
 } from "react-native";
-import { color, font, fontSize } from "@theme/index";
+import {
+  color,
+  font,
+  fontSize,
+  isTablet,
+  moderateScale,
+  verticalScale,
+} from "@app/Theme/index";
 
 export const FULL: ViewStyle = { flex: 1, backgroundColor: color.secondary };
 
@@ -240,12 +247,11 @@ export const style = StyleSheet.create({
 export const styles = StyleSheet.create({
   spaceTop: { flex: 1, marginTop: fontSize(10), marginBottom: 100 },
   userImage: {
-    width: fontSize(122),
-    height: fontSize(122),
-    borderRadius: fontSize(122 / 2),
+    width: isTablet ? fontSize(140) : fontSize(125),
+    height: isTablet ? fontSize(140) : fontSize(125),
+    borderRadius: isTablet ? fontSize(140 / 2) : fontSize(125 / 2),
     borderWidth: 2,
     borderColor: color.palette.lightGrey,
-    backgroundColor: color.searchBg,
   },
   fullFlex: {
     flex: 1,
@@ -300,12 +306,12 @@ export const styles = StyleSheet.create({
     fontFamily: font.Poppins_SemiBold,
   },
   imageWrapper: {
-    width: fontSize(122),
-    height: fontSize(122),
-    borderRadius: fontSize(122 / 2),
-    backgroundColor: color.searchBg,
+    width: isTablet ? fontSize(140) : fontSize(125),
+    height: isTablet ? fontSize(140) : fontSize(125),
+    borderRadius: isTablet ? fontSize(140 / 2) : fontSize(125 / 2),
+    backgroundColor: color.white1,
     position: "absolute",
-    bottom: fontSize(6),
+    bottom: fontSize(2),
   },
   progressLabel: {
     color: "black",
@@ -314,14 +320,14 @@ export const styles = StyleSheet.create({
   },
   profileBackImg: {
     // width: '100%',
-    height: 200,
-    width: Dimensions.get("window").width + fontSize(5),
+    height: isTablet ? verticalScale(190) : 200,
+    width: Dimensions.get("window").width + fontSize(isTablet ? 20 : 5),
   },
   header: {
     alignItems: "center",
     backgroundColor: color.secondary,
     width: "100%",
-    height: Dimensions.get("window").height / 4,
+    height: Dimensions.get("window").height / (isTablet ? 3 : 3.5),
     position: "relative",
   },
   sheetHeader: {
@@ -329,14 +335,14 @@ export const styles = StyleSheet.create({
     width: "100%",
     position: "relative",
     paddingLeft: 15,
-    paddingBottom:10,
+    paddingBottom: 10,
     borderBottomWidth: 0.6,
-    borderBottomColor:color.whiteOld
+    borderBottomColor: color.whiteOld,
   },
   profileWrapper: {
     flex: 1,
     position: "absolute",
-    bottom: fontSize(-20),
+    bottom: isTablet ? fontSize(-15) : fontSize(-20),
   },
   designation: {
     fontSize: fontSize(11),
@@ -372,10 +378,11 @@ export const styles = StyleSheet.create({
   subWrapper: {
     padding: fontSize(10),
     flexDirection: "row",
+    alignItems: "center",
   },
   dateTime: {
     fontFamily: font.Poppins_Medium,
-    fontSize: fontSize(10.5),
+    fontSize: fontSize(11),
     color: color.palette.darkGray,
     alignSelf: "flex-end",
   },
@@ -394,13 +401,19 @@ export const styles = StyleSheet.create({
   },
   userName: {
     fontFamily: font.Poppins_Medium,
-    fontSize: fontSize(12.5),
+    fontSize: fontSize(13.5),
     color: color.palette.black,
     flex: 1,
   },
   userDetail: {
     justifyContent: "center",
     alignItems: "center",
+  },
+
+  userDetailLbl: {
+    fontFamily: font.Poppins_Regular,
+    fontSize: fontSize(11),
+    color: color.palette.black,
   },
   LoaderWrapper: {
     flexDirection: "row",
@@ -416,8 +429,8 @@ export const styles = StyleSheet.create({
     flex: 1,
     // padding: 24,
     backgroundColor: color.secondary,
-    borderTopRightRadius: 30,
-    borderTopLeftRadius: 30,
+    borderTopLeftRadius: moderateScale(30),
+    borderTopRightRadius: moderateScale(30),
   },
   nonFocus: {
     marginLeft: fontSize(10),
@@ -541,6 +554,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: color.imagebg,
     marginRight: fontSize(10),
+    top: 1,
   },
 
   titleStyle: {

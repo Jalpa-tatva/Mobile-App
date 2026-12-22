@@ -1,10 +1,11 @@
+
 import React, { useState, useEffect } from "react";
-import { Button, Text, AlertBox, Header, Loader } from "@app/components";
+import { Button, Text, AlertBox, Header, Loader } from "@app/Components";
 
 import Snackbar from "react-native-snackbar";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
-import I18n from "@app/i18n/i18n";
+import I18n from "@app/I18n/I18n";
 import {
   View,
   TouchableWithoutFeedback,
@@ -30,28 +31,29 @@ import {
 } from "./Style";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { translate } from "@app/i18n";
-import { color, font, fontSize } from "@app/theme";
-import { MODULES, PROFILE } from "@app/constants";
-import { getMySettings, postMySettings } from "@app/services/api/profile";
-import { deleteAccount } from "@app/services/api/groups";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
-import useAppNavigation from "@app/navigation/navigation";
-import { MaterialIcons } from "@app/utils/icons/VectorIcons";
-import { profileDetail } from "@app/redux/reducer/profileReducer";
-import { trackApiEvent } from "@app/utils/appReport/ActivityReport";
-import { points } from "@app/utils/appReport/ReportPoint";
-import { method } from "@app/services/api/Method";
+import { translate } from "@app/I18n";
+import { color, font, fontSize } from "@app/Theme";
+import { MODULES, PROFILE } from "@app/Constants";
+import { getMySettings, postMySettings } from "@app/Services/Api/Profile";
+import { deleteAccount } from "@app/Services/Api/Groups";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
+import useAppNavigation from "@app/Navigation/navigation";
+import { MaterialIcons } from "@app/Utils/Icons/VectorIcons";
+import { profileDetail } from "@app/Redux/Reducer/ProfileReducer";
+import { trackApiEvent } from "@app/Utils/AppReport/ActivityReport";
+import { points } from "@app/Utils/AppReport/ReportPoint";
+import { method } from "@app/Services/Api/Method";
+import DeviceInfo from "react-native-device-info";
+import { assets } from "../../../../../../Assets/images";
+import { BiometricEnableModal } from "@app/Components/AlertBox/BiometricAlert";
 import {
   biometricPermission,
   checkBiometricAvailability,
   getUserCredentials,
   removeBiometric,
-} from "@app/components/Biometric/biometric";
-import DeviceInfo from "react-native-device-info";
-import { assets } from "../../../../../../assets/images";
-import { BiometricEnableModal } from "@app/components/AlertBox/BiometricAlert";
+} from "@app/Components/Biometric/Biometric";
+import { checkDeviceSecurity } from "@app/Utils/DeviceSecurity";
 
 export interface SettingsProps {
   firstName: string;
@@ -106,12 +108,26 @@ export const SettingsScreen: React.FC = () => {
     if (isEnabled) {
       setOpenDisableModel(true);
     } else {
-      enableBiometric();
+      void enableBiometric();
     }
   };
 
   const enableBiometric = async () => {
     try {
+      const security = await checkDeviceSecurity();
+      if (!security.isSecure) {
+        Snackbar.show({
+          text:
+            translate("securityAlert.biometricDisabledMessage") ||
+            "Biometric authentication is disabled on rooted or jailbroken devices.",
+          duration: Snackbar.LENGTH_LONG,
+          backgroundColor: color.red,
+          textColor: color.palette.white,
+          numberOfLines: 5,
+        });
+        return;
+      }
+
       const { available } = await checkBiometricAvailability();
       if (available) setOpenModel(true);
     } catch (error) {
@@ -120,8 +136,8 @@ export const SettingsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    checkBiometric();
-    getKeyValue();
+    void checkBiometric();
+    void getKeyValue();
   }, []);
 
   const checkBiometric = async () => {
@@ -131,6 +147,12 @@ export const SettingsScreen: React.FC = () => {
 
   const getKeyValue = async () => {
     try {
+      const security = await checkDeviceSecurity();
+      if (!security.isSecure) {
+        setIsEnabled(false);
+        return;
+      }
+
       const { user } = await getUserCredentials(login_detail?.email);
       setIsEnabled(user?.biometric?.enabled);
     } catch (error) {
@@ -144,7 +166,7 @@ export const SettingsScreen: React.FC = () => {
       getSettingAPIService();
       const backHandler = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
 
       return () => backHandler.remove();
@@ -157,7 +179,7 @@ export const SettingsScreen: React.FC = () => {
     const unsubscribe = navigation.addListener("blur", () => {
       const backHandler = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
 
       return () => backHandler.remove();
@@ -332,10 +354,10 @@ export const SettingsScreen: React.FC = () => {
       });
   };
 
-  const deleteAccountApiCall = async () => {
+  const deleteAccountApiCall = () => {
     setAccountDelete(false);
     setDeleteLoader(true);
-    await deleteAccount(userUniqueId)
+    deleteAccount(userUniqueId)
       .then((response: any) => {
         if (response.data && response.data.length > 0) {
           if (response.data[0].status.code == 0) {
@@ -347,7 +369,7 @@ export const SettingsScreen: React.FC = () => {
               textColor: color.palette.white,
               numberOfLines: 5,
             });
-            AsyncStorage.clear();
+            void AsyncStorage.clear();
             navigation.replace(MODULES.Splash);
           } else {
             setDeleteLoader(false);
@@ -392,20 +414,39 @@ export const SettingsScreen: React.FC = () => {
 
   const onYes = async () => {
     try {
+      const security = await checkDeviceSecurity();
+      if (!security.isSecure) {
+        setOpenModel(false);
+        setIsEnabled(false);
+        await removeBiometric(login_detail?.email);
+        Snackbar.show({
+          text:
+            translate("securityAlert.biometricDisabledMessage") ||
+            "Biometric authentication is disabled on rooted or jailbroken devices.",
+          duration: Snackbar.LENGTH_LONG,
+          backgroundColor: color.red,
+          textColor: color.palette.white,
+          numberOfLines: 5,
+        });
+        return;
+      }
+
       const { user } = await getUserCredentials(login_detail?.email);
       setOpenModel(false);
-      setIsEnabled((previous) => !previous);
-      await biometricPermission(
-        true,
-        login_detail?.email,
-        login_detail?.password,
-        login_detail?.user_name,
-        login_detail?.userUniqueId,
-        deviceId,
-        Platform?.OS,
-        "",
-        user?.biometric?.asked
-      );
+      const enabled = await biometricPermission({
+        available: true,
+        email: login_detail?.email,
+        password: login_detail?.password,
+        user_name: login_detail?.user_name,
+        user_id: login_detail?.userUniqueId,
+        device_id: deviceId,
+        platform: Platform?.OS,
+        title: "",
+        asked: user?.biometric?.asked,
+      });
+      if (enabled === true) {
+        setIsEnabled(true);
+      }
     } catch (error) {
       console.log("error are stored", error);
     }
@@ -499,7 +540,11 @@ export const SettingsScreen: React.FC = () => {
         <AlertBox
           visible={dialogEmailOptIn}
           title={I18n.t("Userprofile.EmailUpdates")}
-          titleStyle={{ width: "100%", fontFamily: font.Poppins_Bold }}
+          titleStyle={{
+            width: "100%",
+            fontFamily: font.Poppins_Bold,
+            fontSize: fontSize(14),
+          }}
           messageStyle={{
             fontFamily: font.Poppins_Italic,
             fontSize: fontSize(12),
@@ -736,7 +781,7 @@ export const SettingsScreen: React.FC = () => {
                         />
                       </View>
                       <Text>{`${translate("AppDrawer.Biometric")} ${translate(
-                        "AppDrawer.Authentication"
+                        "AppDrawer.Authentication",
                       )}`}</Text>
                     </View>
                     <View>

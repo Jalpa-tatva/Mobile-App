@@ -1,7 +1,7 @@
 import * as RNLocalize from 'react-native-localize';
 import I18n from 'i18n-js';
 
-const en = require('./en');
+const en = require('./en.json');
 
 I18n.fallbacks = true;
 I18n.translations = {en};

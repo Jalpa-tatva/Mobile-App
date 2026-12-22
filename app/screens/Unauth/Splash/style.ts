@@ -1,6 +1,6 @@
 import {ViewStyle, ImageStyle, TextStyle} from 'react-native';
-import {color, font, fontSize} from '@theme/index';
-import styleConfig from '@app/theme/styleConfig';
+import {color, font, fontSize} from '@app/Theme/index';
+import styleConfig from '@app/Theme/styleConfig';
 
 export const full: ViewStyle = {
   flex: 1,

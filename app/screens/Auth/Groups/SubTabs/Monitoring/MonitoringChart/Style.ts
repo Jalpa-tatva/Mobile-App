@@ -5,8 +5,7 @@ import {
   Platform,
   StyleSheet,
 } from "react-native";
-import { color, font, fontSize } from "@theme/index";
-import styleConfig from "@app/theme/styleConfig";
+import { color, font, fontSize } from "@app/Theme/index";
 
 export const FULL: ViewStyle = { flex: 1, backgroundColor: color.secondary };
 

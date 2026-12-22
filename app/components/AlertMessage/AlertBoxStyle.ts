@@ -1,5 +1,5 @@
 import {StyleSheet} from 'react-native';
-import {color, fontSize, font} from '../../theme';
+import {color, fontSize, font} from '@app/Theme';
 
 export const styles = StyleSheet.create({
   dialogStyle: {

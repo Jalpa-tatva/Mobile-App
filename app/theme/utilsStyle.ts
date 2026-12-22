@@ -1,20 +1,20 @@
-import {ViewStyle, Platform} from 'react-native';
-import {color, fontSize} from '@theme/index';
+import { ViewStyle, Platform } from "react-native";
+import { color } from "@app/Theme/index";
 
-export const Full: ViewStyle = {flex: 1, backgroundColor: color.secondary};
+export const Full: ViewStyle = { flex: 1, backgroundColor: color.secondary };
 
 export const HeaderTop: ViewStyle = {
-  alignItems: 'center',
-  justifyContent: 'center',
+  alignItems: "center",
+  justifyContent: "center",
   backgroundColor: color.secondary,
 };
 
 export const Body: ViewStyle = {
-  width: '100%',
-  height: '88%',
+  width: "100%",
+  height: "88%",
   flex: 1,
   backgroundColor: color.white,
   borderTopLeftRadius: 30,
   borderTopRightRadius: 30,
-  marginTop: Platform.OS === 'android' ? '-1%' : '-3%',
+  marginTop: Platform.OS === "android" ? "-1%" : "-3%",
 };

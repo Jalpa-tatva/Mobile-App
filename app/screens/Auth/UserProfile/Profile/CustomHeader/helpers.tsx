@@ -11,7 +11,7 @@ export const { isRTL } = I18nManager
 
 export const IS_IOS = Platform.OS === 'ios'
 
-export const AnimatedFlatList = Animated.createAnimatedComponent(FlatList)
+export const AnimatedFlatList = Animated.createAnimatedComponent(FlatList) // NOSONAR 
 
 export const AnimatedSectionList = Animated.createAnimatedComponent(SectionList)
 

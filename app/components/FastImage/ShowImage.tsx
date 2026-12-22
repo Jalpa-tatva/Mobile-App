@@ -1,96 +1,92 @@
-import React, {useEffect, useState} from 'react';
-import {TouchableOpacity} from 'react-native';
+import React, { useState } from "react";
+import {
+  TouchableOpacity,
+  StyleProp,
+  ViewStyle,
+} from "react-native";
+import ImageView from "react-native-image-viewing";
+import FastImage from "react-native-fast-image";
 
-// Import external library
-import ImageView from 'react-native-image-viewing';
-import FastImage from 'react-native-fast-image';
-
-/**
- * ShowImage Props
- */
-export interface ShowImageProps {
+type ShowImageProps = {
   imageList?: Array<{}>;
   index?: number;
-  imageStyle?: object;
-  containerStyle?: object;
+  imageStyle?: any;
+  containerStyle?: StyleProp<ViewStyle>;
   url?: string;
-  source: any;
+  source?: React.ComponentProps<typeof FastImage>["source"];
   resizeMode?: string;
   tintColor?: string;
-}
-
-/**
- * Default Props
- */
-const defaultProps = {
-  imageList: [],
-  index: 0,
-  imageStyle: {},
-  containerStyle: {},
-  url: '',
-  source: '',
-  tintColor: '',
 };
 
-/**
- * ShowImage Component
- */
-const ShowImage = (props: ShowImageProps) => {
-  const [visible, setIsVisible] = useState(false);
+const ShowImage = ({
+  imageList = [],
+  index = 0,
+  imageStyle,
+  containerStyle,
+  url = "",
+  source,
+  resizeMode = "cover",
+  tintColor,
+}: ShowImageProps) => {
+  const [visible, setVisible] = useState(false);
 
-  useEffect(() => {
-    sizeMode();
-  }, []);
+  const getResizeMode = () => {
+    switch (resizeMode) {
+      case "stretch":
+        return FastImage.resizeMode.stretch;
 
-  const sizeMode = () => {
-    if (props?.resizeMode == 'stretch') {
-      return FastImage.resizeMode.stretch;
-    } else if (props?.resizeMode == 'contain') {
-      return FastImage.resizeMode.contain;
-    } else if (props?.resizeMode == 'center') {
-      return FastImage.resizeMode.center;
-    } else {
-      return FastImage.resizeMode.cover;
+      case "contain":
+        return FastImage.resizeMode.contain;
+
+      case "center":
+        return FastImage.resizeMode.center;
+
+      default:
+        return FastImage.resizeMode.cover;
     }
   };
 
-  const ImageComp = () => {
+  const imageSource = source ?? {
+    uri: url,
+    headers: {
+      Authorization: "someAuthToken",
+    },
+    priority: FastImage.priority.normal,
+  };
+
+  const renderImage = () => (
+    <FastImage
+      style={imageStyle}
+      source={imageSource}
+      resizeMode={getResizeMode()}
+      tintColor={tintColor}
+    />
+  );
+
+  if (imageList.length === 0) {
+    return renderImage();
+  }
+
+  if (visible) {
     return (
-      <FastImage
-        style={props?.imageStyle}
-        source={
-          props?.source
-            ? props?.source
-            : {
-                uri: props.url,
-                headers: {Authorization: 'someAuthToken'},
-                priority: FastImage.priority.normal,
-              }
-        }
-        resizeMode={sizeMode()}
-        tintColor={props?.tintColor}
+      <ImageView
+        images={imageList}
+        imageIndex={index}
+        visible={visible}
+        onRequestClose={() => setVisible(false)}
       />
     );
-  };
-  return props?.imageList && props?.imageList.length > 0 ? (
-    visible ? (
-      <ImageView
-        images={props?.imageList}
-        imageIndex={props?.index}
-        visible={visible}
-        onRequestClose={() => setIsVisible(false)}
-      />
-    ) : (
-      <TouchableOpacity
-        style={props?.containerStyle}
-        onPress={() => setIsVisible(true)}>
-        <ImageComp />
-      </TouchableOpacity>
-    )
-  ) : (
-    <ImageComp />
+  }
+
+  return (
+    <TouchableOpacity
+      style={containerStyle}
+      activeOpacity={0.8}
+      onPress={() => setVisible(true)}
+    >
+      {renderImage()}
+    </TouchableOpacity>
   );
 };
 
-ShowImage.defaultProps = defaultProps;
 export default ShowImage;

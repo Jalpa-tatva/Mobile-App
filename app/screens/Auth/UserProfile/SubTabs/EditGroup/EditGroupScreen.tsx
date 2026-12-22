@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   BackHandler,
   Alert,
+  TextInput,
 } from "react-native";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 
@@ -25,15 +26,15 @@ import uuid from "react-native-uuid";
 import RNFetchBlob from "rn-fetch-blob";
 
 // import custom function & component
-import { editGroup } from "@app/services/api/groups";
-import { translate } from "@app/i18n";
-import { Button, Header, Text, Input } from "@app/components";
-import { getUserDetail, SafeCountryPicker, SafeRBSheet } from "@app/constants";
-import I18n from "@app/i18n/i18n";
+import { addNewGroup } from "@app/Services/Api/Groups";
+import { translate } from "@app/I18n";
+import { Button, Header, Text, Input } from "@app/Components";
+import { SafeCountryPicker, SafeRBSheet } from "@app/Constants";
+import I18n from "@app/I18n/I18n";
 
 // import custom styling & utils
-import { color } from "@app/theme";
-import commonStyle from "@app/theme/commonStyle";
+import { color } from "@app/Theme";
+import commonStyle from "@app/Theme/commonStyle";
 import {
   FULL,
   HEADERTOP,
@@ -60,9 +61,9 @@ import {
   spaceTop,
   Style,
 } from "./Style";
-import ShowImage from "@app/components/FastImage/ShowImage";
-import { useRedux } from "@app/redux/hooks";
-import { content } from "@app/utils/string";
+import ShowImage from "@app/Components/FastImage/ShowImage";
+import { useRedux } from "@app/Redux/hooks";
+import { content } from "@app/Utils/String";
 
 /**
  * validationSchema
@@ -98,7 +99,12 @@ export interface EditGroupsValues {
   country: string;
   privacy: string;
 }
-
+interface ImageProps {
+  uri: string;
+  width: string | number;
+  height: string | number;
+  mime: string;
+}
 interface ImageFileProps {
   path?: string;
   uri?: string;
@@ -119,11 +125,11 @@ export const EditGroupScreen: React.FC = () => {
   const [loginDetail, setLoginDetail] = useState({ email: "", password: "" });
   const [isRemove, setIsRemove] = useState(false);
   const [defaultImage, setDefaultImage] = useState(item.imageUrl);
-  const [image, setImage] = useState(null);
+  const [image, setImage] = useState<ImageProps | null>(null);
   const [imageFile, setImageFile] = useState<ImageFileProps>({});
   const [isCountryVisible, setisCountryVisible] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState(
-    item?.country ? item?.country.trim() : "South Africa"
+    item?.country ? item?.country.trim() : "South Africa",
   );
   const [isLoader, setIsLoader] = useState(false);
   const [isLoaderPhoto, setIsLoaderPhoto] = useState(false);
@@ -135,11 +141,11 @@ export const EditGroupScreen: React.FC = () => {
   const [withFilter] = useState(true);
   const [withAlphaFilter] = useState(true);
   const inputGroupName = useRef(null);
-  const inputDescription = useRef(null);
-  const inputLocation = useRef(null);
-  const inputCity = useRef(null);
-  const inputState = useRef(null);
-  const inputZipcode = useRef(null);
+  const inputDescription = useRef<TextInput>(null);
+  const inputLocation = useRef<TextInput>(null);
+  const inputCity = useRef<TextInput>(null);
+  const inputState = useRef<TextInput>(null);
+  const inputZipcode = useRef<TextInput>(null);
 
   useEffect(() => {
     getData();
@@ -151,7 +157,7 @@ export const EditGroupScreen: React.FC = () => {
       }
       const backHandler = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
 
       return () => backHandler.remove();
@@ -160,7 +166,7 @@ export const EditGroupScreen: React.FC = () => {
     return focus;
   }, []);
 
-  const getData = async () => {
+  const getData = () => {
     // const loginData: any = await getUserDetail();
     setLoginDetail({
       email: login_detail?.email,
@@ -175,7 +181,7 @@ export const EditGroupScreen: React.FC = () => {
 
   const onSelect = (country: Country) => {
     setCountryCode(country.cca2);
-    setSelectedCountry(JSON.parse(JSON.stringify(country.name)));
+    setSelectedCountry(country.name);
   };
 
   const initialValues: EditGroupsValues = {
@@ -197,7 +203,7 @@ export const EditGroupScreen: React.FC = () => {
     }
   };
 
-  const editGroupApiCall = async (values: any) => {
+  const editGroupApiCall = (values: any) => {
     const formData = new FormData();
     formData.append("id", item.id);
     formData.append("title", values.groupName);
@@ -214,15 +220,13 @@ export const EditGroupScreen: React.FC = () => {
 
     formData.append(
       "privacy",
-      item.category == "Groups" || "Careteams" ? "private" : "public"
+      item.category == "Groups" || "Careteams" ? "private" : "public",
     );
-
 
     setIsLoader(true);
 
-    editGroup(formData)
+    addNewGroup(formData)
       .then((res) => {
-        console.log("editGroup", JSON.stringify(res));
 
         setIsLoader(false);
         if (res.data && res.data.length > 0) {
@@ -234,7 +238,7 @@ export const EditGroupScreen: React.FC = () => {
               textColor: color.palette.white,
               numberOfLines: 5,
             });
-            route?.params?.setReload(true)
+            route?.params?.setReload(true);
             navigation.goBack(null);
           } else {
             console.log("err=2=", JSON.stringify(res));
@@ -271,7 +275,7 @@ export const EditGroupScreen: React.FC = () => {
       .then((image) => {
         console.log("received image", image);
         setImageFile(image);
-        refRBSheet.current.close();
+        refRBSheet.current?.close();
 
         setIsRemove(true);
         let fileObject = {
@@ -297,7 +301,7 @@ export const EditGroupScreen: React.FC = () => {
       .then((image) => {
         console.log("received image", image);
         setImageFile(image);
-        refRBSheet.current.close();
+        refRBSheet.current?.close();
         setIsRemove(true);
         let fileObject = {
           uri: image.path,
@@ -315,11 +319,11 @@ export const EditGroupScreen: React.FC = () => {
   };
 
   const openSelection = () => {
-    refRBSheet.current.open();
+    refRBSheet.current?.open();
   };
 
   const onRemove = () => {
-    setImage([]);
+    setImage(null);
     setIsRemove(false);
   };
 
@@ -333,10 +337,12 @@ export const EditGroupScreen: React.FC = () => {
 
   const uploadPhoto = () => {
     setIsLoaderPhoto(true);
-
-    const uri = imageFile.path.replace("file:///", "/");
-
-    const path = imageFile.path ? imageFile.path : imageFile.uri;
+    const path = imageFile.path || imageFile.uri;
+    if (!path) {
+      setIsLoader(false);
+      return;
+    }
+    const uri = path.replace("file:///", "/");
     const extension = path.split(".").pop();
     const keyss = `${uuid.v4()}.${extension}`;
 
@@ -346,7 +352,7 @@ export const EditGroupScreen: React.FC = () => {
     const currentDate = date + "/" + month + "/" + year;
 
     const ha1 = md5(
-      `${loginDetail?.email}:${Config.REALM}:${loginDetail?.password}`
+      `${loginDetail?.email}:${Config.REALM}:${loginDetail?.password}`,
     );
     const ha2 = md5(`POST:` + "/api/profileImage?format=json");
     const responseAuth = md5(ha1 + ":" + currentDate + ":" + ha2);
@@ -356,7 +362,7 @@ export const EditGroupScreen: React.FC = () => {
       `${Config.BASE_URL}/api/profileImage?format=json`,
       {
         Accept: "application/json",
-        "X-Concursive-Key": Config.AUTH_KEY,
+        "X-Concursive-Key": Config.AUTH_KEY ?? "",
         "X-Concursive-Platform": "android",
         "Content-Type": "multipart/form-data",
         Authorization: `Digest username="${loginDetail?.email}", REALM="${Config.REALM}", nonce="${currentDate}", uri="/api/profileImage?format=json", algorithm="MD5", response="${responseAuth}"`,
@@ -366,10 +372,10 @@ export const EditGroupScreen: React.FC = () => {
         {
           name: "media",
           filename: keyss,
-          type: image.mime,
+          type: image?.mime,
           data: RNFetchBlob.wrap(uri),
         },
-      ]
+      ],
     )
       .then((res) => {
         setIsLoaderPhoto(false);
@@ -459,7 +465,7 @@ export const EditGroupScreen: React.FC = () => {
               name="circle-with-cross"
               size={25}
               onPress={() => {
-                refRBSheet.current.close();
+                refRBSheet.current?.close();
               }}
               color={color.palette.blackSecondary}
             />
@@ -503,7 +509,7 @@ export const EditGroupScreen: React.FC = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => refRBSheet.current.close()}
+              onPress={() => refRBSheet.current?.close()}
               style={OverLayButtonContainerCencel}
             >
               <Text style={OverLayButtonText}>
@@ -579,27 +585,20 @@ export const EditGroupScreen: React.FC = () => {
                           ? translate("addGroup.careNameLbl")
                           : translate("addGroup.groupNameLbl")
                       }
-                      //label={translate('addGroup.groupNameLbl')}
                       mandatory={false}
                       value={values.groupName}
                       onChangeText={handleChange("groupName")}
                       onBlur={handleBlur("groupName")}
                       validation={() => {
-                        setFieldTouched("groupName");
+                        void setFieldTouched("groupName");
                       }}
-                      style={
-                        editMode
-                          ? {
-                              ...IsEditTextInputView,
-                              ...commonStyle.textSubLabel,
-                            }
-                          : commonStyle.textSubLabel
-                      }
+                      style={commonStyle.textSubLabel}
+                      styleWrapper={editMode ? IsEditTextInputView : null}
                       styleLable={commonStyle.textLabel}
                       error={touched.groupName && errors.groupName}
                       ref={inputGroupName}
                       onSubmitEditing={() => {
-                        inputDescription.current.focus();
+                        inputDescription.current?.focus();
                       }}
                       placeholderTextColor={
                         editMode
@@ -619,22 +618,16 @@ export const EditGroupScreen: React.FC = () => {
                     <Input
                       label={translate("addGroup.descriptionLbl")}
                       value={values.description}
-                      style={
-                        editMode
-                          ? {
-                              ...IsEditTextInputView,
-                              ...commonStyle.textSubLabel,
-                            }
-                          : commonStyle.textSubLabel
-                      }
+                      style={commonStyle.textSubLabel}
+                      styleWrapper={editMode ? IsEditTextInputView : null}
                       styleLable={commonStyle.textLabel}
                       onChangeText={handleChange("description")}
                       onBlur={handleBlur("description")}
                       validation={() => {
-                        setFieldTouched("description");
+                        void setFieldTouched("description");
                       }}
                       onSubmitEditing={() => {
-                        inputLocation.current.focus();
+                        inputLocation.current?.focus();
                       }}
                       error={touched.description && errors.description}
                       returnKeyType="next"
@@ -664,26 +657,20 @@ export const EditGroupScreen: React.FC = () => {
                     <Input
                       label={translate("addEvent.addressLbl")}
                       mandatory={false}
-                      style={
-                        editMode
-                          ? {
-                              ...IsEditTextInputView,
-                              ...commonStyle.textSubLabel,
-                            }
-                          : commonStyle.textSubLabel
-                      }
+                      style={commonStyle.textSubLabel}
+                      styleWrapper={editMode ? IsEditTextInputView : null}
                       styleLable={commonStyle.textLabel}
                       value={values.address}
                       onChangeText={handleChange("address")}
                       onBlur={handleBlur("address")}
                       validation={() => {
-                        setFieldTouched("address");
+                        void setFieldTouched("address");
                       }}
                       error={touched.address && errors.address}
                       ref={inputLocation}
                       editable={editMode}
                       onSubmitEditing={() => {
-                        inputCity.current.focus();
+                        inputCity.current?.focus();
                       }}
                       blurOnSubmit={false}
                       returnKeyType="next"
@@ -698,22 +685,16 @@ export const EditGroupScreen: React.FC = () => {
                     <Input
                       label={translate("addEvent.cityLbl")}
                       value={values.city}
-                      style={
-                        editMode
-                          ? {
-                              ...IsEditTextInputView,
-                              ...commonStyle.textSubLabel,
-                            }
-                          : commonStyle.textSubLabel
-                      }
+                      style={commonStyle.textSubLabel}
+                      styleWrapper={editMode ? IsEditTextInputView : null}
                       styleLable={commonStyle.textLabel}
                       onChangeText={handleChange("city")}
                       onBlur={handleBlur("city")}
                       validation={() => {
-                        setFieldTouched("city");
+                        void setFieldTouched("city");
                       }}
                       onSubmitEditing={() => {
-                        inputState.current.focus();
+                        inputState.current?.focus();
                       }}
                       error={touched.city && errors.city}
                       returnKeyType="next"
@@ -731,22 +712,16 @@ export const EditGroupScreen: React.FC = () => {
                     <Input
                       label={translate("addEvent.stateLbl")}
                       value={values.state}
-                      style={
-                        editMode
-                          ? {
-                              ...IsEditTextInputView,
-                              ...commonStyle.textSubLabel,
-                            }
-                          : commonStyle.textSubLabel
-                      }
+                      style={commonStyle.textSubLabel}
+                      styleWrapper={editMode ? IsEditTextInputView : null}
                       styleLable={commonStyle.textLabel}
                       onChangeText={handleChange("state")}
                       onBlur={handleBlur("state")}
                       validation={() => {
-                        setFieldTouched("state");
+                        void setFieldTouched("state");
                       }}
                       onSubmitEditing={() => {
-                        inputZipcode.current.focus();
+                        inputZipcode.current?.focus();
                       }}
                       error={touched.state && errors.state}
                       returnKeyType="next"
@@ -764,19 +739,13 @@ export const EditGroupScreen: React.FC = () => {
                     <Input
                       label={translate("addEvent.zipCodeLbl")}
                       value={values.zipCode}
-                      style={
-                        editMode
-                          ? {
-                              ...IsEditTextInputView,
-                              ...commonStyle.textSubLabel,
-                            }
-                          : commonStyle.textSubLabel
-                      }
+                      style={commonStyle.textSubLabel}
+                      styleWrapper={editMode ? IsEditTextInputView : null}
                       styleLable={commonStyle.textLabel}
                       onChangeText={handleChange("zipCode")}
                       onBlur={handleBlur("zipCode")}
                       validation={() => {
-                        setFieldTouched("zipCode");
+                        void setFieldTouched("zipCode");
                       }}
                       error={touched.zipCode && errors.zipCode}
                       returnKeyType="next"
@@ -801,10 +770,8 @@ export const EditGroupScreen: React.FC = () => {
                       <View
                         style={[
                           COUNTRY_BODY,
-                          {
-                            backgroundColor: editMode
-                              ? color.palette.lightGrey
-                              : null,
+                          editMode && {
+                            backgroundColor: color.searchBoxGrey,
                           },
                         ]}
                       >
@@ -823,7 +790,6 @@ export const EditGroupScreen: React.FC = () => {
                               withFilter,
                               withCountryNameButton,
                               withAlphaFilter,
-                              onSelect,
                               withEmoji,
                               withFlag,
                             }}

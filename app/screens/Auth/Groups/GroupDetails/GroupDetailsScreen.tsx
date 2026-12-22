@@ -25,17 +25,16 @@ import I18n from "i18n-js";
 import ImagePicker from "react-native-image-crop-picker";
 import Snackbar from "react-native-snackbar";
 import InAppBrowser from "react-native-inappbrowser-reborn";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // import custom function
-import { Text, Button } from "@components/index";
+import { Text, Button } from "@app/Components/index";
 import { HeaderItem } from "./HeaderItem";
 import {
   getMyAlbumList,
   getMyGroupDetail,
   postUpdateStatus,
-} from "@app/services/api/careTeam";
-import { groupTab } from "../../../../../assets/images";
+} from "@app/Services/Api/CareTeam";
+import { groupTab } from "../../../../../Assets/images";
 import {
   GROUP_DETAILS,
   MODULES,
@@ -44,7 +43,7 @@ import {
   STACK,
   TABS,
   useRBSheetRef,
-} from "@app/constants";
+} from "@app/Constants";
 import { Config } from "react-native-config";
 
 // import custom styling & utils
@@ -87,49 +86,54 @@ import {
   ButtonSheetTitle,
   styles,
 } from "./dialogStyle";
-import { color, fontSize } from "@app/theme";
-import commonStyle from "@app/theme/commonStyle";
+import { color, fontSize } from "@app/Theme";
+import commonStyle from "@app/Theme/commonStyle";
 
 // import render screen
 
-import { getMyDocument } from "@app/services/api/groups";
-import { showErrorMessage } from "@app/utils/commonFunction";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import { getMyDocument } from "@app/Services/Api/Groups";
+import { showErrorMessage } from "@app/Utils/CommonFunction";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 import {
   AntDesign,
   Entypo,
   FontAwesome,
   MaterialIcons,
-} from "@app/utils/icons/VectorIcons";
-import { useRedux } from "@app/redux/hooks";
-import { content } from "@app/utils/string";
-import { memberDetail } from "@app/redux/reducer/MemberReducer";
-import useAppNavigation, {
-  RootStackParamList,
-} from "@app/navigation/navigation";
-import { method } from "@app/services/api/Method";
-import { points } from "@app/utils/appReport/ReportPoint";
-import { trackApiEvent } from "@app/utils/appReport/ActivityReport";
-import CommonDropdown from "@app/components/DropDown/CommonDropDown";
-import {
-  GROUP_DETAILS_HEADER_SCREEN_MAP,
-  GROUP_DETAILS_SCREEN_MAP,
-  menuConfig,
-} from "@app/utils/NavigationConfigJson";
+} from "@app/Utils/Icons/VectorIcons";
+import { useRedux } from "@app/Redux/hooks";
+import { content } from "@app/Utils/String";
+import { memberDetail } from "@app/Redux/Reducer/MemberReducer";
+import useAppNavigation from "@app/Navigation/navigation";
+import { method } from "@app/Services/Api/Method";
+import { points } from "@app/Utils/AppReport/ReportPoint";
+import { trackApiEvent } from "@app/Utils/AppReport/ActivityReport";
+import CommonDropdown from "@app/Components/DropDown/CommonDropDown";
+import { GROUP_DETAILS_SCREEN_MAP } from "@app/Utils/NavigationConfigJson";
+import { requestCameraPermission } from "@app/Utils/Permissions/Permission";
+import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import { getSecureFCMToken } from "@app/Utils/Keychain";
 
 interface RBSheetAlbum {
   refRBSheetAlbum?: any;
   albumList?: Array<{}>;
-  onSheetAction?: () => void;
-  onCheckAccess?: Function;
-  openCamera?: Function;
-  pickSingle?: Function;
+  onSheetAction: () => void;
+  onCheckAccess: () => void;
+}
+
+interface RBSheetImage {
+  refRBSheetAlbum?: any;
+  onSheetAction: () => void;
+  openCamera: Function;
+  pickSingle: Function;
 }
 
 interface OverlayParams {
   imageUrl?: string;
   title?: string;
-  imageFile?: Record<string, any>;
+  imageFile?: {
+    path: string;
+    uri?: string;
+  } | null;
   formTypeInput?: unknown;
   assignUser?: string;
   albumList?: Array<Record<string, any>>;
@@ -147,14 +151,14 @@ interface OverlayParams {
 }
 interface OverlayPost {
   isVisible?: boolean;
-  onBackdropPress?: Function;
-  touchableHandle?: Function;
+  onBackdropPress: Function;
+  touchableHandle: Function;
   overlayParams?: OverlayParams;
 }
 
 interface RenderProps {
   type?: string;
-  onAction?: Function;
+  onAction: Function;
   document?: string;
   title?: string;
   source?: any;
@@ -197,7 +201,7 @@ const RenderRBSheet = memo((props: RBSheetAlbum) => {
           <Entypo
             name="circle-with-cross"
             size={25}
-            onPress={onSheetAction}
+            onPress={() => onSheetAction()}
             color={color.palette.black}
           />
         </View>
@@ -216,7 +220,7 @@ const RenderRBSheet = memo((props: RBSheetAlbum) => {
           />
 
           <TouchableOpacity
-            onPress={onSheetAction}
+            onPress={() => onSheetAction()}
             style={OverLayButtonContainerCencel}
           >
             <Text style={OverLayButtonText}>
@@ -229,7 +233,7 @@ const RenderRBSheet = memo((props: RBSheetAlbum) => {
   );
 });
 
-const RenderRBSheetImage = memo((props: RBSheetAlbum) => {
+const RenderRBSheetImage = memo((props: RBSheetImage) => {
   const { refRBSheetAlbum, onSheetAction, openCamera, pickSingle } = props;
 
   return (
@@ -317,7 +321,7 @@ const RenderOverlayPost = memo((props: OverlayPost) => {
     open,
     setOpen,
     setAssignUser,
-  }: any = props?.overlayParams;
+  }: any = props.overlayParams;
   return (
     <SafeOverlay
       overlayStyle={overlay}
@@ -441,8 +445,10 @@ const RenderOverlayPost = memo((props: OverlayPost) => {
   );
 });
 
-const RenderOverlayPostOther = (props: OverlayPost) => {
-  const { isVisible } = props;
+const RenderOverlayPostOther = (props: {
+  isVisible?: boolean;
+  overlayParams?: OverlayParams;
+}) => {
   const {
     imageUrl,
     title,
@@ -457,7 +463,7 @@ const RenderOverlayPostOther = (props: OverlayPost) => {
     <SafeOverlay
       overlayStyle={overlay}
       backdropStyle={backdropStyle}
-      isVisible={isVisible}
+      isVisible={props?.isVisible}
       onBackdropPress={() => actionOverlayPost(false)}
     >
       <KeyboardAwareScrollView
@@ -588,7 +594,7 @@ const GroupDetailsTab = createMaterialTopTabNavigator();
 let uniqueIds = "";
 let froms = "";
 let canEditInfos = "";
-let issueTab = GROUP_DETAILS.OpenIssue;
+let issueTab = GROUP_DETAILS.OpenIssue as any;
 let titles = "";
 
 let albumName = "";
@@ -608,6 +614,11 @@ type RouteProps = {
     screen: string;
   };
 };
+interface ImageType {
+  mime: string;
+  path?: string;
+  uri?: string;
+}
 
 const { groups } = content;
 type GroupDetailProps = RouteProp<RouteProps, "GroupDetail">;
@@ -648,14 +659,18 @@ export const GroupDetailsScreen: React.FC = () => {
   const [document, setDocument] = useState("0");
   const [isLoader, setIsLoader] = useState(false);
   const [request, setRequest] = useState("");
-  const [imageFile, setImageFile] = useState<{ path: string; uri?: string }>();
-  const [image, setImage] = useState(null);
+  const [imageFile, setImageFile] = useState<{
+    path: string;
+    uri?: string;
+  } | null>(null);
+
+  const [image, setImage] = useState<ImageType | null>(null);
   const [assignUser, setAssignUser] = useState("Unset");
-  const [groupDetails, setGroupDetail] = useState(null);
+  const [groupDetails, setGroupDetails] = useState<any>(null);
   const [loader, setLoader] = useState(false);
   const refRBSheetAlbum = useRBSheetRef();
   const refRBSheetImage = useRBSheetRef();
-  const formTypeInput = useRef(null);
+  const formTypeInput = useRef<any>(null);
   const isFocused = useIsFocused();
 
   useEffect(() => {
@@ -666,7 +681,7 @@ export const GroupDetailsScreen: React.FC = () => {
       getAlbumeList();
       const backHandler = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
 
       return () => backHandler.remove();
@@ -679,7 +694,7 @@ export const GroupDetailsScreen: React.FC = () => {
     const unsubscribe = navigation.addListener("blur", () => {
       const backHandler = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
 
       return () => backHandler.remove();
@@ -693,14 +708,14 @@ export const GroupDetailsScreen: React.FC = () => {
   };
 
   const backAction = (): boolean => {
-    global.getMessage = false;
-    global.conversationid = "";
-    global.screenName = "";
+    globalThis.getMessage = false;
+    globalThis.conversationid = "";
+    globalThis.screenName = "";
 
     if (route?.params?.screen === "profile") {
       navigation.goBack();
     } else {
-      global.initBottomTab = TABS.CareTeams;
+      globalThis.initBottomTab = TABS.CareTeams;
       navigation.replace(STACK.RootStack);
     }
 
@@ -735,7 +750,7 @@ export const GroupDetailsScreen: React.FC = () => {
         const statusCode = res?.data?.[0]?.status?.code || 200;
         await trackApiEvent({
           screen: `${MODULES.GroupDetailsScreen}_${I18n.t(
-            "groupDetails.albumList"
+            "groupDetails.albumList",
           )}`,
           endpoint: points.albumList,
           method: method.GET,
@@ -762,7 +777,7 @@ export const GroupDetailsScreen: React.FC = () => {
       .catch(async (err) => {
         await trackApiEvent({
           screen: `${MODULES.GroupDetailsScreen}_${I18n.t(
-            "groupDetails.albumList"
+            "groupDetails.albumList",
           )}`,
           endpoint: points.albumList,
           method: method.GET,
@@ -775,8 +790,6 @@ export const GroupDetailsScreen: React.FC = () => {
   };
 
   const checkTitleType = () => {
-    console.log("<===== groups props =====>", activeTab, canEditInfo);
-
     if (activeTab === GROUP_DETAILS.Groups && canEditInfo == "true") {
       return "Invite";
     } else {
@@ -785,8 +798,6 @@ export const GroupDetailsScreen: React.FC = () => {
   };
 
   const checkIconType = () => {
-    console.log("activeTab", activeTab);
-
     if (activeTab === GROUP_DETAILS.Activities) {
       return "post-add";
     } else if (activeTab === GROUP_DETAILS.Rx) {
@@ -803,6 +814,8 @@ export const GroupDetailsScreen: React.FC = () => {
     ) {
       return "date-range";
     }
+
+    return null;
   };
 
   const handleRightPress = () => {
@@ -824,7 +837,7 @@ export const GroupDetailsScreen: React.FC = () => {
     }
 
     if (activeTab === GROUP_DETAILS.Photos) {
-      refRBSheetImage.current.open();
+      refRBSheetImage?.current?.open();
     }
 
     if (activeTab === GROUP_DETAILS.Calanders) {
@@ -845,8 +858,8 @@ export const GroupDetailsScreen: React.FC = () => {
     if (groupDetails?.meetup === "true") {
       InAppBrowser.close();
 
-      openLink(
-        `https://meet.jit.si/${uniqueIds}#config.deeplinking.disabled=true`
+      void openLink(
+        `https://meet.jit.si/${uniqueIds}#config.deeplinking.disabled=true`,
       );
     }
   };
@@ -861,9 +874,7 @@ export const GroupDetailsScreen: React.FC = () => {
 
   const onEHR = () => {
     if (groupDetails?.electronichealthrecord === "true") {
-      navigation.navigate(
-        GROUP_DETAILS.HealthHistory as keyof RootStackParamList
-      );
+      navigation.navigate(GROUP_DETAILS.HealthHistory as any);
     }
     /*else {
       onAlertAction(true);
@@ -888,7 +899,7 @@ export const GroupDetailsScreen: React.FC = () => {
 
   const onCheckAccess = () => {
     setTimeout(() => {
-      refRBSheetImage.current.open();
+      refRBSheetImage?.current?.open();
     }, 1000);
   };
 
@@ -904,7 +915,9 @@ export const GroupDetailsScreen: React.FC = () => {
 
   const touchableHandle = () => {
     onKeyboardDismiss();
-    formTypeInput.current.close();
+    if (formTypeInput?.current) {
+      formTypeInput?.current?.close();
+    }
   };
 
   const pickSingle = () => {
@@ -915,7 +928,7 @@ export const GroupDetailsScreen: React.FC = () => {
       .then((image) => {
         console.log("receivedImage", image);
         setImageFile(image);
-        refRBSheetImage.current.close();
+        refRBSheetImage?.current?.close();
 
         let fileObject = {
           uri: image.path,
@@ -929,9 +942,6 @@ export const GroupDetailsScreen: React.FC = () => {
         onCheckPostImage();
       })
       .catch((e) => {
-        console.log(e);
-        // refRBSheetImage.current.close();
-
         Snackbar.show({
           text: e.message ? e.message : e,
           duration: Snackbar.LENGTH_SHORT,
@@ -944,11 +954,17 @@ export const GroupDetailsScreen: React.FC = () => {
   const onSheetAction = (action?: string) => {
     if (action === "open") {
       refRBSheetAlbum?.current?.open();
+    } else {
+      refRBSheetAlbum?.current?.close();
     }
   };
 
   const onSheetActionImage = (action?: string) => {
-    refRBSheetImage.current?.open();
+    if (action === "open") {
+      refRBSheetImage?.current?.open();
+    } else {
+      refRBSheetImage?.current?.close();
+    }
   };
 
   const actionOverlayPostPhoto = (request) => {
@@ -960,8 +976,8 @@ export const GroupDetailsScreen: React.FC = () => {
     }
   };
 
-  const openCamera = () => {
-    console.log("Camera");
+  const openCamera = async () => {
+    await requestCameraPermission();
     ImagePicker.openCamera({
       cropping: false,
       mediaType: "photo",
@@ -969,7 +985,7 @@ export const GroupDetailsScreen: React.FC = () => {
       .then((image) => {
         console.log("received image", image);
         setImageFile(image);
-        refRBSheetImage.current.close();
+        refRBSheetImage?.current?.close();
         let fileObject = {
           uri: image.path,
           width: image.width,
@@ -983,9 +999,6 @@ export const GroupDetailsScreen: React.FC = () => {
         onCheckPostImage();
       })
       .catch((e) => {
-        console.log(e);
-        // refRBSheetImage.current.close();
-
         Snackbar.show({
           text: e.message ? e.message : e,
           duration: Snackbar.LENGTH_SHORT,
@@ -997,14 +1010,18 @@ export const GroupDetailsScreen: React.FC = () => {
   };
 
   const uploadPhoto = () => {
+    if (!imageFile) {
+      return;
+    }
+
     setIsLoader(true);
-    console.log("uploadphoto");
 
     const uri = imageFile.path.replace("file:///", "/");
 
-    const path = imageFile.path ? imageFile.path : imageFile.uri;
-    const extension = path.split(".").pop();
+    const path = imageFile.path || imageFile.uri || "";
+    const extension = path.split(".").pop() || "";
     const keyUid = `${uuid.v4()}.${extension}`;
+
     const date = new Date().getDate();
     const month = new Date().getMonth() + 1;
     const year = new Date().getFullYear();
@@ -1013,12 +1030,16 @@ export const GroupDetailsScreen: React.FC = () => {
     const ha1 = md5(`${userEmail}:${Config.REALM}:${userPassword}`);
     const ha2 = md5(`POST:` + "/api/photo?format=json");
     const responseAuth = md5(ha1 + ":" + currentDate + ":" + ha2);
+    if (!image) {
+      return;
+    }
+
     RNFetchBlob.fetch(
       "POST",
       `${Config.BASE_URL}/api/photo?format=json`,
       {
         Accept: "application/json",
-        "X-Concursive-Key": Config.AUTH_KEY,
+        "X-Concursive-Key": Config.AUTH_KEY ?? "",
         "X-Concursive-Platform": "android",
         "Content-Type": "multipart/form-data",
         Authorization: `Digest username="${userEmail}", realm="${Config.REALM}", nonce="${currentDate}", uri="/api/photo?format=json", algorithm="MD5", response="${responseAuth}"`,
@@ -1034,10 +1055,9 @@ export const GroupDetailsScreen: React.FC = () => {
         { name: "albumId", data: albumId },
         { name: "caption", data: request },
         { name: "albumName", data: albumName },
-      ]
+      ],
     )
-      .then(async (res) => {
-        console.log("response of post activity", res);
+      .then((res) => {
         setIsLoader(false);
 
         let tempObj = res?.data?.length > 0 ? JSON.parse(res?.data) : [];
@@ -1063,21 +1083,11 @@ export const GroupDetailsScreen: React.FC = () => {
           });
         }
       })
-      .catch(async (err) => {
-        // await trackApiEvent({
-        //   screen: `${MODULES.GroupDetailsScreen}_${I18n.t(
-        //     "groupDetails.uploadPhoto"
-        //   )}`,
-        //   endpoint: points.uploadPhoto,
-        //   method: method.GET,
-        //   status: err?.response?.status || 500,
-        //   response: err?.response?.data || err?.message,
-        //   messageKey: I18n.t("EmptyView.somethingWentWrong"),
-        // });
+      .catch((err) => {
         Snackbar.show({
           text: err,
           duration: Snackbar.LENGTH_LONG,
-          backgroundColor: color.palette.lightGreen,
+          backgroundColor: color.palette.red,
           textColor: color.palette.white,
           numberOfLines: 5,
         });
@@ -1086,12 +1096,11 @@ export const GroupDetailsScreen: React.FC = () => {
   };
 
   const postUpdateStatusService = async () => {
-    let fcmtoken = await AsyncStorage.getItem("fcmtoken");
+    const fcmtoken = await getSecureFCMToken().catch(() => null);
     setIsLoader(true);
     postUpdateStatus(uniqueId, request.trim(), fcmtoken)
-      .then(async (res) => {
+      .then((res) => {
         setIsLoader(false);
-        console.log("statuc hiut res", res);
 
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
@@ -1120,7 +1129,7 @@ export const GroupDetailsScreen: React.FC = () => {
           console.log("err=1=");
         }
       })
-      .catch(async (err) => {
+      .catch((err) => {
         setIsLoader(false);
         console.log("err==", err);
       });
@@ -1153,7 +1162,7 @@ export const GroupDetailsScreen: React.FC = () => {
           },
         });
         InAppBrowser.close();
-      } else Linking.openURL(link);
+      } else void Linking.openURL(link);
     } catch (error) {
       InAppBrowser.close();
     }
@@ -1180,13 +1189,12 @@ export const GroupDetailsScreen: React.FC = () => {
   // };
 
   const checkAcess = () => {
-    console.log("response are getting111111", group_detail.category);
     getMyGroupDetail(uniqueIds)
       .then((res) => {
         console.log("response are getting@12344", res?.data);
         setLoader(false);
         if (res.data && res.data.length > 0) {
-          setGroupDetail(res.data[0].objectList[0]);
+          setGroupDetails(res.data[0].objectList[0]);
         } else {
           showErrorMessage("Error occured");
           setDocument("-");
@@ -1199,13 +1207,13 @@ export const GroupDetailsScreen: React.FC = () => {
   };
 
   const leftAction = () => {
-    global.getMessage = false;
-    global.conversationid = "";
-    global.screenName = "";
+    globalThis.getMessage = false;
+    globalThis.conversationid = "";
+    globalThis.screenName = "";
     if (route?.params?.screen == "profile") {
       navigation.goBack();
     } else {
-      global.initBottomTab = TABS.CareTeams;
+      globalThis.initBottomTab = TABS.CareTeams;
 
       navigation.replace(STACK.RootStack);
     }
@@ -1252,7 +1260,7 @@ export const GroupDetailsScreen: React.FC = () => {
 
   const onShareDetail = () => {
     if (request.trim() != "") {
-      postUpdateStatusService();
+      void postUpdateStatusService();
     } else {
       Snackbar.show({
         text: I18n.t("groupDetails.EnterUpdatePlease"),
@@ -1318,9 +1326,9 @@ export const GroupDetailsScreen: React.FC = () => {
           operation="back"
           title={title}
           onPressLeft={leftAction}
-          rightTitle={checkTitleType()}
+          rightTitle={checkTitleType() ?? ""}
           onPressRightTitle={handleRightPress}
-          rightIcon={checkIconType()}
+          rightIcon={checkIconType() ?? ""}
           onPressRightIcon={handleRightPress}
         />
         {/* {group_details_header_tab?.map((tab) => { */}
@@ -1413,6 +1421,113 @@ const iconMap = {
   [GROUP_DETAILS.Photos]: groupTab?.photos,
   [GROUP_DETAILS.Groups]: groupTab?.groups,
 };
+
+interface CustomTabBarProps extends BottomTabBarProps {
+  setRequest: React.Dispatch<React.SetStateAction<string>>;
+  setActiveTab: React.Dispatch<React.SetStateAction<string>>;
+  activitystreamAccess?: string;
+  videosAccess?: string;
+  rxAccess?: string;
+  calendarAccess?: string;
+  photosAccess?: string;
+}
+
+const CustomeTabBar = ({
+  state,
+  descriptors,
+  navigation,
+  setRequest,
+  setActiveTab,
+  activitystreamAccess,
+  videosAccess,
+  rxAccess,
+  calendarAccess,
+  photosAccess,
+}: CustomTabBarProps) => {
+  const setLabel = (options: any, route: any) => {
+    if (options.tabBarLabel !== undefined) {
+      return options.tabBarLabel;
+    } else if (options.title !== undefined) {
+      return options.title;
+    } else {
+      return route.name;
+    }
+  };
+
+  const onPressSave = (route: any, isFocused: boolean, event: any) => {
+    if (isFocused || event.defaultPrevented) return;
+
+    const accessMap: Record<string, string | undefined> = {
+      Activities: activitystreamAccess,
+      Videos: videosAccess,
+      Rx: rxAccess,
+      Calanders: calendarAccess,
+      Photos: photosAccess,
+    };
+
+    const access = accessMap[route.name];
+
+    if (access !== undefined && access !== "true") {
+      return;
+    }
+
+    setActiveTab(route.name);
+    setRequest("");
+    navigation.navigate(route.name);
+  };
+
+  return (
+    <View style={commonStyle.groupDetailMainStyle}>
+      {state.routes.map((route: any, index: number) => {
+        const { options } = descriptors[route.key];
+        const label = setLabel(options, route);
+        const isFocused = state.index === index;
+
+        const onPress = () => {
+          const event = navigation.emit({
+            type: "tabPress",
+            target: route.key,
+            canPreventDefault: true,
+          });
+
+          onPressSave(route, isFocused, event);
+        };
+
+        return (
+          <View style={commonStyle.UserProfileSubView} key={label}>
+            <TouchableOpacity
+              onPress={onPress}
+              style={
+                isFocused
+                  ? commonStyle.ActiveUserProfileSubTouch
+                  : commonStyle.UserProfileSubTouch
+              }
+            >
+              <Image
+                source={iconMap[label]}
+                resizeMode="contain"
+                style={[
+                  isFocused
+                    ? commonStyle.tabIconActiveStyle
+                    : commonStyle.tabIconunActiveStyle,
+                  label === GROUP_DETAILS.Videos && { width: fontSize(35) },
+                ]}
+              />
+
+              <View
+                style={
+                  isFocused
+                    ? commonStyle.profileActiveLine
+                    : commonStyle.profileUnactiveLine
+                }
+              />
+            </TouchableOpacity>
+          </View>
+        );
+      })}
+    </View>
+  );
+};
 const TabStack = ({
   setRequest,
   setActiveTab,
@@ -1432,93 +1547,6 @@ const TabStack = ({
   const { dynamic_tab } = useRedux([groups.dynamicTab]);
   const group_detail_tab =
     dynamic_tab?.group_detail_tab?.filter((tab) => tab.enable) || [];
-
-  const CustomeTabBar = ({ state, descriptors, navigation }) => {
-    const setLabel = (options, route) => {
-      if (options.tabBarLabel !== undefined) {
-        return options.tabBarLabel;
-      } else if (options.title !== undefined) {
-        return options.title;
-      } else {
-        return route.name;
-      }
-    };
-
-    const onPressSave = (route, isFocused, event) => {
-      if (isFocused || event.defaultPrevented) return;
-
-      const accessMap: Record<string, string> = {
-        Activities: activitystreamAccess,
-        Videos: videosAccess,
-        Rx: rxAccess,
-        Calanders: calendarAccess,
-        Photos: photosAccess,
-      };
-
-      const access = accessMap[route.name];
-
-      if (access !== undefined && access !== "true") {
-        /*   //alertMessage();*/
-        return;
-      }
-      console.log("route details", route);
-
-      setActiveTab(route.name);
-      setRequest("");
-      navigation.navigate(route.name);
-    };
-
-    return (
-      <View style={commonStyle.groupDetailMainStyle}>
-        {state.routes.map(
-          (route: { key: string | number; name: any }, index: any) => {
-            const { options } = descriptors[route.key];
-            const label = setLabel(options, route);
-            const isFocused = state.index === index;
-            const onPress = () => {
-              const event = navigation.emit({
-                type: "tabPress",
-                target: route.key,
-              });
-              onPressSave(route, isFocused, event);
-            };
-
-            return (
-              <View style={commonStyle.UserProfileSubView} key={label}>
-                <TouchableOpacity
-                  onPress={onPress}
-                  style={
-                    isFocused
-                      ? commonStyle.ActiveUserProfileSubTouch
-                      : commonStyle.UserProfileSubTouch
-                  }
-                >
-                  <Image
-                    source={iconMap[label]}
-                    resizeMode="contain"
-                    style={[
-                      isFocused
-                        ? commonStyle.tabIconActiveStyle
-                        : commonStyle.tabIconunActiveStyle,
-                      label === GROUP_DETAILS.Videos && { width: fontSize(35) }, // only for videos
-                    ]}
-                  />
-
-                  <View
-                    style={
-                      isFocused
-                        ? commonStyle.profileActiveLine
-                        : commonStyle.profileUnactiveLine
-                    }
-                  />
-                </TouchableOpacity>
-              </View>
-            );
-          }
-        )}
-      </View>
-    );
-  };
 
   const checkInitialRoute = () => {
     switch (froms) {
@@ -1545,7 +1573,18 @@ const TabStack = ({
     }
   };
   const customTab = (props) => {
-    return <CustomeTabBar {...props} />;
+    return (
+      <CustomeTabBar
+        {...props}
+        setRequest={setRequest}
+        setActiveTab={setActiveTab}
+        activitystreamAccess={activitystreamAccess}
+        videosAccess={videosAccess}
+        rxAccess={rxAccess}
+        calendarAccess={calendarAccess}
+        photosAccess={photosAccess}
+      />
+    );
   };
 
   return (
@@ -1557,23 +1596,20 @@ const TabStack = ({
     >
       {group_detail_tab?.map((item) => {
         const ScreenComponent = GROUP_DETAILS_SCREEN_MAP[item.name];
-        console.log("item of naming", item);
 
         if (!ScreenComponent) return null;
 
         return item?.name === GROUP_DETAILS.Activities ||
           item?.name === GROUP_DETAILS.Photos ? (
-          <GroupDetailsTab.Screen
-            key={item.key}
-            name={item.name}
-            children={() => (
+          <GroupDetailsTab.Screen key={item.key} name={item.name}>
+            {() => (
               <ScreenComponent
                 category={category}
                 reload={reload}
                 setReload={setReload}
               />
             )}
-          />
+          </GroupDetailsTab.Screen>
         ) : (
           <GroupDetailsTab.Screen
             key={item.key}

@@ -8,6 +8,7 @@ import { StackNavigationProp } from "@react-navigation/stack";
 export type RootStackParamList = {
   RootStack: undefined;
   Login: undefined;
+  notes: any;
   AddGroupScreen: undefined;
   OrgDetailScreen: {
     uniqueId: string;
@@ -32,7 +33,7 @@ export type RootStackParamList = {
     link: string;
     title: string;
   };
-  Comment: { id: string };
+  Comment: any;
   SubDocuments: { id: string; title: string };
   RollUpDetailsScreen: {
     eventId: string;
@@ -49,11 +50,7 @@ export type RootStackParamList = {
     profile: string;
     previewData: any;
   };
-  notes: {
-    uniqueId?: string;
-    canEditInfo?: boolean;
-    item?: any;
-  };
+ 
   progressnotes: {
     profile?: string;
   };
@@ -73,6 +70,7 @@ export type RootStackParamList = {
     title?: string;
     message_id?: string;
     emoji_id?: string;
+    isGroup?: string;
     profileDetail?: {
       country?: string;
       title?: string;
@@ -90,7 +88,6 @@ export type RootStackParamList = {
     type?: string;
   };
   Settings: any;
-  Tools: any;
   Drawer_Navigation: {
     screen: any;
   };

@@ -12,10 +12,10 @@ import RBSheet from "react-native-raw-bottom-sheet";
 import I18n from "i18n-js";
 
 // import custom function
-import { Loader, Header } from "@components/index";
-import { MODULES, SafeRBSheet } from "@app/constants";
-import { getTaskFolderDetailsData, deleteTask } from "@app/services/api/groups";
-import { assets } from "../../../../../../../assets/images/index";
+import { Loader, Header } from "@app/Components/index";
+import { MODULES, SafeRBSheet } from "@app/Constants";
+import { getTaskFolderDetailsData, deleteTask } from "@app/Services/Api/Groups";
+import { assets } from "../../../../../../../Assets/images/index";
 
 // import custom styling & utils
 import {
@@ -37,9 +37,9 @@ import {
   Title,
   TitleLocation,
 } from "./Style";
-import { color } from "@app/theme";
-import commonStyle from "@app/theme/commonStyle";
-import useAppNavigation from "@app/navigation/navigation";
+import { color } from "@app/Theme";
+import commonStyle from "@app/Theme/commonStyle";
+import useAppNavigation from "@app/Navigation/navigation";
 
 interface ListDetailProp {
   description?: string;
@@ -66,14 +66,14 @@ export const NotesDetailsScreen: React.FC = () => {
   const canEditInfo = route.params.canEditInfo;
 
   const [isLoader, setIsLoader] = useState(false);
-  const [listDetails, setListDetails] = useState<ListDetailProp>(null);
+  const [listDetails, setListDetails] = useState<ListDetailProp | null>(null);
 
   const refRBSheet = useRef<RBSheet>(null);
 
   useEffect(() => {
     const subscibe = BackHandler.addEventListener(
       "hardwareBackPress",
-      backAction
+      backAction,
     );
     return () => subscibe.remove();
   }, []);
@@ -152,9 +152,9 @@ export const NotesDetailsScreen: React.FC = () => {
     return focus;
   }, []);
 
-  const detailsApiCall = async () => {
+  const detailsApiCall = () => {
     setIsLoader(true);
-    await getTaskFolderDetailsData(uniqueId, folderId, taskId)
+    getTaskFolderDetailsData(uniqueId, folderId, taskId)
       .then((res) => {
         console.log("getEventDetails", JSON.stringify(res.data));
         setIsLoader(false);
@@ -162,7 +162,6 @@ export const NotesDetailsScreen: React.FC = () => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length != 0) {
             setListDetails(res.data[0].objectList[0]);
-          } else {
           }
         }
       })
@@ -195,7 +194,7 @@ export const NotesDetailsScreen: React.FC = () => {
               name="circle-with-cross"
               size={25}
               onPress={() => {
-                refRBSheet.current.close();
+                refRBSheet.current?.close();
               }}
               color={color.palette.blackSecondary}
             />
@@ -218,7 +217,7 @@ export const NotesDetailsScreen: React.FC = () => {
                   canEditInfo: canEditInfo,
                 });
 
-                refRBSheet.current.close();
+                refRBSheet.current?.close();
               }}
             >
               <FontAwesome5
@@ -237,7 +236,7 @@ export const NotesDetailsScreen: React.FC = () => {
               style={WrapperContainer}
               onPress={() => {
                 //setIsLine(false);
-                refRBSheet.current.close();
+                refRBSheet.current?.close();
                 deleteServiceApicall();
               }}
             >
@@ -254,7 +253,7 @@ export const NotesDetailsScreen: React.FC = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => refRBSheet.current.close()}
+              onPress={() => refRBSheet.current?.close()}
               style={OverLayButtonContainerCencel}
             >
               <Text style={OverLayButtonText}>{I18n.t("addTask.Cancel")}</Text>
@@ -267,19 +266,19 @@ export const NotesDetailsScreen: React.FC = () => {
         <Header
           title={I18n.t("addTask.TaskDetails")}
           icon="chevron-left"
-          iconRight={canEditInfo === "true" ? "dots-three-vertical" : null}
+          iconRight={canEditInfo === "true" ? "dots-three-vertical" : ""}
           onPressLeft={() => {
             navigation.goBack();
           }}
           onPressRight={() => {
-            refRBSheet.current.open();
+            refRBSheet.current?.open();
           }}
         />
       </View>
 
       <View style={BODY}>
         <View style={DetailsContainer}>
-          {isLoader == true ? (
+          {isLoader ? (
             <Loader />
           ) : (
             <View>
@@ -293,12 +292,12 @@ export const NotesDetailsScreen: React.FC = () => {
                 <View style={titleStyle}>
                   <View style={{ flexDirection: "row", paddingRight: 5 }}>
                     <Text numberOfLines={1} style={textStyle}>
-                      {listDetails.description}
+                      {listDetails?.description}
                     </Text>
                   </View>
 
                   <Text numberOfLines={2} style={text1Style}>
-                    {listDetails.taskCategory}
+                    {listDetails?.taskCategory}
                   </Text>
                 </View>
               </View>
@@ -316,7 +315,7 @@ export const NotesDetailsScreen: React.FC = () => {
                 <View>
                   <Text style={Title}>{I18n.t("addTask.Priority")}</Text>
                 </View>
-                <Text style={TitleLocation}>{listDetails.priority}</Text>
+                <Text style={TitleLocation}>{listDetails?.priority}</Text>
               </View>
 
               <View style={BottomlWrapperMain}>
@@ -324,7 +323,7 @@ export const NotesDetailsScreen: React.FC = () => {
                   <Text style={Title}>{I18n.t("addTask.assignedTo")}</Text>
                 </View>
                 <Text style={TitleLocation}>
-                  {listDetails.assignedTo
+                  {listDetails?.assignedTo
                     ? listDetails.assignedTo
                     : "Not Assigned"}
                 </Text>
@@ -335,9 +334,9 @@ export const NotesDetailsScreen: React.FC = () => {
                   <Text style={Title}>{I18n.t("addTask.CompleteDate")}</Text>
                 </View>
                 <Text style={TitleLocation}>
-                  {listDetails.completeDate
+                  {listDetails?.completeDate
                     ? moment(
-                        listDetails.completeDate.slice(0, -3) * 1000
+                        listDetails.completeDate.slice(0, -3) * 1000,
                       ).format("MMM DD, YYYY, HH:mm a")
                     : I18n.t("addTask.NotComplete")}
                 </Text>

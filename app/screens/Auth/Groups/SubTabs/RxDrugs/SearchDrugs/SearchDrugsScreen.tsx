@@ -22,9 +22,9 @@ import Feather from "react-native-vector-icons/Feather";
 
 // import custom function
 import { RxDrugsItem } from "./RxDrugsItem";
-import { Header, LoadMore, Loader, EmptyView } from "@components/index";
-import { searchRxDrugList } from "@app/services/api/groups";
-import { MODULES } from "@app/constants";
+import { Header, LoadMore, Loader, EmptyView } from "@app/Components/index";
+import { searchRxDrugList } from "@app/Services/Api/Groups";
+import { MODULES } from "@app/Constants";
 
 // import custom styling & utils
 import {
@@ -37,10 +37,10 @@ import {
   TextInputStyle,
   Style,
 } from "./Style";
-import commonStyle from "@app/theme/commonStyle";
-import { color, fontSize } from "@app/theme";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
+import commonStyle from "@app/Theme/commonStyle";
+import { color, fontSize } from "@app/Theme";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
 
 // TextInput.defaultProps.selectionColor = 'white';
 let SearchValue = "";
@@ -51,6 +51,7 @@ let SearchValue = "";
 export interface RxDrugsSearchProps {
   uniqueId: string;
   title: string;
+  id: string;
   category: string;
   subcategory: string;
   description: string;
@@ -70,12 +71,12 @@ export const SearchDrugsScreen: React.FC = () => {
   const {
     title: titles,
     imageUrl: imageUrls,
-    canEditInfo: canEditInfo,
+    canEditInfo,
     uniqueId: profileUniqueId,
   } = group_detail;
 
-  const [isLoader, setIsloader] = useState(false);
-  const [userList, setUserList] = useState([]);
+  const [isLoader, setIsLoader] = useState(false);
+  const [userList, setUserList] = useState<RxDrugsSearchProps[]>([]);
   const [searchText, setSearchText] = useState("");
   const [page, setPage] = useState(1);
 
@@ -87,7 +88,7 @@ export const SearchDrugsScreen: React.FC = () => {
 
   const debouncedCall = useCallback(
     debounce(() => searchApiCall(), 1000),
-    []
+    [],
   );
 
   useEffect(() => {
@@ -99,7 +100,7 @@ export const SearchDrugsScreen: React.FC = () => {
   useEffect(() => {
     const subscibe = BackHandler.addEventListener(
       "hardwareBackPress",
-      backAction
+      backAction,
     );
     return () => subscibe.remove();
   }, []);
@@ -110,13 +111,13 @@ export const SearchDrugsScreen: React.FC = () => {
   };
 
   const searchApiCall = () => {
-    setIsloader(true);
+    setIsLoader(true);
     setUserList([]);
 
     searchRxDrugList(1, SearchValue)
       .then((res) => {
         console.log("searchInUser", JSON.stringify(res?.data));
-        setIsloader(false);
+        setIsLoader(false);
         if (
           res?.data &&
           res?.data.length > 0 &&
@@ -130,7 +131,7 @@ export const SearchDrugsScreen: React.FC = () => {
         }
       })
       .catch((err) => {
-        setIsloader(false);
+        setIsLoader(false);
         setUserList([]);
       });
   };
@@ -170,7 +171,7 @@ export const SearchDrugsScreen: React.FC = () => {
         }
       })
       .catch((err) => {
-        setIsloader(false);
+        setIsLoader(false);
       });
   };
 
@@ -183,17 +184,12 @@ export const SearchDrugsScreen: React.FC = () => {
   const ViewDrugWebInfo = async (webPage: string) => {
     try {
       if (await InAppBrowser.isAvailable()) {
-        InAppBrowser.open(webPage).then((response: any) => {
-          if (response.type === "success" && response.url) {
-            Linking.openURL(response.url);
-          }
-        });
+        await InAppBrowser.open(webPage);
       } else {
-        Linking.openURL(webPage);
+        await Linking.openURL(webPage);
       }
     } catch (error) {
-      Alert.alert(error);
-      // showErrorMessage(error?.message);
+      Alert.alert(String(error));
     }
   };
 
@@ -208,20 +204,21 @@ export const SearchDrugsScreen: React.FC = () => {
         canEditInfo: canEditInfo,
       });
     },
-    [navigation]
+    [navigation],
   );
-
+  const moreLoader = () => {
+    if (isMoreLoader) {
+      return <LoadMore animating={isMoreLoader} />;
+    } else return null;
+  };
   const renderRaw = (item: RxDrugsSearchProps) => {
     return (
       <RxDrugsItem
         title={item.title}
-        category={item.category}
-        subcategory={item.subcategory}
         createDate={item.startDate}
-        description={item.description}
         webPage={item.webPage}
         onPressWeb={() => {
-          ViewDrugWebInfo(item.webPage);
+          void ViewDrugWebInfo(item.webPage);
         }}
         onPress={() => navigateToScreen(item)}
       />
@@ -317,15 +314,9 @@ export const SearchDrugsScreen: React.FC = () => {
                     contentContainerStyle={{ alignItems: "center" }}
                     keyExtractor={(item) => item.id}
                     onEndReachedThreshold={0.1}
-                    onEndReached={() =>
-                      endReach == false ? loadMorePage() : null
-                    }
+                    onEndReached={() => (!endReach ? loadMorePage() : null)}
                     onMomentumScrollBegin={() => setEndReachedMomentum(false)}
-                    ListFooterComponent={() => {
-                      return isMoreLoader ? (
-                        <LoadMore animating={isMoreLoader} />
-                      ) : null;
-                    }}
+                    ListFooterComponent={moreLoader}
                     refreshControl={
                       <RefreshControl
                         refreshing={refreshing}

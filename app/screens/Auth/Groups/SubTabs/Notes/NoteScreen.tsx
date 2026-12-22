@@ -7,14 +7,14 @@ import I18n from "i18n-js";
 import Snackbar from "react-native-snackbar";
 
 // import custom function, component & styles
-import { Loader, EmptyView } from "@components/index";
-import { getTaskFolderList } from "@app/services/api/groups";
+import { Loader, EmptyView } from "@app/Components/index";
+import { getTaskFolderList } from "@app/Services/Api/Groups";
 import { NoteItem } from "./NoteItem";
 import { FULL, BODY } from "./Style";
-import { color } from "@app/theme";
-import commonStyle from "@app/theme/commonStyle";
-import { MODULES } from "@app/constants";
-import useAppNavigation from "@app/navigation/navigation";
+import { color } from "@app/Theme";
+import commonStyle from "@app/Theme/commonStyle";
+import { MODULES } from "@app/Constants";
+import useAppNavigation from "@app/Navigation/navigation";
 
 /***
  * NoteProps
@@ -41,7 +41,15 @@ type RouteParam = {
     canEditInfo: string;
   };
 };
-
+interface TaskFolderItem {
+  recordNumber: any;
+  recordName: any;
+  folderId: any;
+  description: any;
+  taskCount: any;
+  IsOpen: boolean;
+  id?: any;
+}
 /***
  * NoteScreen
  */
@@ -56,23 +64,19 @@ export const NoteScreen: React.FC<{
   const uniqueId = route.params.uniqueIds;
   const { imageUrls, titles, canEditInfo } = route.params;
 
-  const [taskFolderList, setTaskFolderList] = useState([]);
-
+  const [taskFolderList, setTaskFolderList] = useState<TaskFolderItem[]>([]);
   const [isLoader, setIsLoader] = useState(false);
 
   const [refreshing] = useState(false);
-  let commonArray = [];
-
+  const commonArray: TaskFolderItem[] = [];
   useEffect(() => {
     setActiveTab(activeTab);
     myTaskFolderApiCall();
   }, []);
 
-  const myTaskFolderApiCall = async () => {
-    console.log("myGroupApiCalluniqueId", uniqueId);
-
+  const myTaskFolderApiCall = () => {
     setIsLoader(true);
-    await getTaskFolderList(uniqueId)
+    getTaskFolderList(uniqueId)
       .then((res) => {
         console.log("getMyActivityList", JSON.stringify(res.data));
 
@@ -81,7 +85,7 @@ export const NoteScreen: React.FC<{
             if (res.data[0].objectList && res.data[0].objectList.length > 0) {
               setIsLoader(false);
 
-              res.data[0].objectList.forEach(async (val) => {
+              res.data[0].objectList.forEach((val) => {
                 if (val.description != "Medications") {
                   commonArray.push({
                     recordNumber: val.recordNumber,
@@ -93,7 +97,7 @@ export const NoteScreen: React.FC<{
                   });
                 }
 
-                setTaskFolderList(JSON.parse(JSON.stringify(commonArray)));
+                setTaskFolderList(commonArray);
               });
             } else {
               setTaskFolderList([]);
@@ -143,19 +147,19 @@ export const NoteScreen: React.FC<{
     });
   };
 
-  const renderRaw = (item: NoteProps, index: number) => {
+  const renderRaw = (item: TaskFolderItem, index: number) => {
     return (
       <NoteItem
         uniqueId={uniqueId}
         description={item.description}
         folderId={item.folderId}
         //taskCount={item.taskCount}
-        taskCount={parseInt(item.taskCount)}
+        taskCount={Number.parseInt(item.taskCount)}
         IsOpen={item.IsOpen}
         arrowIcon={item.IsOpen ? "keyboard-arrow-up" : "keyboard-arrow-down"}
         onPress={() => {
           console.log("onPress");
-          parseInt(item.taskCount) > 0
+          Number.parseInt(item.taskCount) > 0
             ? handlePress(item, index)
             : handleNoData();
         }}

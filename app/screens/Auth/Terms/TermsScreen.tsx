@@ -1,24 +1,28 @@
 import React, { useState, useEffect } from "react";
-import { BackHandler, View, Linking } from "react-native";
+import { BackHandler, View } from "react-native";
 
 // import external libraries
 import I18n from "i18n-js";
 import Snackbar from "react-native-snackbar";
 
 // import custom function
-import { EmptyView, Header, WebViews, Loader } from "@components/index";
-import { getTerms } from "@services/api/profile";
+import { EmptyView, Header, WebViews, Loader } from "@app/Components/index";
+import { getTerms } from "@app/Services/Api/Profile";
 
 // import custom styling & utils
 import { Full, HeaderTop, Body } from "./styles";
-import { color } from "@app/theme";
-import { useRedux } from "@app/redux/hooks";
-import { content } from "@app/utils/string";
-import useAppNavigation from "@app/navigation/navigation";
-import { matcher } from "@app/constants";
+import { color } from "@app/Theme";
+import { useRedux } from "@app/Redux/hooks";
+import { content } from "@app/Utils/String";
+import useAppNavigation from "@app/Navigation/navigation";
+import { matcher } from "@app/Constants";
+
+function isUrl(string) {
+  return matcher.test(string);
+}
 
 /**
- * HelpsScreen component
+ * TermsScreen component
  */
 
 export const TermsScreen: React.FC = () => {
@@ -30,12 +34,9 @@ export const TermsScreen: React.FC = () => {
   const { drawer_status } = useRedux([groups.drawerStatus]);
 
   useEffect(() => {
-    siteService();
+    void siteService();
   }, []);
 
-  function isUrl(string) {
-    return matcher.test(string);
-  }
   const siteService = async () => {
     setAboutContent("");
     setIsLoader(true);
@@ -72,7 +73,7 @@ export const TermsScreen: React.FC = () => {
     const focus = navigation.addListener("focus", () => {
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -105,27 +106,7 @@ export const TermsScreen: React.FC = () => {
             onPressRefresh={() => siteService()}
           />
         ) : (
-          <WebViews
-            type={type}
-            source={aboutContent}
-            onStartLoading={(request) => {
-              if (type == "uri") {
-                if (request?.url !== aboutContent) {
-                  Linking.openURL(request?.url);
-                  return false;
-                }
-              }
-
-              if (type == "html") {
-                if (request?.url !== "about:blank") {
-                  Linking.openURL(request?.url);
-                  return false;
-                }
-              }
-
-              return true;
-            }}
-          />
+          <WebViews type={type} source={aboutContent} />
         )}
       </View>
     </View>

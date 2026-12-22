@@ -1,4 +1,4 @@
-import {AsyncStorage} from './async-storage';
+import { AsyncStorage } from "./Async.storage";
 
 /**
  * Loads a string from storage.
@@ -34,9 +34,14 @@ export async function saveString(key: string, value: string): Promise<boolean> {
  *
  * @param key The key to fetch.
  */
-export async function load(key: string): Promise<any | null> {
+export async function load(key: string): Promise<any> {
   try {
     const almostThere = await AsyncStorage.getItem(key);
+
+    if (almostThere === null) {
+      return null;
+    }
+
     return JSON.parse(almostThere);
   } catch {
     return null;

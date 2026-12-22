@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { color, fontSize, font } from "../../theme";
+import { color, fontSize, font } from "@app/Theme";
 
 export const styles = StyleSheet.create({
   dialogStyle: {
@@ -14,7 +14,8 @@ export const styles = StyleSheet.create({
   },
   titleStyle: {
     fontSize: fontSize(17),
-    fontWeight: "bold",
+    fontFamily: font.Poppins_Medium,
+    color: color.palette.black,
   },
   messageStyle: {
     fontSize: fontSize(12),
@@ -22,7 +23,9 @@ export const styles = StyleSheet.create({
     color: color.red,
   },
   messgaeText: {
-    fontFamily: font.Poppins_Medium,
+    fontSize: fontSize(12),
+    fontFamily: font.Poppins_Regular,
+    color: color.palette.black,
     marginTop: 10,
   },
   buttonContainer: {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, memo, useCallback } from "react";
+import React, { useState, memo, useCallback } from "react";
 import { View, Dimensions, TouchableOpacity, BackHandler } from "react-native";
 
 // import external libraries
@@ -9,18 +9,18 @@ import {
 import I18n from "i18n-js";
 
 // import custom function
-import { Text, Header } from "@components/index";
-import { ROLLUP } from "@app/constants";
+import { Text, Header } from "@app/Components/index";
+import { ROLLUP } from "@app/Constants";
 
 // import custom styling & utils
-import commonStyle from "@app/theme/commonStyle";
-import { Full, HeaderTop, Body } from "@theme/index";
+import commonStyle from "@app/Theme/commonStyle";
+import { Full, HeaderTop, Body } from "@app/Theme/index";
 
 // import render screen
-import { UpcomingScreen, PreviousScreen } from "@app/screens/Auth/index";
-import useAppNavigation from "@app/navigation/navigation";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
+import { UpcomingScreen, PreviousScreen } from "@app/Screens/Auth/index";
+import useAppNavigation from "@app/Navigation/navigation";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
 import { useFocusEffect } from "@react-navigation/native";
 
 // declare tab variable
@@ -38,13 +38,13 @@ export const RollUpsScreen: React.FC = () => {
     useCallback(() => {
       const backHandler = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
 
       return () => {
         backHandler.remove();
       };
-    }, [navigation])
+    }, [navigation]),
   );
 
   const backAction = () => {
@@ -74,7 +74,7 @@ interface RenderTabProps {
   label?: string;
   navigation?: Object;
   route?: Object;
-  isFocused?: boolean;
+  isFocused: boolean;
   onPress?: (arg1: any, arg2: any, arg3: boolean) => void;
 }
 
@@ -93,7 +93,7 @@ const RenderTab = memo((props: RenderTabProps) => {
 
   return (
     <TouchableOpacity
-      onPress={() => onPress(navigation, route, isFocused)}
+      onPress={() => onPress?.(navigation, route, isFocused)}
       style={commonStyle.rollUpTabWrapper}
     >
       {label === ROLLUP.Upcoming ? (
@@ -158,7 +158,7 @@ const CustomeTabBar = ({ state, navigation, descriptors }) => {
               />
             </View>
           );
-        }
+        },
       )}
     </View>
   );

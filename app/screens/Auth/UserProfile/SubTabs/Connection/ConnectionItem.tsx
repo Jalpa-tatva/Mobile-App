@@ -1,9 +1,8 @@
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
-import { color, fontSize } from "@app/theme";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import { color, fontSize } from "@app/Theme";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 
-import Icon from "react-native-vector-icons/Ionicons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 
 import {
@@ -18,8 +17,8 @@ import {
 } from "./Style";
 import { profileStyle } from "../../ProfileStyle";
 import { Description } from "../../style";
-import PersonAdd from "../../../../../../assets/svg/PersonAdd";
-import { FontAwesome } from "@app/utils/icons/VectorIcons";
+import PersonAdd from "@assets/svg/PersonAdd";
+import { Entypo, FontAwesome } from "@app/Utils/Icons/VectorIcons";
 
 type ConnectionProps = Readonly<{
   title: string;
@@ -44,11 +43,7 @@ export function ConnectionItem(props: ConnectionProps) {
           onPress={props.onPressAddFriend}
           style={ApprovalWrapper}
         >
-          <Icon
-            name="person-add-sharp"
-            size={fontSize(20)}
-            color={color.white}
-          />
+          <Entypo name="add-user" size={fontSize(15)} color={color.white} />
         </TouchableOpacity>
       ) : null}
       {props.isActiveMember == "true" && props.isPendingMember == "false" ? (

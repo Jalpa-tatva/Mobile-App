@@ -13,17 +13,17 @@ import Snackbar from "react-native-snackbar";
 import moment from "moment";
 
 // import custom function
-import { Loader, EmptyView, LoadMore } from "@components/index";
-import { getDeviceTimeZone } from "@app/utils/commonFunction";
-import { getActivityList } from "@app/services/api/groups";
+import { Loader, EmptyView, LoadMore } from "@app/Components/index";
+import { getDeviceTimeZone } from "@app/Utils/CommonFunction";
+import { getActivityList } from "@app/Services/Api/Groups";
 import { ActivityItem } from "./ActivityItem";
 
 // import custom styling & utils
 import { Full, Body } from "./style";
-import { color } from "@theme/index";
-import commonStyle from "@app/theme/commonStyle";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
+import { color } from "@app/Theme/index";
+import commonStyle from "@app/Theme/commonStyle";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
 
 /**
  *  Activities Props
@@ -35,6 +35,7 @@ export interface ActivityItemProps {
   messageText: string;
   originalImageUrl: string;
   relativeDate?: string;
+  id: string;
 }
 
 type RouteParam = {
@@ -45,13 +46,13 @@ type RouteParam = {
  * ActivitiesScreen component
  */
 const { groups } = content;
-export const ActivityScreen: React.FC<{
+export const Activity: React.FC<{
   reload?: boolean;
   setReload?: any;
 }> = ({ reload, setReload }) => {
   const route = useRoute<RouteProp<RouteParam, "uniqueIds">>();
   const uniqueId = route.params?.uniqueIds;
-  const [activityList, setActivityList] = useState([]);
+  const [activityList, setActivityList] = useState<ActivityItemProps[]>([]);
   const [page, setPage] = useState(1);
   const [isMoreLoader, setIsMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
@@ -68,9 +69,9 @@ export const ActivityScreen: React.FC<{
 
   useEffect(() => {
     const focus = navigation.addListener("focus", () => {
-      global.screenName = "ActivityScreen";
-      global.getMessage = true;
-      global.conversationid = uniqueId;
+      globalThis.screenName = "ActivityScreen";
+      globalThis.getMessage = true;
+      globalThis.conversationid = uniqueId;
       activityApiCall();
     });
     return focus;
@@ -87,7 +88,7 @@ export const ActivityScreen: React.FC<{
     setActivityList([]);
     setIsLoader(true);
     getActivityList(1, login_detail.userUniqueId)
-      .then(async (res) => {
+      .then((res) => {
         setIsLoader(false);
 
         if (res.data && res.data.length > 0) {
@@ -101,7 +102,7 @@ export const ActivityScreen: React.FC<{
           setActivityList([]);
         }
       })
-      .catch(async (err) => {
+      .catch((err) => {
         setIsLoader(false);
         setActivityList([]);
         Snackbar.show({
@@ -118,14 +119,14 @@ export const ActivityScreen: React.FC<{
     setIsMoreLoader(true);
     setEndReach(false);
     getActivityList(page, login_detail.userUniqueId)
-      .then(async (res) => {
+      .then((res) => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             let groupObjectList = res.data[0].objectList;
             setActivityList(
               page === 1
                 ? groupObjectList
-                : [...activityList, ...groupObjectList]
+                : [...activityList, ...groupObjectList],
             );
             setIsMoreLoader(false);
           } else {
@@ -137,7 +138,7 @@ export const ActivityScreen: React.FC<{
           setEndReach(true);
         }
       })
-      .catch(async (err) => {
+      .catch((err) => {
         setIsLoader(false);
       });
   };

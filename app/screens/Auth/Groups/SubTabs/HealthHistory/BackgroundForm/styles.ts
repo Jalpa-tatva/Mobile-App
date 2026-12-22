@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { color, font, fontSize } from "@theme/index";
+import { color, font, fontSize } from "@app/Theme/index";
 
 export const styles = StyleSheet.create({
   root: {

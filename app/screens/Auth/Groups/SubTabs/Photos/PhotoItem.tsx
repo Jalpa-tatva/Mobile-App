@@ -1,15 +1,13 @@
 import React, {memo} from 'react';
-import ShowImage from '@app/components/FastImage/ShowImage';
+import ShowImage from '@app/Components/FastImage/ShowImage';
 import {styles} from './Styles';
 
-export interface videoProps {
+export interface VideoProps {
   originalUrl: string;
-  onPress: Function;
-  imageList?: Array<{}>;
   index?: any;
   photoList?: any;
 }
-export const PhotoItem = memo((props: videoProps) => {
+export const PhotoItem = memo((props: VideoProps) => {
   return (
     <ShowImage
       imageList={props?.photoList}

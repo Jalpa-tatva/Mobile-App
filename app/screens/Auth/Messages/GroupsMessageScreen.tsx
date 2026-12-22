@@ -10,19 +10,19 @@ import {
 // import external libraries
 import I18n from "i18n-js";
 import Snackbar from "react-native-snackbar";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 
 // import custom function & component
-import { getgroupMessages } from "@app/services/api/groups";
+import { getgroupMessages } from "@app/Services/Api/Groups";
 import { GroupItem } from "./GroupItem";
-import { color } from "@theme/index";
-import { MESSAGE } from "@app/constants";
+import { color } from "@app/Theme/index";
+import { MESSAGE } from "@app/Constants";
 
 // import custom styling & utils
 import { FULL, BODY } from "./GroupStyle";
-import { EmptyView, Loader, LoadMore } from "@app/components";
+import { EmptyView, Loader } from "@app/Components";
 import { styles } from "./Styles";
-import commonStyle from "@app/theme/commonStyle";
+import commonStyle from "@app/Theme/commonStyle";
 
 /**
  * GroupMessageScreen Props
@@ -47,13 +47,25 @@ export interface ListProps {
   refreshing?: any;
   isMoreLoader?: boolean;
   setEndReachedMomentum?: Function;
-  groupList?: Array<{}>;
+  groupList?: GroupsProps[];
   onRefresh?: Function;
   loadMorePage: any;
   navigation: any;
-  endReach: boolean;
 }
 
+const moreLoader = (props: any) => {
+  if (props?.isMoreLoader) {
+    return (
+      <ActivityIndicator
+        animating={props?.isMoreLoader}
+        color={color.secondary}
+        size="large"
+      />
+    );
+  } else {
+    return null;
+  }
+};
 /**
  * Create Custom component of children
  */
@@ -67,14 +79,7 @@ const RenderListing = (props: ListProps) => {
     onRefresh,
     loadMorePage,
     navigation,
-    endReach,
   } = props;
-
-  const onEndReach = () => {
-    if (!endReach) {
-      loadMorePage();
-    }
-  };
 
   const renderRaw = (item: GroupsProps) => {
     let upateImage = item?.profileImageUrl;
@@ -100,19 +105,11 @@ const RenderListing = (props: ListProps) => {
     );
   };
 
-  const onListFooterCompo = () => {
-    if (isMoreLoader) {
-      return <LoadMore animating={isMoreLoader} />;
-    } else {
-      return null;
-    }
-  };
-
-  if (!isLoader && groupList.length == 0) {
+  if (!isLoader && groupList?.length == 0) {
     return (
       <EmptyView
         title={I18n.t("EmptyView.EmptyGroup")}
-        onPressRefresh={() => onRefresh()}
+        onPressRefresh={() => onRefresh?.()}
         type={"bottom"}
       />
     );
@@ -122,17 +119,17 @@ const RenderListing = (props: ListProps) => {
         data={groupList}
         renderItem={({ item }) => renderRaw(item)}
         showsVerticalScrollIndicator={false}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => String(item?.uniqueId)}
         onEndReachedThreshold={0.1}
         style={styles.spaceTop}
         contentContainerStyle={commonStyle.flatGroupSpace}
-        onEndReached={onEndReach}
-        onMomentumScrollBegin={() => setEndReachedMomentum(false)}
-        ListFooterComponent={onListFooterCompo}
+        onEndReached={loadMorePage}
+        onMomentumScrollBegin={() => setEndReachedMomentum?.()}
+        ListFooterComponent={() => moreLoader(isMoreLoader)}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            onRefresh={() => onRefresh()}
+            onRefresh={() => onRefresh?.()}
           />
         }
       />
@@ -146,7 +143,7 @@ const RenderListing = (props: ListProps) => {
 let SearchValue = "";
 const GroupMessageScreen: React.FC = () => {
   const navigation = useNavigation();
-  const [groupList, setGroupList] = useState([]);
+  const [groupList, setGroupList] = useState<GroupsProps[]>([]);
   const [page, setPage] = useState(1);
   const [isMoreLoader, setIsMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
@@ -158,33 +155,29 @@ const GroupMessageScreen: React.FC = () => {
 
   useEffect(() => {
     const focus = navigation.addListener("focus", () => {
-      global.screenName = "Group";
-      global.getMessage = true;
+      globalThis.screenName = "Group";
+      globalThis.getMessage = true;
+      myGroupApiCall();
+      const subscibe = BackHandler.addEventListener(
+        "hardwareBackPress",
+        backAction,
+      );
+      return () => subscibe.remove();
     });
 
     return focus;
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      onRefresh();
-
-      const backHandler = BackHandler.addEventListener(
-        "hardwareBackPress",
-        backAction
-      );
-
-      return () => {
-        backHandler.remove();
-      };
-    }, [navigation])
-  );
-
   useEffect(() => {
     const unsubscribe = navigation.addListener("blur", () => {
-      global.getMessage = false;
-      global.conversationid = "";
-      global.screenName = "";
+      globalThis.getMessage = false;
+      globalThis.conversationid = "";
+      globalThis.screenName = "";
+      const subscibe = BackHandler.addEventListener(
+        "hardwareBackPress",
+        backAction,
+      );
+      return () => subscibe.remove();
     });
 
     return unsubscribe;
@@ -205,18 +198,15 @@ const GroupMessageScreen: React.FC = () => {
       .then((res) => {
         setIsLoader(false);
         if (res.data && res.data.length > 0) {
-          console.log("length of groups",res.data[0].objectList?.length);
-          
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            let cleanedArray = [];
+            let cleanedArray: GroupsProps[] = [];
             res.data[0].objectList.forEach((val) => {
               cleanedArray.push({
                 ...val,
-                uniqueId: Math.random().toString(36).substring(2, 10), // 8-character random string
+                uniqueId: Date.now(), // 8-character random string
               });
             });
             setGroupList(cleanedArray);
-            console.log("res.data[0].objectList ", cleanedArray);
 
             setTotalRecords(res.data[0].status.total);
           } else {
@@ -243,14 +233,14 @@ const GroupMessageScreen: React.FC = () => {
   const loadMoreData = (page: number) => {
     setIsMoreLoader(true);
     setEndReach(false);
-    console.log("loadmoredata", page);
-
     getgroupMessages(page, searchText)
       .then((res) => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             setGroupList(
-              page === 1 ? groupList : [...groupList, ...res.data[0].objectList]
+              page === 1
+                ? groupList
+                : [...groupList, ...res.data[0].objectList],
             );
             setIsMoreLoader(false);
           } else {
@@ -275,9 +265,9 @@ const GroupMessageScreen: React.FC = () => {
     }
   };
 
-  const updateMoments = () => {
+  const updateMoments = useCallback(() => {
     setEndReachedMomentum(false);
-  };
+  }, []);
 
   const loadMorePage = () => {
     if (!endReachedMomentum && totalRecords > groupList.length) {
@@ -290,7 +280,7 @@ const GroupMessageScreen: React.FC = () => {
     }
   };
 
-  const onRefresh = () => {
+  const onRefresh = useCallback(() => {
     setPage(1);
     setTotalRecords(0);
     setGroupList([]);
@@ -299,7 +289,7 @@ const GroupMessageScreen: React.FC = () => {
     setSearchText("");
     setEndReachedMomentum(false);
     myGroupApiCall();
-  };
+  }, []);
 
   return (
     <View testID="GroupsScreen" style={FULL}>
@@ -308,9 +298,8 @@ const GroupMessageScreen: React.FC = () => {
         <RenderListing
           isLoader={isLoader}
           refreshing={refreshing}
-          endReach={endReach}
           isMoreLoader={isMoreLoader}
-          setEndReachedMomentum={setEndReachedMomentum}
+          setEndReachedMomentum={updateMoments}
           groupList={groupList}
           onRefresh={onRefresh}
           loadMorePage={onLoadMorePage}

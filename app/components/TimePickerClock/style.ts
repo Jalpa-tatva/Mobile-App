@@ -1,16 +1,23 @@
-import {color, font, fontSize} from '@app/theme';
-import {Dimensions, StyleSheet} from 'react-native';
-const {width} = Dimensions.get('window');
-const CLOCK_SIZE = width * 0.7;
+import { color, font, fontSize, responsiveFont } from "@app/Theme";
+import { Dimensions, StyleSheet } from "react-native";
+const { width, height } = Dimensions.get("window");
+const CLOCK_SIZE = width > height ? width * 0.27 : width * 0.7;
 const CLOCK_RADIUS = CLOCK_SIZE / 2;
-const POINTER_LENGTH = CLOCK_RADIUS * 1.42;
+const POINTER_LENGTH = CLOCK_RADIUS * (width > height ? 1.36 : 1.42);
 
 export const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: '#FFF', justifyContent: 'center'},
+  container: {
+    flex: 1,
+    backgroundColor: color.white,
+    justifyContent: "center",
+  },
+  footerWrapper: {
+    padding:5
+  },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-around",
+    alignItems: "center",
     paddingVertical: fontSize(20),
     backgroundColor: color.secondary,
     borderTopRightRadius: fontSize(10),
@@ -19,50 +26,50 @@ export const styles = StyleSheet.create({
   selectTimeWrap: {
     paddingLeft: fontSize(20),
     marginTop: fontSize(13),
-    padding:fontSize(2)
+    padding: fontSize(2),
   },
   selectTimeTxt: {
     fontFamily: font.Poppins_Medium,
     color: color.secondary,
-    fontSize:fontSize(13)
+    fontSize: fontSize(13),
   },
   selectedActionTxt: {
     color: color.white,
   },
   selectedWrap: {
-    color: color.secondary,
+    color: color.primary,
     fontSize: fontSize(15),
     top: 1,
   },
   timeSelection: {
     backgroundColor: color.white,
-    color: color.secondary,
+    color: color.primary,
     borderRadius: fontSize(5),
     width: fontSize(30),
     height: fontSize(30),
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     borderWidth: 2,
-    borderColor: color.secondary,
+    borderColor: color.primary,
   },
   minuteWrap: {
     marginLeft: fontSize(10),
   },
   hrWrapper: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
   },
   calendarModal: {
-    width: '90%',
+    width: "90%",
     backgroundColor: color.white,
     borderRadius: fontSize(10),
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: color.textPlaceholder,
+    justifyContent: "center",
+    alignItems: "center",
   },
   timeText: {
     fontSize: fontSize(16),
@@ -76,7 +83,7 @@ export const styles = StyleSheet.create({
     color: color.white,
   },
   activeAmPm: {
-    color: color.secondary,
+    color: color.primary,
     backgroundColor: color.white,
     padding: 5,
     borderRadius: fontSize(5),
@@ -84,60 +91,63 @@ export const styles = StyleSheet.create({
   clockFace: {
     width: CLOCK_SIZE,
     height: CLOCK_SIZE,
-    alignSelf: 'center',
-    justifyContent: 'center',
+    alignSelf: "center",
+    justifyContent: "center",
     borderRadius: CLOCK_RADIUS,
-    backgroundColor: '#F0F0F0',
-    position: 'relative',
-    marginTop: fontSize(30),
+    backgroundColor: color.white1,
+    position: "relative",
+    marginTop: fontSize(20),
     marginBottom: fontSize(20),
+
     // margin: fontSize(20),
   },
   hourContainer: {
-    position: 'absolute',
-    width: 30,
-    height: 30,
-    borderRadius: 30/2,
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex:999
+    position: "absolute",
+    width: responsiveFont(fontSize(29), fontSize(30)),
+    height: responsiveFont(fontSize(29), fontSize(30)),
+    borderRadius: responsiveFont(fontSize(29 / 2), fontSize(30 / 2)),
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 999,
   },
-  selectedHour: {backgroundColor: color.secondary},
+  defualtColor: {
+    backgroundColor: color.white,
+  },
+  selectedHour: { backgroundColor: color.secondary },
   hourText: {
     fontSize: fontSize(12),
     fontFamily: font.Poppins_Medium,
     color: color.palette.black,
   },
   pointer: {
-    position: 'absolute',
-    width: 4,
+    position: "absolute",
+    width: fontSize(5),
     height: POINTER_LENGTH,
-    backgroundColor: '#F0F0F0',
+    backgroundColor: color.white1,
     left: CLOCK_RADIUS - 2,
-    top: (CLOCK_RADIUS + 20) - POINTER_LENGTH,
+    top: CLOCK_RADIUS + fontSize(30) - POINTER_LENGTH,
   },
   pointerChild: {
     // position: 'absolute',
     // width: 4,
-    alignItems: 'center',
-    height: POINTER_LENGTH / 2.05,
-    backgroundColor: '#F0F0F0',
-    // backgroundColor: 'red',
+    alignItems: "center",
+    height: POINTER_LENGTH / 2,
+    backgroundColor: color.white1,
     borderWidth: 0,
-    borderColor: '#F0F0F0',
-    bottom: 3,
+    borderColor: color.white1,
+    bottom: fontSize(11),
     // left: CLOCK_RADIUS - 5,
     // top: (CLOCK_RADIUS*5),
   },
   circleTime: {
-    width: 10,
-    height: 10,
-    borderRadius: fontSize(10 / 2),
+    width: fontSize(15),
+    height: fontSize(15),
+    borderRadius: fontSize(15 / 2),
     backgroundColor: color.secondary,
   },
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
+    flexDirection: "row",
+    justifyContent: "space-around",
     marginBottom: fontSize(20),
   },
   footerText: {

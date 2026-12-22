@@ -91,7 +91,6 @@ function FlatListImpl<R>(
   const memoContentContainerStyle = React.useMemo(
     () => [
       _contentContainerStyle,
-      // TODO: investigate types
       contentContainerStyle as any,
     ],
     [_contentContainerStyle, contentContainerStyle]

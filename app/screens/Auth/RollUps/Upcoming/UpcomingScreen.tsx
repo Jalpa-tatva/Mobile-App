@@ -8,16 +8,16 @@ import I18n from "i18n-js";
 import Snackbar from "react-native-snackbar";
 
 // import custom function
-import { Loader, EmptyView, LoadMore } from "@components/index";
+import { Loader, EmptyView, LoadMore } from "@app/Components/index";
 import { RollUpItem } from "./RollUpItem";
-import { getUpcomingEventList } from "@app/services/api/rollup";
-import { MODULES, ROLLUP } from "@app/constants";
+import { getUpcomingEventList } from "@app/Services/Api/Rollup";
+import { MODULES, ROLLUP } from "@app/Constants";
 
 // import custom styling & utils
-import { color } from "@theme/index";
+import { color } from "@app/Theme/index";
 import { Full, Body } from "./styles";
-import commonStyle from "@app/theme/commonStyle";
-import useAppNavigation from "@app/navigation/navigation";
+import commonStyle from "@app/Theme/commonStyle";
+import useAppNavigation from "@app/Navigation/navigation";
 
 /**
  *  PreviousEvents Props
@@ -45,7 +45,9 @@ export interface UpcomingProps {
 export const UpcomingScreen: React.FC = () => {
   const navigation = useAppNavigation();
   /*//const viewableItems = useSharedValue<ViewToken[]>([]);*/
-  const [upcomingEventList, setUpcomingEventList] = useState([]);
+  const [upcomingEventList, setUpcomingEventList] = useState<UpcomingProps[]>(
+    [],
+  );
   const [page, setPage] = useState(1);
   const [isMoreLoader, setIsMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
@@ -67,7 +69,7 @@ export const UpcomingScreen: React.FC = () => {
 
     getUpcomingEventList(1)
       .then((res) => {
-        const eventArray = [];
+        const eventArray: UpcomingProps[] = [];
 
         setIsLoader(false);
         if (res.data && res.data.length > 0) {
@@ -76,22 +78,22 @@ export const UpcomingScreen: React.FC = () => {
 
             res.data[0].objectList.forEach((val) => {
               val.startDateHead = moment(
-                val.startDate.slice(0, -3) * 1000
+                val.startDate.slice(0, -3) * 1000,
               ).format("MMM/DD/YYYY/dddd/HH:mm a");
               val.startDateNew = moment(
-                val.startDate.slice(0, -3) * 1000
+                val.startDate.slice(0, -3) * 1000,
               ).format("MMM DD, YYYY, HH:mm a");
               val.originalStartDate = val.startDate;
               val.originalEndDate = val.endDate;
               val.endDateNew = moment(val.endDate.slice(0, -3) * 1000).format(
-                "MMM DD, YYYY, HH:mm a"
+                "MMM DD, YYYY, HH:mm a",
               );
 
               val.startDate = moment(val.startDate.slice(0, -3) * 1000).format(
-                "MM/DD/YYYY"
+                "MM/DD/YYYY",
               );
               val.endDate = moment(val.endDate.slice(0, -3) * 1000).format(
-                "MM/DD/YYYY"
+                "MM/DD/YYYY",
               );
 
               eventArray.push(val);
@@ -124,26 +126,26 @@ export const UpcomingScreen: React.FC = () => {
       .then((res) => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            const cleanedArray = [];
+            const cleanedArray: UpcomingProps[] = [];
 
             res.data[0].objectList.forEach((val) => {
               val.startDateHead = moment(
-                val.startDate.slice(0, -3) * 1000
+                val.startDate.slice(0, -3) * 1000,
               ).format("MMM/DD/YYYY/dddd/HH:mm a");
               val.startDateNew = moment(
-                val.startDate.slice(0, -3) * 1000
+                val.startDate.slice(0, -3) * 1000,
               ).format("MMM DD, YYYY, HH:mm a");
               val.originalStartDate = val.startDate;
               val.originalEndDate = val.endDate;
               val.endDateNew = moment(val.endDate.slice(0, -3) * 1000).format(
-                "MMM DD, YYYY, HH:mm a"
+                "MMM DD, YYYY, HH:mm a",
               );
 
               val.startDate = moment(val.startDate.slice(0, -3) * 1000).format(
-                "MM/DD/YYYY"
+                "MM/DD/YYYY",
               );
               val.endDate = moment(val.endDate.slice(0, -3) * 1000).format(
-                "MM/DD/YYYY"
+                "MM/DD/YYYY",
               );
 
               cleanedArray.push(val);
@@ -152,7 +154,7 @@ export const UpcomingScreen: React.FC = () => {
             setUpcomingEventList(
               page === 1
                 ? cleanedArray
-                : [...upcomingEventList, ...cleanedArray]
+                : [...upcomingEventList, ...cleanedArray],
             );
 
             setIsMoreLoader(false);
@@ -246,7 +248,10 @@ export const UpcomingScreen: React.FC = () => {
             data={upcomingEventList}
             renderItem={({ item }) => renderRaw(item)}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={commonStyle.flatGroupSpace}
+            contentContainerStyle={{
+              ...commonStyle.flatGroupSpace,
+              ...commonStyle.spaceBothPadding,
+            }}
             style={commonStyle.flatBottomListingSpace}
             keyExtractor={(item) => item.id}
             onEndReachedThreshold={0.1}

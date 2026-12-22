@@ -1,11 +1,5 @@
-import {
-  ViewStyle,
-  TextStyle,
-  Platform,
-  ImageStyle,
-  StyleSheet,
-} from "react-native";
-import { color, font, fontSize } from "@theme/index";
+import { ViewStyle, TextStyle, ImageStyle, StyleSheet, Platform } from "react-native";
+import { color, font, fontSize } from "@app/Theme/index";
 
 export const FULL: ViewStyle = { flex: 1, backgroundColor: color.secondary };
 export const HEADERTOP: ViewStyle = {
@@ -181,10 +175,10 @@ export const LabelStyle: TextStyle = {
   color: color.palette.black,
   paddingVertical: fontSize(1),
   paddingLeft: fontSize(10),
-  backgroundColor: "#f8fafb",
-  borderWidth: fontSize(0.5),
-  borderColor: color.searchBg,
-  borderRadius: fontSize(5),
+  // backgroundColor: "#f8fafb",
+  // borderWidth: fontSize(0.5),
+  // borderColor: color.searchBg,
+  // borderRadius: fontSize(5),
 };
 export const signUpButtonContainer: ViewStyle = {
   marginVertical: fontSize(20),

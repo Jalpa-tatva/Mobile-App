@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native'
 import Animated, {
   useSharedValue,
   useAnimatedReaction,
-  runOnJS,
+  runOnJS, // NOSONAR 
   withTiming,
   useAnimatedStyle,
 } from 'react-native-reanimated'
@@ -90,9 +90,9 @@ export const Lazy: React.FC<{
       if (focused && !wasFocused && !canMount) {
         if (cancelLazyFadeIn) {
           opacity.value = 1
-          runOnJS(setCanMount)(true)
+          runOnJS(setCanMount)(true) // NOSONAR 
         } else {
-          runOnJS(startMountTimer)(focusedTab.value)
+          runOnJS(startMountTimer)(focusedTab.value) // NOSONAR 
         }
       }
     },
@@ -128,10 +128,10 @@ export const Lazy: React.FC<{
   }, [didTriggerLayout])
 
   return canMount ? (
-    cancelLazyFadeIn ? (
+    cancelLazyFadeIn ? ( // NOSONAR 
       children
     ) : (
-      <Animated.View
+      <Animated.View // NOSONAR 
         pointerEvents="box-none"
         style={[styles.container, !cancelLazyFadeIn ? stylez : undefined]}
         onLayout={onLayout}

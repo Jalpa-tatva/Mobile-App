@@ -20,7 +20,7 @@ import {
   authorBy,
   startDateStyle,
 } from "./style";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 import { followingWrap } from "../Following/styles";
 
 /**

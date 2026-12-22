@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
-import { EmptyView } from "@components/index";
+import { EmptyView } from "@app/Components/index";
 
 import { ListItem } from "./ListItem";
 import { FULL, BODY, styles } from "./Style";
 import I18n from "i18n-js";
 import { KeyboardAwareFlatList } from "react-native-keyboard-aware-scroll-view";
-import styleConfig from "@app/theme/styleConfig";
-import { fontSize } from "@app/theme";
-import RNKeyboardView from "@app/components/RNKeyboardView/RNKeyboardView";
+import styleConfig from "@app/Theme/styleConfig";
+import { fontSize } from "@app/Theme";
+import RNKeyboardView from "@app/Components/CustomKeyboardView/CustomKeyboardView";
 
 export interface HealthOvFormProps {
   id: number;
@@ -27,6 +27,28 @@ export const HealthOverviewFormScreen: React.FC<{
   setActiveTab: any;
 }> = ({ uniqueIds, titles, imageUrls, activeTab, setActiveTab }) => {
   const [profile, setProfile] = useState("");
+  const getKeyboardConfig = () => {
+    if (profile === "Health History") {
+      return {
+        extraHeight: 1,
+        extraScrollHeight: 1,
+      };
+    }
+
+    if (styleConfig.isAndroid) {
+      return {
+        extraHeight: 300,
+        extraScrollHeight: 100,
+      };
+    }
+
+    return {
+      extraHeight: 150,
+      extraScrollHeight: 50,
+    };
+  };
+
+  const { extraHeight, extraScrollHeight } = getKeyboardConfig();
   const [list, setList] = useState([
     {
       id: 0,
@@ -96,7 +118,6 @@ export const HealthOverviewFormScreen: React.FC<{
       <ListItem
         title={item.title}
         profile={uniqueIds}
-        id={item.id}
         IsOpen={item.IsOpen}
         arrowIcon={item.IsOpen ? "keyboard-arrow-up" : "keyboard-arrow-down"}
         onPress={() => handlePress(item, index)}
@@ -131,20 +152,8 @@ export const HealthOverviewFormScreen: React.FC<{
               style={styles.subListingMain}
               keyboardOpeningTime={300}
               keyExtractor={(item) => item.id.toString()}
-              extraHeight={
-                profile === "Health History"
-                  ? 1
-                  : styleConfig.isAndroid
-                  ? 300
-                  : 150
-              }
-              extraScrollHeight={
-                profile === "Health History"
-                  ? 1
-                  : styleConfig.isAndroid
-                  ? 100
-                  : 50
-              }
+              extraHeight={extraHeight}
+              extraScrollHeight={extraScrollHeight}
               alwaysBounceVertical={false}
             />
           )}

@@ -43,7 +43,7 @@ allprojects {
             }
         }
 
-        jcenter()
+        // jcenter() // Deprecated and sunsetted, causes slow builds due to network timeouts
     }
 }
 

@@ -9,17 +9,17 @@ import {
 
 // import external libraries
 import I18n from "i18n-js";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getSecureFCMToken } from "@app/Utils/Keychain";
 import Snackbar from "react-native-snackbar";
 
 // import custom function
-import { postUpdateStatus } from "@app/services/api/groups";
-import { Button, Loader } from "@app/components";
-import { emojiList } from "@app/constants";
+import { postUpdateStatus } from "@app/Services/Api/Groups";
+import { Button, Loader } from "@app/Components";
+import { emojiList } from "@app/Constants";
 import ShowEmoji from "./Emoji/ShowEmoji";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 
 // import custom styling & utils
 import {
@@ -38,10 +38,10 @@ import {
   startDateStyle,
   styles,
 } from "./styles";
-import { translate } from "@app/i18n";
-import { color, fontSize } from "@app/theme";
-import { FontAwesome } from "@app/utils/icons/VectorIcons";
-import AddReact from "../../../../../../assets/svg/AddReact";
+import { translate } from "@app/I18n";
+import { color, fontSize } from "@app/Theme";
+import { FontAwesome } from "@app/Utils/Icons/VectorIcons";
+import AddReact from "../../../../../../Assets/svg/AddReact";
 
 /**
  *  Activities Props
@@ -76,11 +76,28 @@ export interface ActivitiesProps {
 
 const { groups } = content;
 
+const parseReactions = (raw: any): Record<string, any> => {
+  if (!raw) {
+    return {};
+  }
+  if (typeof raw === "string") {
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? parsed
+        : {};
+    } catch {
+      return {};
+    }
+  }
+  return typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+};
+
 /**
  * ActivitiesItem component
  */
 export const ActivitiesItem = memo((props: ActivitiesProps) => {
-  const updateReaction = props?.emojiUser ? JSON.parse(props?.emojiUser) : [];
+  const updateReaction = parseReactions(props?.emojiUser);
   const { setVisible, visible, setCommentId, commentId } = props;
   const [textShown, setTextShown] = useState(false);
   const [lengthMore, setLengthMore] = useState(false);
@@ -116,12 +133,12 @@ export const ActivitiesItem = memo((props: ActivitiesProps) => {
     props?.setIsLoading(true);
     const { userId, replyParentId } = props;
 
-    let fcmtoken: string = (await AsyncStorage.getItem("fcmtoken")) ?? "";
+    let fcmtoken: string = (await getSecureFCMToken()) ?? "";
     const response: any = await postUpdateStatus(
       userId ?? "",
       comment.trim(),
       fcmtoken,
-      replyParentId
+      replyParentId,
     );
 
     try {
@@ -153,7 +170,7 @@ export const ActivitiesItem = memo((props: ActivitiesProps) => {
           numberOfLines: 5,
         });
       }
-    } catch (error) {
+    } catch {
       props?.setIsLoading(false);
     }
   };
@@ -219,21 +236,19 @@ export const ActivitiesItem = memo((props: ActivitiesProps) => {
             <View>
               {visible && props?.id == commentId && (
                 <ShowEmoji
-                  loginData={loginData}
                   setVisible={setVisible}
-                  emojies={updateReaction}
                   reactMessage={(
                     id: string,
                     activityId: string,
-                    userId: string
+                    userId: string,
                   ) =>
                     props?.reactMessage(
                       id,
                       activityId,
                       userId,
-                      loginData?.userName,
-                      props?.emojiUser ? JSON.parse(props?.emojiUser) : [],
-                      loginData?.userImageUrl
+                      loginData?.user_name,
+                      loginData?.userImageUrl ?? "",
+                      parseReactions(props?.emojiUser),
                     )
                   }
                   items={{
@@ -253,11 +268,10 @@ export const ActivitiesItem = memo((props: ActivitiesProps) => {
                       ...TitleApproval,
                       ...styles.contentLowerCase,
                     }}
-                  >{`${props?.commentCount ?? 0}  ${
-                    Number(props.commentCount) > 1
-                      ? translate("groupDetails.Comment") + "s"
-                      : translate("groupDetails.Comment")
-                  }`}</Text>
+                  >{`${props?.commentCount ?? 0}  ${Number(props.commentCount) > 1
+                    ? translate("groupDetails.Comment") + "s"
+                    : translate("groupDetails.Comment")
+                    }`}</Text>
                 </TouchableOpacity>
                 {!props?.isReply && (
                   <TouchableOpacity
@@ -304,19 +318,18 @@ export const ActivitiesItem = memo((props: ActivitiesProps) => {
           </View>
         </View>
         <View style={styles.emojiCounter}>
-          {Object.keys(updateReaction).map((emoji, index) => {
+          {Object.keys(updateReaction).map((emoji) => {
             const combinedUsers = Object.entries(updateReaction).flatMap(
               ([key, value]: any) =>
                 value?.users?.map((user: any) => ({
                   ...user,
                   emoji: emojiList[Number(key) - 1], // Add emoji to each user based on key
-                }))
+                })) ?? [],
             );
             return (
               <TouchableOpacity
-                key={index}
+                key={`${props?.id ?? "activity"}_${emoji}`}
                 style={styles.emojiWrapper}
-                // onLongPress={() => removeEmoji(props?.id)}
                 onPress={(e) => {
                   props?.onSelectionUser({
                     users: combinedUsers,

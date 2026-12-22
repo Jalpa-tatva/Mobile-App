@@ -1,14 +1,15 @@
 import React, { memo, useCallback, useMemo, useState } from "react";
 import { View, Text, TextInput } from "react-native";
-import { color } from "../../theme/color";
+import { color } from "@app/Theme/color";
 import { styles } from "./InputStyles";
+import { verticalScale } from "@app/Theme";
 
 // TextInput.defaultProps.selectionColor = 'black';
 
 interface InputProps {
   onChangeText?: (text: string) => void;
   onBlur?: any;
-  onFocus?:any;
+  onFocus?: any;
   iconPosition?: string;
   icon?: any;
   style?: any;
@@ -24,12 +25,12 @@ interface InputProps {
   validation?: Function;
   textarea?: boolean;
   multiline?: boolean;
-  returnKeyType?: string;
+  returnKeyType?: any;
   // ref?:string;
   useRef?: Function;
   isReinitialize?: boolean;
   blurOnSubmit?: boolean;
-  onSubmitEditing?: Function;
+  onSubmitEditing?: any;
   numberOfLines?: number;
   maxLength?: number;
   textAlignVertical?: "auto" | "top" | "bottom" | "center";
@@ -51,6 +52,7 @@ interface InputProps {
     | "twitter"
     | "web-search"
     | "visible-password";
+    
 }
 
 export const InputHealth: React.FC<InputProps> = memo(
@@ -98,14 +100,13 @@ export const InputHealth: React.FC<InputProps> = memo(
     }, [icon, iconPosition]);
 
     return (
-      <View style={styles.inputContainer}>
-        {label && (
+      <View style={[styles.inputContainer, isType === "DP" && { flex: 1 }]}>
+        {Boolean(label) && (
           <Text style={styles.LableText}>
             {label}
             {mandatory && <Text>*</Text>}
           </Text>
         )}
-
         <View
           style={
             isType === "DP"
@@ -124,7 +125,7 @@ export const InputHealth: React.FC<InputProps> = memo(
                     borderColor: borderColor,
                     flexDirection: flexDirection,
                   },
-                  { height: props.textarea ? 150 : 42 },
+                  { height: props.textarea ? 150 : verticalScale(40) },
                 ]
           }
         >
@@ -138,25 +139,22 @@ export const InputHealth: React.FC<InputProps> = memo(
             onFocus={() => {
               isReinitialize ? onHFocus() : onOtherFocus();
             }}
-            placeholderTextColor={
-              placeholderTextColor ? placeholderTextColor : color.placeholder
-            }
+            placeholderTextColor={placeholderTextColor ?? color.placeholder}
             editable={editable}
             autoFocus={autoFocus}
             onBlur={() => {
               setFocused(false);
-              validation && validation();
+              validation?.();
             }}
             selectionColor={color.selectionColor}
-            ref={ref}
+            ref={ref as any}
             autoCapitalize={"none"}
             autoCorrect={false}
             {...rest}
           />
         </View>
-
         {error && <Text style={styles.error}>{error}</Text>}
       </View>
     );
-  })
+  }),
 );

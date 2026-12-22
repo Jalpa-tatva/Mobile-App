@@ -10,20 +10,20 @@ import {
 // import external libraries
 import I18n from "i18n-js";
 import { createMaterialTopTabNavigator } from "@react-navigation/material-top-tabs";
-import { Header } from "@components/index";
+import { Header } from "@app/Components/index";
 
 // import custom function & component
-import { MESSAGE } from "@app/constants";
+import { MESSAGE } from "@app/Constants";
 import GroupMessageScreen from "./GroupsMessageScreen";
 import IndividualMessageScreen from "./IndividualMessageScreen";
-import { useStore } from "@app/context/store/store";
+import { useStore } from "@app/Context/Store/Store";
 
 // import custom styling & utils
-import commonStyle from "@app/theme/commonStyle";
+import commonStyle from "@app/Theme/commonStyle";
 import { FULL, HEADERTOP, BODY, BORDER_STYLE } from "./GroupStyle";
-import useAppNavigation from "@app/navigation/navigation";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
+import useAppNavigation from "@app/Navigation/navigation";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
 
 /**
  * Create Material Top Tab Navigator
@@ -44,20 +44,21 @@ interface OptionProps {
  */
 export const MessageScreen: React.FC = () => {
   const [screenTab, setScreenTab] = useState("");
-  const [dispatch] = useStore();
+  const store = useStore();
+  const dispatch = store?.[1];
   const navigation = useAppNavigation();
   const { groups } = content;
   const { drawer_status } = useRedux([groups.drawerStatus]);
 
   useEffect(() => {
-    const focus = navigation.addListener("focus", async () => {
-      dispatch({
+    const focus = navigation.addListener("focus", () => {
+      dispatch?.({
         type: "TAB",
         payload: { tab: "Other" },
       });
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -67,10 +68,10 @@ export const MessageScreen: React.FC = () => {
 
   useEffect(() => {
     const focus = navigation.addListener("focus", () => {
-      global.screenName = screenTab === "Group" ? "Group" : "Individual";
+      globalThis.screenName = screenTab === "Group" ? "Group" : "Individual";
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -80,10 +81,10 @@ export const MessageScreen: React.FC = () => {
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("blur", () => {
-      global.screenName = "";
+      globalThis.screenName = "";
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -198,7 +199,7 @@ const CustomeTabBar = ({ state, descriptors, navigation, setActiveTab }) => {
               )}
             </View>
           );
-        }
+        },
       )}
     </View>
   );
@@ -206,7 +207,7 @@ const CustomeTabBar = ({ state, descriptors, navigation, setActiveTab }) => {
 
 const renderCustomTabBar = (
   tabProps: any,
-  extraProps: { setActiveTab: (v: string) => void }
+  extraProps: { setActiveTab: (v: string) => void },
 ) => {
   return <CustomeTabBar {...tabProps} {...extraProps} />;
 };
@@ -224,6 +225,7 @@ const TabStack = (props) => {
 
   return (
     <MessageTab.Navigator
+      id="messageTab"
       initialLayout={init}
       initialRouteName={
         groupTabs === MESSAGE.individualMessage

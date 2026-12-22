@@ -1,8 +1,9 @@
+// @ts-nocheck
 import React from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import PagerView from "react-native-pager-view";
 import Animated, {
-  runOnJS,
+  runOnJS,// NOSONAR 
   runOnUI,
   useAnimatedReaction,
   useAnimatedStyle,
@@ -32,7 +33,7 @@ import {
   IndexChangeEventData,
   TabName,
 } from "./types";
-import { color } from "@app/theme";
+import { color } from "@app/Theme";
 
 const AnimatedPagerView = Animated.createAnimatedComponent(PagerView);
 

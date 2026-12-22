@@ -1,18 +1,18 @@
 import React, { useEffect, useState } from "react";
-import { View, BackHandler, Linking } from "react-native";
+import { View, BackHandler } from "react-native";
 
 // import external libraries
 import Snackbar from "react-native-snackbar";
 import I18n from "i18n-js";
 
 // import custom function
-import { EmptyView, Header, WebViews, Loader } from "@components/index";
-import { getSupportSite } from "@app/services/api/profile";
+import { EmptyView, Header, WebViews, Loader } from "@app/Components/index";
+import { getSupportSite } from "@app/Services/Api/Profile";
 
 // import custom styling & utils
 import { Full, HeaderTop, Body } from "./style";
-import { color } from "@theme/index";
-import useAppNavigation from "@app/navigation/navigation";
+import { color } from "@app/Theme/index";
+import useAppNavigation from "@app/Navigation/navigation";
 
 /**
  * SupportScreen component
@@ -31,7 +31,7 @@ export const SupportScreen: React.FC = () => {
       siteService();
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -43,7 +43,6 @@ export const SupportScreen: React.FC = () => {
     setIsLoader(true);
     getSupportSite()
       .then((res) => {
-        console.log("getSupportSite", JSON.stringify(res));
         setIsLoader(false);
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length != 0) {
@@ -96,25 +95,7 @@ export const SupportScreen: React.FC = () => {
           <WebViews
             type={type}
             source={aboutContent}
-            onStartLoading={(request) => {
-              console.log("request", request);
-
-              if (type == "uri") {
-                if (request.url !== aboutContent) {
-                  Linking.openURL(request.url);
-                  return false;
-                }
-              }
-
-              if (type == "html") {
-                if (request.url !== "about:blank") {
-                  Linking.openURL(request.url);
-                  return false;
-                }
-              }
-
-              return true;
-            }}
+            
           />
         )}
       </View>

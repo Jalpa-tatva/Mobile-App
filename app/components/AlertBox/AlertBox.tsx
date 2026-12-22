@@ -2,7 +2,7 @@ import { Dialog } from "react-native-simple-dialogs";
 import React from "react";
 import { TouchableOpacity, View, Text } from "react-native";
 import { styles } from "./AlertBoxStyle";
-import { translate } from "@app/i18n";
+import { translate } from "@app/I18n";
 
 export interface AlertBoxProps {
   title: string;
@@ -23,13 +23,11 @@ const AlertShow: React.FC<AlertBoxProps> = (props: AlertBoxProps) => {
     <Dialog
       title={props.title}
       titleStyle={styles.titleStyle}
-      message={props.message}
-      messageStyle={styles.messageStyle}
       visible={props.visible}
-      onTouchOutside={() => props.onTouchOutside()}
+      onTouchOutside={() => props.onTouchOutside?.()}
       dialogStyle={styles.dialogStyle}
       contentInsetAdjustmentBehavior="always"
-      onRequestClose={() => props.onTouchOutside()}
+      onRequestClose={() => props.onTouchOutside?.()}
       contentStyle={styles.contentStyle}
     >
       <View>
@@ -44,7 +42,7 @@ const AlertShow: React.FC<AlertBoxProps> = (props: AlertBoxProps) => {
           >
             <Text style={styles.okayText}>{props.onYesText}</Text>
           </TouchableOpacity>
-          {props.noCancel == true ? null : (
+          {props.noCancel ? null : (
             <TouchableOpacity
               activeOpacity={1}
               style={styles.cancelButton}
@@ -60,7 +58,7 @@ const AlertShow: React.FC<AlertBoxProps> = (props: AlertBoxProps) => {
               style={styles.clearButton}
               activeOpacity={1}
               onPress={() => {
-                props.onClear();
+                props.onClear?.();
               }}
             >
               <Text style={styles.clearText}>

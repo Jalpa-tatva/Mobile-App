@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, FlatList, RefreshControl, Linking, Alert } from "react-native";
+import { View, FlatList, RefreshControl, Linking } from "react-native";
 
 // import external libraries
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
@@ -8,17 +8,17 @@ import Snackbar from "react-native-snackbar";
 import I18n from "i18n-js";
 
 // import custom function
-import { Loader, EmptyView, LoadMore } from "@components/index";
-import { getRxDrugList } from "@app/services/api/groups";
+import { Loader, EmptyView, LoadMore } from "@app/Components/index";
+import { getRxDrugList } from "@app/Services/Api/Groups";
 import { RxDrugsItem } from "./RxDrugsItem";
-import { MODULES } from "@app/constants";
+import { MODULES } from "@app/Constants";
 
 // import custom styling & utils
 import { FULL, BODY, SUB_BODY } from "./styles";
-import { color } from "@theme/index";
-import commonStyle from "@app/theme/commonStyle";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
+import { color } from "@app/Theme/index";
+import commonStyle from "@app/Theme/commonStyle";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
 
 /**
  *  RxDrugs Props
@@ -57,7 +57,7 @@ type RxDrugScreenType = RouteProp<RxDrugsRouteProps, "RxDrugsScreen">;
 export const RxDrugsScreen: React.FC = () => {
   const route = useRoute<RxDrugScreenType>();
 
-  const { setActiveTab, activeTab } = route?.params;
+  const { setActiveTab, activeTab } = route.params;
   const navigation = useNavigation<any>();
   const { groups } = content;
   const { group_detail } = useRedux([groups.groupsDetail]);
@@ -66,7 +66,7 @@ export const RxDrugsScreen: React.FC = () => {
   const titles = group_detail.title;
   const canEditInfo = group_detail.canEditInfo;
 
-  const [rxDrugList, setRxDrugList] = useState([]);
+  const [rxDrugList, setRxDrugList] = useState<RxDrugsProps[]>([]);
   const [page, setPage] = useState(1);
   const [isMoreLoader, setMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
@@ -77,7 +77,7 @@ export const RxDrugsScreen: React.FC = () => {
 
   useEffect(() => {
     const focus = navigation.addListener("focus", () => {
-      setActiveTab(activeTab);
+      if (setActiveTab) setActiveTab(activeTab);
     });
     return focus;
   }, []);
@@ -125,7 +125,9 @@ export const RxDrugsScreen: React.FC = () => {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             let groupObjectList = res.data[0].objectList;
             setRxDrugList(
-              page === 1 ? groupObjectList : [...rxDrugList, ...groupObjectList]
+              page === 1
+                ? groupObjectList
+                : [...rxDrugList, ...groupObjectList],
             );
             setMoreLoader(false);
           } else {
@@ -173,46 +175,41 @@ export const RxDrugsScreen: React.FC = () => {
         canEditInfo: canEditInfo,
       });
     },
-    [navigation]
+    [navigation],
   );
 
-  const ViewDrugWebInfo = async (webPage: any) => {
+  const ViewDrugWebInfo = async (webPage: string) => {
     try {
       if (await InAppBrowser.isAvailable()) {
-        InAppBrowser.open(webPage).then((response: any) => {
-          if (response.type === "success" && response.url) {
-            Linking.openURL(response.url);
-          }
-        });
+        await InAppBrowser.open(webPage);
       } else {
-        Linking.openURL(webPage);
+        await Linking.openURL(webPage);
       }
     } catch (error) {
-      Alert.alert(error);
+      // showErrorMessage(error?.message);
     }
   };
 
-  const renderRaw = useCallback(
-    (item: RxDrugsProps) => {
-      return (
-        <RxDrugsItem
-          tablateName={item.description}
-          weight={item.customDataDosage}
-          perDay={item.customDataFrequency}
-          customDataMedicationForm={item.customDataMedicationForm}
-          desc={item.notes}
-          webPage={item.webPage}
-          imageUrl={item.imageUrl}
-          id={item.id}
-          HasNotes={item.HasNotes}
-          HasWebInfo={item.HasWebInfo}
-          onPressWeb={() => ViewDrugWebInfo(item.webPage)}
-          onPress={() => navigateToScreen(item)}
-        />
-      );
-    },
-    [rxDrugList]
-  );
+  const renderRaw = (item: RxDrugsProps) => {
+    return (
+      <RxDrugsItem
+        tablateName={item.description}
+        weight={item.customDataDosage}
+        perDay={item.customDataFrequency}
+        customDataMedicationForm={item.customDataMedicationForm}
+        desc={item.notes}
+        webPage={item.webPage}
+        onPressWeb={() => ViewDrugWebInfo(item.webPage)}
+        onPress={() => navigateToScreen(item)}
+      />
+    );
+  };
+
+  const moreLoader = () => {
+    if (isMoreLoader) {
+      return <LoadMore animating={isMoreLoader} />;
+    } else return null;
+  };
 
   return (
     <View testID="RxDrugsScreen" style={FULL}>
@@ -230,15 +227,11 @@ export const RxDrugsScreen: React.FC = () => {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={commonStyle.flatBottomSpace}
             style={commonStyle.flatRadiousStyle}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item) => item.id?.toString()}
             onEndReachedThreshold={0.1}
-            onEndReached={() => (endReach == false ? loadMorePage() : null)}
+            onEndReached={() => (!endReach ? loadMorePage() : null)}
             onMomentumScrollBegin={() => setEndReachedMomentum(false)}
-            ListFooterComponent={() => {
-              return isMoreLoader ? (
-                <LoadMore animating={isMoreLoader} />
-              ) : null;
-            }}
+            ListFooterComponent={moreLoader}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }

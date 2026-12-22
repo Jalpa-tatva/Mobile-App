@@ -1,15 +1,13 @@
 import { View, Text, FlatList, TouchableOpacity } from "react-native";
 import React from "react";
 import { styles } from "./styles";
-import { emojiList } from "@app/constants";
-import { color, fontSize } from "@app/theme";
-import { FontAwesome } from "@app/utils/icons/VectorIcons";
+import { emojiList } from "@app/Constants";
+import { color, fontSize } from "@app/Theme";
+import { FontAwesome } from "@app/Utils/Icons/VectorIcons";
 
 type emojiProps = {
-  loginData: any;
   setVisible: any;
   items: any;
-  emojies: any;
   reactMessage: any;
 };
 const ShowEmoji = (props: emojiProps) => {
@@ -32,21 +30,12 @@ const ShowEmoji = (props: emojiProps) => {
             <TouchableOpacity
               style={styles.spaceBothPad}
               onPress={() => {
-                console.log("item selected", item, props?.items?.activtyId);
-                // saveEmojis(item);
                 props?.reactMessage(
                   item?.id,
                   props?.items?.activtyId,
                   props?.items?.userId,
-                  []
+                  [],
                 );
-                // props?.reactMessage(
-                //   item,
-                //   commentId,
-                //   loginData?.userName,
-                //   props?.originalImageUrl,
-                //   props?.emoji,
-                // );
               }}
             >
               <Text style={styles.emojiFont}>{item.emoji}</Text>

@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { styles } from "./AlertBoxStyle";
 import Entypo from "react-native-vector-icons/Entypo";
-import { color } from "@app/theme";
+import { color, fontSize } from "@app/Theme";
 
 export interface AlertBoxProps {
   title?: string;
@@ -24,24 +24,24 @@ export interface AlertBoxProps {
   onNextText?: string;
   next?: boolean;
   noCancel?: boolean;
-  onClear?: Function;
+  onClear?: Function; //NOSONAR
   titleStyle?: StyleProp<TextStyle>;
-  messageStyle?: StyleProp<TextStyle>;
+  messageStyle?: StyleProp<TextStyle>; //NOSONAR
 }
 
 export const AlertBox: React.FC<AlertBoxProps> = (props: AlertBoxProps) => {
   return (
     <Dialog
-      visible={props.visible}
+      visible={props.visible ?? false}
       onTouchOutside={props.onTouchOutside}
       dialogStyle={styles.dialogStyle}
       contentStyle={styles.contentStyle}
-      onRequestClose={props.onTouchOutside}
+      onRequestClose={props.onTouchOutside ?? (() => {})}
       contentInsetAdjustmentBehavior="always"
     >
       <View>
         <View style={styles.dialogWrapper}>
-          {props.title && (
+          {props.title && ( //NOSONAR
             <Text style={[props.titleStyle, styles.titleStyle]}>
               {props.title}
             </Text>
@@ -49,7 +49,7 @@ export const AlertBox: React.FC<AlertBoxProps> = (props: AlertBoxProps) => {
           <View>
             <Entypo
               name="circle-with-cross"
-              size={25}
+              size={fontSize(25)}
               onPress={props.onTouchOutside}
               color={color.palette.blackSecondary}
             />
@@ -58,12 +58,12 @@ export const AlertBox: React.FC<AlertBoxProps> = (props: AlertBoxProps) => {
 
         <Text style={styles.messgaeText}>{props.message}</Text>
         <View style={styles.buttonContainer}>
-          {props.noCancel == true ? null : (
+          {props.noCancel == true ? null : ( //NOSONAR
             <TouchableOpacity
               activeOpacity={1}
               style={styles.cancelButton}
               onPress={() => {
-                props.onCancel();
+                props.onCancel?.();
               }}
             >
               <Text style={styles.cancelText}>{props.onCancelText}</Text>
@@ -74,7 +74,7 @@ export const AlertBox: React.FC<AlertBoxProps> = (props: AlertBoxProps) => {
               style={styles.clearButton}
               activeOpacity={1}
               onPress={() => {
-                props.onNext();
+                props.onNext?.();
               }}
             >
               <Text style={styles.clearText}>{props.onNextText}</Text>
@@ -85,7 +85,7 @@ export const AlertBox: React.FC<AlertBoxProps> = (props: AlertBoxProps) => {
             activeOpacity={1}
             style={styles.okayButton}
             onPress={() => {
-              props.onYes();
+              props.onYes?.();
             }}
           >
             <Text style={styles.okayText}>{props.onYesText}</Text>

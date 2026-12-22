@@ -2,10 +2,9 @@ import {
   ViewStyle,
   TextStyle,
   ImageStyle,
-  Platform,
   StyleSheet,
 } from "react-native";
-import { color, font, spacing, fontSize } from "@theme/index";
+import { color, font, spacing, fontSize, moderateScale } from "@app/Theme/index";
 
 export const FULL: ViewStyle = { flex: 1, backgroundColor: color.secondary };
 
@@ -20,9 +19,9 @@ export const BODY: ViewStyle = {
   height: "88%",
   flex: 1,
   backgroundColor: color.white,
-  marginTop: Platform.OS === "android" ? "-1%" : "-3%",
-  borderTopLeftRadius: 30,
-  borderTopRightRadius: 30,
+  // marginTop: Platform.OS === "android" ? "-1%" : "-3%",
+  borderTopLeftRadius: moderateScale(30),
+  borderTopRightRadius: moderateScale(30),
   alignItems: "center",
 };
 
@@ -65,7 +64,7 @@ export const loginButtonContainer: ViewStyle = {
 export const BottonTitle: TextStyle = {
   fontFamily: font.Poppins_Medium,
   color: color.palette.white,
-  fontSize: fontSize(11),
+  fontSize: fontSize(14),
 };
 
 export const SheetWrapper: ViewStyle = {

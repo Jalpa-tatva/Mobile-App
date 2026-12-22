@@ -1,13 +1,13 @@
-import * as React from 'react';
-import {Text as ReactNativeText} from 'react-native';
+import * as React from "react";
+import { Text as ReactNativeText } from "react-native";
 
 // Screens types, props & function
-import {presets} from './text.presets';
-import {TextProps} from './text.props';
-import {translate} from '@lang/translate';
+import { presets } from "./Text.presets";
+import { TextProps } from "./Text.props";
+import { translate } from "@app/I18n/translate";
 
 // import external libraries
-import {flatten} from 'ramda';
+import { flatten } from "ramda";
 
 /**
  * For your text displaying needs.
@@ -17,7 +17,7 @@ import {flatten} from 'ramda';
 export function Text(props: TextProps) {
   // grab the props
   const {
-    preset = 'default',
+    preset = "default",
     tx,
     txOptions,
     text,

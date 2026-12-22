@@ -8,13 +8,13 @@ import {
   VideoTimeWrapper,
 } from "./Style";
 
-export interface videoProps {
-  title: string;
-  publishedText: string;
-  thumbnail: string;
-  onPress: () => void;
+export interface VideoProps {
+  readonly title: string;
+  readonly publishedText: string;
+  readonly thumbnail: string;
+  readonly onPress: () => void;
 }
-export function VideoItem(props: videoProps) {
+export function VideoItem(props: VideoProps) {
   return (
     <TouchableOpacity onPress={props.onPress} style={VideoContainer}>
       <Image source={{ uri: props.thumbnail }} style={ThumbWrapper} />

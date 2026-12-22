@@ -2,10 +2,10 @@ import React, { memo } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 
 // import external libraries
-import MaterialIcons from "react-native-vector-icons/FontAwesome";
+import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 
-import ShowImage from "@app/components/FastImage/ShowImage";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 // import custom function & component
 
 // import custom styling & utils
@@ -20,7 +20,7 @@ import {
   ApprovalWrapper,
 } from "./styles";
 import { profileStyle } from "../../ProfileStyle";
-import { color, fontSize } from "@app/theme";
+import { color, fontSize } from "@app/Theme";
 import { Description } from "../../style";
 
 /**
@@ -42,7 +42,7 @@ export interface FollowingProps {
 export const FollowingItem = memo((props: FollowingProps) => {
   return (
     <View style={profileStyle.followingWrap}>
-      {/* only for epionecares will use multi profile category */}
+      {/* only for LynchburgHealth will use multi profile category */}
       <TouchableOpacity
         activeOpacity={1}
         style={ApprovalWrapper}
@@ -83,7 +83,6 @@ export const FollowingItem = memo((props: FollowingProps) => {
               name="map-marker"
               size={fontSize(12)}
               color={color.palette.blackSecondary}
-              style={profileStyle.locationIcon}
             />
             <Text numberOfLines={2} style={TitleLocation}>
               {props.location}

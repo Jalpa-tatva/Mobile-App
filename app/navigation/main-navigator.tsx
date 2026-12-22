@@ -18,16 +18,16 @@ import MaterialIcon from "react-native-vector-icons/MaterialCommunityIcons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 
 // Constants, theme, utils
-import { TABS } from "@app/constants";
-import commonStyle from "../theme/commonStyle";
-import { color, fontSize } from "@theme/index";
+import { TABS } from "@app/Constants";
+import commonStyle from "@app/Theme/commonStyle";
+import { color, fontSize } from "@app/Theme/index";
 import { style } from "./CustomDrawer/CustomDrawerStyle";
 import {
   MAIN_NAVIGATOR_SCREEN_MAP,
   TAB_ICON_CONFIG,
-} from "@app/utils/NavigationConfigJson";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
+} from "@app/Utils/NavigationConfigJson";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
 
 // Tab
 const Tab = createBottomTabNavigator();
@@ -39,17 +39,17 @@ const ICON_LIBRARY = {
 };
 const TabItem = ({ route, index, currentIndex, navigation }) => {
   const isFocused = currentIndex === index;
-  
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: withTiming(isFocused ? 1.2 : 1, { duration: 300 }) }],
+  }));
+
   const screenName = route.name.replace(/^tab_/, "");
   console.log("name of route", screenName);
   const config = TAB_ICON_CONFIG?.[screenName];
   if (!config) return null;
 
   const IconComponent = ICON_LIBRARY[config.library];
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: withTiming(isFocused ? 1.2 : 1, { duration: 300 }) }],
-  }));
 
   const onPress = () => {
     const event = navigation.emit({
@@ -165,5 +165,5 @@ export function MainNavigator() {
   );
 }
 
-const exitRoutes = [TABS.MyGroups];
-export const canExit = (routeName: any) => exitRoutes.includes(routeName);
+const exitRoutes = new Set([TABS.MyGroups]);
+export const canExit = (routeName: any) => exitRoutes.has(routeName);

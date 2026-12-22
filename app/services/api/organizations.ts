@@ -1,4 +1,4 @@
-import {RequestBuilder} from './api';
+import {RequestBuilder} from './Api';
 
 export const getOrganizationsEventList = (
   longitude: number,

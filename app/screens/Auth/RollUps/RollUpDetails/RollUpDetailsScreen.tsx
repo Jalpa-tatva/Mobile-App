@@ -33,17 +33,15 @@ import {
   deleteEvent,
   eventAttachments,
   deleteEventAttachment,
-} from "@app/services/api/rollup";
-import { showErrorMessage } from "@utils/commonFunction";
+} from "@app/Services/Api/Rollup";
+import { showErrorMessage } from "@app/Utils/CommonFunction";
 import {
-  getUserDetail,
   MODULES,
   PROFILE,
   SafeOverlay,
   SafeRBSheet,
-  TABS,
   useRBSheetRef,
-} from "@app/constants";
+} from "@app/Constants";
 
 // import custom styling & utils
 import {
@@ -56,15 +54,15 @@ import {
   MessageStyle,
   AlertTitle,
 } from "./Style";
-import { color, fontSize } from "@app/theme";
-import commonStyle from "@app/theme/commonStyle";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import { color, fontSize } from "@app/Theme";
+import commonStyle from "@app/Theme/commonStyle";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 import moment from "moment";
-import { assets } from "../../../../../assets/images";
-import { getMyMemberList } from "@app/services/api/groups";
-import { AlertBox, Button, EmptyView, Loader } from "@app/components";
+import { assets } from "@assets/images";
+import { getMyMemberList } from "@app/Services/Api/Groups";
+import { AlertBox, Button, EmptyView, Loader } from "@app/Components";
 import EventMembers from "./EventMembers";
-import { translate } from "@app/i18n";
+import { translate } from "@app/I18n";
 import {
   AntDesign,
   Entypo,
@@ -72,9 +70,9 @@ import {
   FontAwesome5,
   MaterialCommunityIcons,
   MaterialIcons,
-} from "@app/utils/icons/VectorIcons";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
+} from "@app/Utils/Icons/VectorIcons";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
 /**
  * RollUpDetails Props
  */
@@ -95,12 +93,24 @@ type RollUpDetailsRouteParams = {
   RollUpDetails: {
     eventId?: string;
     item?: {
-      uniqueId?: string;
+      uniqueId: string;
       [key: string]: any;
     };
     From?: string;
   };
 };
+type RollUpItem = {
+  uniqueId?: string;
+  id?: string;
+};
+
+type ImagesProps = { imageUrl: string; id: string };
+interface ImageProps {
+  uri: string;
+  width: string | number;
+  height: string | number;
+  mime: string;
+}
 
 type RouteType = RouteProp<RollUpDetailsRouteParams, "RollUpDetails">;
 const { groups } = content;
@@ -111,10 +121,10 @@ export const RollUpDetailsScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<RouteType>();
   const { login_detail } = useRedux([groups.loginDetail]);
-  const eventId = route?.params?.eventId;
-  const item = route?.params?.item;
+  const eventId = route?.params?.eventId ?? "";
+  const item: RollUpItem = route?.params?.item ?? {};
   const From = route?.params?.From;
-  const uniqueId = route?.params?.item?.uniqueId;
+  const uniqueId = route?.params?.item?.uniqueId ?? "";
 
   const [isLoader, setIsLoader] = useState(false);
   const [memberLoader, setMemberLoader] = useState(false);
@@ -124,14 +134,14 @@ export const RollUpDetailsScreen: React.FC = () => {
   const [isEdit, setIsEdit] = useState(false);
   const [delIndex, setDelIndex] = useState(null);
   const [eventDetails, setEventDetails] = useState<any>([]);
-  const [memberList, setMemberList] = useState([]);
+  const [memberList, setMemberList] = useState<MemberListing[]>([]);
   const [eventTime, setEventTime] = useState({ start: "", end: "" });
   const [leftTimes, setLeftTimes] = useState<any>(0);
-  const [schema, setSchema] = useState(null);
+  const [schema, setSchema] = useState<string>();
   const [loginDetail, setLoginDetail] = useState({ email: "", password: "" });
-  const [images, setImages] = useState([]);
+  const [images, setImages] = useState<ImagesProps[]>([]);
   const [imageFile, setImageFile] = useState<any>({});
-  const [image, setImage] = useState(null);
+  const [image, setImage] = useState<ImageProps | null>(null);
   const [showOverlayPostPhoto, setShowOverlayPostPhoto] = useState(false);
   const [reload, setReload] = useState(true);
 
@@ -140,11 +150,11 @@ export const RollUpDetailsScreen: React.FC = () => {
   const refRBSheetCrudImage = useRBSheetRef();
 
   useEffect(() => {
-    getData();
+    void getData();
     const focus = navigation.addListener("focus", () => {
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -152,8 +162,7 @@ export const RollUpDetailsScreen: React.FC = () => {
     return focus;
   }, [navigation]);
 
-  const getData = async () => {
-    // const loginData: any = await getUserDetail();
+  const getData = () => {
     setLoginDetail({
       email: login_detail?.email,
       password: login_detail?.password,
@@ -162,18 +171,12 @@ export const RollUpDetailsScreen: React.FC = () => {
 
   const backAction = () => {
     navigation.goBack();
-    // if (From === "calender") {
-    // } else if (typeof From === "string") {
-    //   navigation.navigate(TABS.Rollup, {
-    //     screen: From,
-    //   });
-    // }
     return true;
   };
 
   const deleteServiceApicall = () => {
     setIsLoader(true);
-    deleteEvent(item.uniqueId, item.id)
+    deleteEvent(item.uniqueId ?? "", item.id ?? "")
       .then((res) => {
         setIsLoader(false);
 
@@ -216,21 +219,21 @@ export const RollUpDetailsScreen: React.FC = () => {
 
   useFocusEffect(
     useCallback(() => {
-      refresh();
+      void refresh();
 
       const backHandler = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
 
       return () => {
         backHandler.remove();
       };
-    }, [navigation])
+    }, [navigation]),
   );
 
   useEffect(() => {
-    refresh();
+    void refresh();
   }, [reload]);
 
   const refresh = async () => {
@@ -240,7 +243,7 @@ export const RollUpDetailsScreen: React.FC = () => {
   };
 
   const memberListService = async () => {
-    const commonArray = [];
+    const commonArray: MemberListing[] = [];
     setMemberLoader(true);
     try {
       const memberData = await getMyMemberList(uniqueId);
@@ -251,7 +254,6 @@ export const RollUpDetailsScreen: React.FC = () => {
             commonArray.push(val);
           }
         });
-        console.log("commonArray of ios checked", objectList);
 
         setMemberList(commonArray);
         setMemberLoader(false);
@@ -285,17 +287,16 @@ export const RollUpDetailsScreen: React.FC = () => {
         if (eventData) {
           const leftTime = calculateTimeLeft(
             Number(eventData?.startDate),
-            Number(eventData?.endDate)
+            Number(eventData?.endDate),
           );
-          console.log("date are provided", eventData);
 
           setLeftTimes(leftTime);
 
           const startDates = moment(Number(eventData?.startDate)).format(
-            "ddd DD MMMM, YYYY [at] h:mm a"
+            "ddd DD MMMM, YYYY [at] h:mm a",
           );
           const endDates = moment(Number(eventData?.endDate)).format(
-            "ddd DD MMMM, YYYY [at] h:mm a"
+            "ddd DD MMMM, YYYY [at] h:mm a",
           );
 
           const scheme = Platform.select({
@@ -325,12 +326,10 @@ export const RollUpDetailsScreen: React.FC = () => {
 
   const eventImages = async () => {
     setImageLoader(true);
-    const rowImages = [];
+    const rowImages: ImagesProps[] = [];
     try {
       const res: any = await eventAttachments(eventId);
       if (res?.data && res?.data[0]?.objectList?.length > 0) {
-        console.log("response i checking", res?.data[0]?.objectList);
-
         res?.data[0]?.objectList?.map((imageRecord) => {
           rowImages?.push(imageRecord);
         });
@@ -349,16 +348,17 @@ export const RollUpDetailsScreen: React.FC = () => {
   const openLink = async (resetLink: string) => {
     try {
       if (await InAppBrowser.isAvailable()) {
-        InAppBrowser.open(resetLink).then((response: any) => {
+        void InAppBrowser.open(resetLink).then((response: any) => {
           if (response.type === "success" && response.url) {
-            Linking.openURL(response.url);
+            void Linking.openURL(response.url);
           }
         });
       } else {
-        Linking.openURL(resetLink);
+        void Linking.openURL(resetLink);
       }
-    } catch (error) {
-      showErrorMessage(error?.message);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      showErrorMessage(message);
     }
   };
 
@@ -369,7 +369,7 @@ export const RollUpDetailsScreen: React.FC = () => {
     })
       .then((image) => {
         setImageFile(image);
-        refRBSheetImage.current.close();
+        refRBSheetImage.current?.close();
         let fileObject = {
           uri: image.path,
           width: image.width,
@@ -396,7 +396,7 @@ export const RollUpDetailsScreen: React.FC = () => {
     })
       .then((image) => {
         setImageFile(image);
-        refRBSheetImage.current.close();
+        refRBSheetImage.current?.close();
         let fileObject = {
           uri: image.path,
           width: image.width,
@@ -414,8 +414,8 @@ export const RollUpDetailsScreen: React.FC = () => {
 
   const calculateTimeLeft = (startDate: any, endDate: any) => {
     const now = moment(); // Current moment
-    const startDateMoment = moment(parseInt(startDate, 10)); // Parse start date
-    const endDateMoment = moment(parseInt(endDate, 10)); // Parse end date
+    const startDateMoment = moment(Number.parseInt(startDate, 10)); // Parse start date
+    const endDateMoment = moment(Number.parseInt(endDate, 10)); // Parse end date
     const currentTime = moment(); // Current moment for comparison
 
     if (currentTime.isBefore(startDateMoment)) {
@@ -445,32 +445,38 @@ export const RollUpDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    eventUpdate();
-  }, [eventDetails?.startDate]);
+    const cleanup = updateLeftTimes();
+    return cleanup;
+  }, [eventDetails?.startDate, eventDetails?.endDate]);
 
-  const eventUpdate = () => {
-    const now = moment();
-    const eventDate = eventDetails?.startDate
-      ? moment(Number(eventDetails.startDate))
-      : 0;
-    if (eventDate != 0) {
-      if (now.isAfter(eventDate)) {
-        setLeftTimes({ status: "Completed" });
-        return true;
-      } else {
-        const timer = setInterval(() => {
-          setLeftTimes(
-            calculateTimeLeft(
-              Number(eventDetails?.startDate),
-              Number(eventDetails?.endDate)
-            )
-          );
-        }, 1000);
-        return () => clearInterval(timer);
-      }
-    } else {
-      return null;
+  const updateLeftTimes = (): (() => void) | undefined => {
+    const start = Number(eventDetails?.startDate) || 0;
+    const end = Number(eventDetails?.endDate) || 0;
+
+    if (start === 0 && end === 0) {
+      setLeftTimes({ status: "Completed" });
+      return undefined;
     }
+
+    const newLeft = calculateTimeLeft(start, end);
+
+    setLeftTimes(newLeft);
+
+    if (newLeft?.status === "countdown") {
+      const timer = setInterval(() => {
+        const updated = calculateTimeLeft(start, end);
+
+        setLeftTimes(updated);
+
+        if (updated?.status !== "countdown") {
+          clearInterval(timer);
+        }
+      }, 1000);
+
+      return () => clearInterval(timer);
+    }
+
+    return undefined;
   };
 
   const uploadPhoto = () => {
@@ -487,7 +493,7 @@ export const RollUpDetailsScreen: React.FC = () => {
     const currentDate = date + "/" + month + "/" + year;
 
     const ha1 = md5(
-      `${loginDetail?.email}:${Config.REALM}:${loginDetail?.password}`
+      `${loginDetail?.email}:${Config.REALM}:${loginDetail?.password}`,
     );
     const ha2 = md5(`POST:` + "/api/eventImage?format=json");
     const responseAuth = md5(ha1 + ":" + currentDate + ":" + ha2);
@@ -496,7 +502,7 @@ export const RollUpDetailsScreen: React.FC = () => {
       `${Config.BASE_URL}/api/eventImage?format=json`,
       {
         Accept: "application/json",
-        "X-Concursive-Key": Config.AUTH_KEY,
+        "X-Concursive-Key": Config.AUTH_KEY ?? "",
         "X-Concursive-Platform": "android",
         "Content-Type": "multipart/form-data",
         Authorization: `Digest username="${loginDetail?.email}", Config.REALM="${Config.REALM}", nonce="${currentDate}", uri="/api/eventImage?format=json", algorithm="MD5", response="${responseAuth}"`,
@@ -505,18 +511,17 @@ export const RollUpDetailsScreen: React.FC = () => {
         {
           name: "file",
           filename: keyUid,
-          type: image.mime,
+          type: image?.mime,
           data: RNFetchBlob.wrap(uri),
         },
         { name: "eventId", data: eventId },
         { name: "deleteFiles", data: "false" },
-      ]
+      ],
     )
       .then((res) => {
         setIsImageLoader(false);
-        eventImages();
+        void eventImages();
         let tempObj = JSON.parse(res?.data);
-        console.log("reponse are", res?.data);
 
         if (tempObj[0]?.status?.code === 0) {
           Snackbar.show({
@@ -605,18 +610,6 @@ export const RollUpDetailsScreen: React.FC = () => {
     }, 1000);
   };
 
-  const editEvent = (status) => {
-    refRBSheet.current.close();
-    if (status == "true") {
-      navigation.navigate(MODULES.EditEventScreen, {
-        item: eventDetails,
-        From: From,
-      });
-    } else {
-      setIsEdit(true);
-    }
-  };
-
   const onGoingEvent = () => {
     if (leftTimes?.status === "onGoing") {
       return (
@@ -664,7 +657,7 @@ export const RollUpDetailsScreen: React.FC = () => {
                 setImageFile({});
                 setImage(null);
                 setImages(Arr);
-                refRBSheetCrudImage.current.close();
+                refRBSheetCrudImage.current?.close();
               }}
               color={color.palette.blackSecondary}
             />
@@ -696,7 +689,7 @@ export const RollUpDetailsScreen: React.FC = () => {
                 setImageFile({});
                 setImage(null);
                 setImages(Arr);
-                refRBSheetCrudImage.current.close();
+                refRBSheetCrudImage.current?.close();
               }}
               style={OverLayButtonContainerCencel}
             >
@@ -721,7 +714,7 @@ export const RollUpDetailsScreen: React.FC = () => {
               name="circle-with-cross"
               size={25}
               onPress={() => {
-                refRBSheetImage.current.close();
+                refRBSheetImage.current?.close();
               }}
               color={color.palette.blackSecondary}
             />
@@ -765,7 +758,7 @@ export const RollUpDetailsScreen: React.FC = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => refRBSheetImage.current.close()}
+              onPress={() => refRBSheetImage.current?.close()}
               style={OverLayButtonContainerCencel}
             >
               <Text style={OverLayButtonText}>
@@ -789,7 +782,7 @@ export const RollUpDetailsScreen: React.FC = () => {
               name="circle-with-cross"
               size={25}
               onPress={() => {
-                refRBSheet.current.close();
+                refRBSheet.current?.close();
               }}
               color={color.palette.blackSecondary}
             />
@@ -804,7 +797,7 @@ export const RollUpDetailsScreen: React.FC = () => {
                   setReload: setReload,
                 });
 
-                refRBSheet.current.close();
+                refRBSheet.current?.close();
               }}
             >
               <FontAwesome5
@@ -822,7 +815,7 @@ export const RollUpDetailsScreen: React.FC = () => {
             <TouchableOpacity
               style={WrapperContainer}
               onPress={() => {
-                refRBSheet.current.close();
+                refRBSheet.current?.close();
                 deleteServiceApicall();
               }}
             >
@@ -853,7 +846,7 @@ export const RollUpDetailsScreen: React.FC = () => {
             {/* )} */}
 
             <TouchableOpacity
-              onPress={() => refRBSheet.current.close()}
+              onPress={() => refRBSheet.current?.close()}
               style={OverLayButtonContainerCencel}
             >
               <Text style={OverLayButtonText}>
@@ -979,7 +972,7 @@ export const RollUpDetailsScreen: React.FC = () => {
           <TouchableOpacity
             style={{ ...styles.backIconBox, ...styles.more }}
             onPress={() => {
-              refRBSheet.current.open();
+              refRBSheet.current?.open();
             }}
           >
             <MaterialIcons
@@ -1140,7 +1133,7 @@ export const RollUpDetailsScreen: React.FC = () => {
           titleStyle={AlertTitle}
           messageStyle={MessageStyle}
           onTouchOutside={() => setIsDelete(false)}
-          onYes={async () => {
+          onYes={() => {
             setIsLoader(true);
             removeImage(delIndex);
           }}
@@ -1159,7 +1152,7 @@ export const RollUpDetailsScreen: React.FC = () => {
           messageStyle={MessageStyle}
           onTouchOutside={() => setIsEdit(false)}
           onYes={() => {
-            refRBSheet.current.close();
+            refRBSheet.current?.close();
             setIsEdit(false);
           }}
           onCancel={() => setIsEdit(false)}
@@ -1440,7 +1433,9 @@ const CommonScrollWrapper = (props) => {
                     {translate("groupDetails.DetailsLbl")}
                   </Text>
                 </View>
-                <Text>{eventDetails?.description}</Text>
+                <Text style={styles.eventTimeCal1}>
+                  {eventDetails?.description}
+                </Text>
               </View>
             )}
           </View>
@@ -1454,7 +1449,7 @@ const CommonScrollWrapper = (props) => {
                 onPress={() => {
                   if (schema) {
                     Linking.openURL(schema).catch((err) =>
-                      console.error("Error opening map: ", err)
+                      console.error("Error opening map: ", err),
                     );
                   }
                 }}

@@ -6,10 +6,10 @@ import {
   PROFILE,
   STACK,
   TABS,
-} from "@app/constants";
-import { translate } from "@app/i18n";
-import I18n from "@app/i18n/i18n";
-import { MainNavigator } from "@app/navigation";
+} from "@app/Constants";
+import { translate } from "@app/I18n";
+import I18n from "@app/I18n/I18n";
+import { MainNavigator } from "@app/Navigation";
 import {
   ActivitiesScreen,
   ConnectionScreen,
@@ -27,17 +27,19 @@ import {
   SettingsScreen,
   SupportScreen,
   VideosScreen,
-} from "@app/screens/Auth";
-import { Setup } from "@app/screens/Auth/Setup/Setup";
-import { TermsScreen } from "@app/screens/Auth/Terms/TermsScreen";
-import Profile from "@app/screens/Auth/UserProfile/Profile/Profile";
+} from "@app/Screens/Auth";
+import ContactUs from "@app/Screens/Auth/ContactUs/ContactUs";
+import { Setup } from "@app/Screens/Auth/Setup/Setup";
+import { TermsScreen } from "@app/Screens/Auth/Terms/TermsScreen";
+import Profile from "@app/Screens/Auth/UserProfile/Profile/Profile";
+import { Activity } from "@app/Screens/Auth/UserProfile/SubTabs/Activity/Activity";
 
 export const TAB_TITLE_MAP = {
   bottom_tab: translate("AppDrawer.healthcareBottomTabs"),
   drawer_menu: translate("AppDrawer.healthcareDrawerTabs"),
   profile_tab: translate("AppDrawer.healthcareProfileTabs"),
   group_details_header_tab: translate(
-    "AppDrawer.healthcareGroupDetailsHeaderTabs"
+    "AppDrawer.healthcareGroupDetailsHeaderTabs",
   ),
   group_detail_tab: translate("AppDrawer.healthcareGroupDetailsTabs"),
   organization_detail_tab: translate("AppDrawer.healthcareOrgDetailsTabs"),
@@ -85,9 +87,15 @@ export const menuConfig = {
     },
     // { id: "tools", name: TABS.Tools, enable: false, title: TABS.Tools },
     { id: "setup", name: TABS.Setup, enable: true, title: TABS.Setup },
+    {
+      id: "contactUs",
+      name: TABS.ContactUs,
+      enable: true,
+      title: TABS.ContactUs,
+    },
   ],
   profile_tab: [
-    { id: "profile_activity", name: GROUP_DETAILS.Activities, enable: true },
+    { id: "profile_activity", name: PROFILE.Activity, enable: true },
     { id: "following", name: PROFILE.Following, enable: true },
     { id: "Connection", name: PROFILE.Connections, enable: true },
     { id: "invites", name: PROFILE.Invites, enable: true },
@@ -118,7 +126,7 @@ export const menuConfig = {
       enable: true,
     },
   ],
- 
+
   group_detail_tab: [
     {
       id: "group_activity",
@@ -230,6 +238,7 @@ export const drawer_icons = {
   Settings: "setting",
   Tools: "camera",
   Configuration: "profile",
+  ContactUs: "contacts",
 };
 
 export const DRAWER_SCREEN_MAP = {
@@ -239,6 +248,7 @@ export const DRAWER_SCREEN_MAP = {
   [MODULES.TermsScreen]: TermsScreen,
   [PROFILE.Settings]: SettingsScreen,
   [TABS.Setup]: Setup,
+  [TABS.ContactUs]: ContactUs,
 };
 
 export const MAIN_NAVIGATOR_SCREEN_MAP = {
@@ -261,7 +271,7 @@ export const GROUP_DETAILS_HEADER_SCREEN_MAP = {
 
 export const PROFILE_SCREEN_MAP = {
   [PROFILE.Following]: FollowingScreen,
-  [GROUP_DETAILS.Activities]: ActivitiesScreen,
+  [PROFILE.Activity]: Activity,
   [PROFILE.Connections]: ConnectionScreen,
   [PROFILE.Invites]: InvitationScreen,
 };
@@ -306,5 +316,10 @@ export const DRAWER_NAVIGATION_CONFIG = {
     type: "navigate",
     parent: DRAWER.Drawer_Navigation,
     screen: TABS.Setup,
+  },
+  [TABS.ContactUs]: {
+    type: "navigate",
+    parent: DRAWER.Drawer_Navigation,
+    screen: TABS.ContactUs,
   },
 };

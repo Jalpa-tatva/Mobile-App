@@ -1,4 +1,4 @@
-import { RequestBuilder } from "./api";
+import { RequestBuilder } from "./Api";
 
 export const getUpcomingEventList = (page: number) => {
   return RequestBuilder(
@@ -9,7 +9,7 @@ export const getUpcomingEventList = (page: number) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -22,7 +22,7 @@ export const getPreviousEventList = (page: number) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -34,19 +34,7 @@ export const getEventDetails = (eventId: any) => {
     {},
     null,
     null,
-    null
-  );
-};
-
-export const evetAttachments = (eventId: string) => {
-  return RequestBuilder(
-    `api/eventImage?eventId=${eventId}`,
     null,
-    "GET",
-    {},
-    null,
-    null,
-    null
   );
 };
 
@@ -61,7 +49,7 @@ export const deleteEventAttachment = (imageId: string, eventId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const eventAttachments = (eventId: string) => {
@@ -72,13 +60,13 @@ export const eventAttachments = (eventId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 export const addEventAttachment = (
   deleteFile: boolean,
   imageId: string,
-  eventId: string
+  eventId: string,
 ) => {
   const formData = new FormData();
   formData.append("deleteFiles", false);
@@ -90,7 +78,7 @@ export const addEventAttachment = (
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -106,7 +94,7 @@ export const deleteEvent = (profile: string, eventId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };
 
@@ -121,6 +109,6 @@ export const deleteEventImage = (eventId: string) => {
     {},
     null,
     null,
-    null
+    null,
   );
 };

@@ -1,5 +1,10 @@
 import React, { useState, useRef } from "react";
-import { View, TouchableWithoutFeedback, Keyboard } from "react-native";
+import {
+  View,
+  TouchableWithoutFeedback,
+  Keyboard,
+  TextInput,
+} from "react-native";
 
 // import external libraries
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -9,10 +14,10 @@ import * as yup from "yup";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 // import custom function & components
-import { translate } from "@app/i18n";
-import { MODULES } from "@app/constants";
-import { Button, Header, Text, Input } from "@app/components";
-import I18n from "@app/i18n/i18n";
+import { translate } from "@app/I18n";
+import { MODULES } from "@app/Constants";
+import { Button, Header, Text, Input } from "@app/Components";
+import I18n from "@app/I18n/I18n";
 
 // import custom styling, theme, service & utils
 import {
@@ -24,11 +29,12 @@ import {
   DetailsWrapper,
   BottonTitle,
   signUpButtonContainer,
+  WrapperSub,
 } from "./Style";
-import { color } from "@app/theme";
-import { changePassword } from "@app/services/api/profile";
-import commonStyle from "@app/theme/commonStyle";
-import useAppNavigation from "@app/navigation/navigation";
+import { color } from "@app/Theme";
+import { changePassword } from "@app/Services/Api/Profile";
+import commonStyle from "@app/Theme/commonStyle";
+import useAppNavigation from "@app/Navigation/navigation";
 
 /**
  * validationSchema
@@ -61,8 +67,8 @@ export const ChangePasswordScreen: React.FC = () => {
 
   const [isLoader, setIsLoader] = useState(false);
   const oldpasswordInput = useRef(null);
-  const passwordInput = useRef(null);
-  const confirmPasswordInput = useRef(null);
+  const passwordInput = useRef<TextInput>(null);
+  const confirmPasswordInput = useRef<TextInput>(null);
 
   const initialValues: ChangePasswordValues = {
     oldPassword: "",
@@ -70,20 +76,18 @@ export const ChangePasswordScreen: React.FC = () => {
     confirmPassword: "",
   };
 
-  const changePasswordApiCall = async (values: any) => {
+  const changePasswordApiCall = (values: any) => {
     setIsLoader(true);
 
     changePassword(
       values.oldPassword,
       values.newPassword,
-      values.confirmPassword
+      values.confirmPassword,
     )
       .then((res) => {
         setIsLoader(false);
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            console.log("addNewGroup", JSON.stringify(res));
-
             if (res.data[0].objectList[0].status == "ok") {
               Snackbar.show({
                 text: I18n.t("Userprofile.PasswordChangeSuccessfully"),
@@ -93,7 +97,7 @@ export const ChangePasswordScreen: React.FC = () => {
                 numberOfLines: 5,
               });
 
-              AsyncStorage.clear();
+              void AsyncStorage.clear();
               navigation.replace(MODULES.Splash);
             } else {
               Snackbar.show({
@@ -181,7 +185,7 @@ export const ChangePasswordScreen: React.FC = () => {
                 values,
                 errors,
               }) => (
-                <>
+                <View style={WrapperSub}>
                   <View style={ButtonWrapper1}>
                     <Text style={ExtraTItle}>{"Password Info."}</Text>
                   </View>
@@ -194,12 +198,12 @@ export const ChangePasswordScreen: React.FC = () => {
                       onChangeText={handleChange("oldPassword")}
                       onBlur={handleBlur("oldPassword")}
                       validation={() => {
-                        setFieldTouched("oldPassword");
+                        void setFieldTouched("oldPassword");
                       }}
                       error={touched.oldPassword && errors.oldPassword}
                       ref={oldpasswordInput}
                       onSubmitEditing={() => {
-                        passwordInput.current.focus();
+                        passwordInput.current?.focus();
                       }}
                       blurOnSubmit={false}
                       returnKeyType="next"
@@ -213,12 +217,12 @@ export const ChangePasswordScreen: React.FC = () => {
                       onChangeText={handleChange("newPassword")}
                       onBlur={handleBlur("newPassword")}
                       validation={() => {
-                        setFieldTouched("newPassword");
+                        void setFieldTouched("newPassword");
                       }}
                       error={touched.newPassword && errors.newPassword}
                       ref={passwordInput}
                       onSubmitEditing={() => {
-                        confirmPasswordInput.current.focus();
+                        confirmPasswordInput.current?.focus();
                       }}
                       blurOnSubmit={false}
                       returnKeyType="next"
@@ -232,7 +236,7 @@ export const ChangePasswordScreen: React.FC = () => {
                       onChangeText={handleChange("confirmPassword")}
                       onBlur={handleBlur("confirmPassword")}
                       validation={() => {
-                        setFieldTouched("confirmPassword");
+                        void setFieldTouched("confirmPassword");
                       }}
                       error={touched.confirmPassword && errors.confirmPassword}
                       ref={confirmPasswordInput}
@@ -253,7 +257,7 @@ export const ChangePasswordScreen: React.FC = () => {
                     textStyle={BottonTitle}
                     onPress={() => handleSubmit()}
                   />
-                </>
+                </View>
               )}
             </Formik>
           </KeyboardAwareScrollView>

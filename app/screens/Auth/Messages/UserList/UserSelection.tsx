@@ -13,18 +13,18 @@ import { RouteProp, useRoute } from "@react-navigation/native";
 import Ionicons from "react-native-vector-icons/Ionicons";
 
 // Components, Services & Context
-import { EmptyView, Header, Loader } from "@app/components";
+import { EmptyView, Header, Loader } from "@app/Components";
 import { GroupItem } from "../GroupItem";
-import { MESSAGE } from "@app/constants";
-import { getConnectionList } from "@app/services/api/profile";
-import { useRedux } from "@app/redux/hooks";
+import { MESSAGE } from "@app/Constants";
+import { getConnectionList } from "@app/Services/Api/Profile";
+import { useRedux } from "@app/Redux/hooks";
 
 // Theme & Utils
 import { style } from "./style";
-import { color, fontSize } from "@app/theme";
+import { color, fontSize } from "@app/Theme";
 import { groupStyle } from "../GroupStyle";
-import { content } from "@app/utils/string";
-import useAppNavigation from "@app/navigation/navigation";
+import { content } from "@app/Utils/String";
+import useAppNavigation from "@app/Navigation/navigation";
 
 /*
   GroupsProps
@@ -39,6 +39,7 @@ export interface GroupsProps {
   description?: string;
   uniqueId?: string;
   email?: string;
+  id?: number;
 }
 interface UserSelectionRouteParam {
   type: string;
@@ -55,7 +56,7 @@ const UserSelection = () => {
   const route = useRoute<UserSelectionRouteProp>();
   const [searchVisible, setSearchVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [connectionList, setConnectionList] = useState([]);
+  const [connectionList, setConnectionList] = useState<GroupsProps[]>([]);
   const [refreshing] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
   const navigation = useAppNavigation();
@@ -70,7 +71,7 @@ const UserSelection = () => {
     const focus = navigation.addListener("focus", () => {
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -91,7 +92,7 @@ const UserSelection = () => {
         setIsLoader(false);
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            const cleanedArray = [];
+            const cleanedArray: GroupsProps[] = [];
             res.data[0].objectList.forEach((val) => {
               if (val.uniqueId !== login_detail?.userUniqueId) {
                 cleanedArray.push(val);
@@ -180,18 +181,18 @@ const UserSelection = () => {
             title={I18n.t(
               route.params.type == "Group"
                 ? "TabTitle.SelectTeam"
-                : "TabTitle.SelectUser"
+                : "TabTitle.SelectUser",
             )}
             icon="chevron-left"
             onPressLeft={() => {
               navigation.goBack();
             }}
             // other={true}
-            iconRightother="search-circle"
-            onPressRightOther={
-              () => setSearchVisible(true)
-              // navigation.navigate(MESSAGE.searchMessage, {activeTab: screenTab})
-            }
+            // iconRightother="search-circle"
+            // onPressRightOther={
+            //   () => setSearchVisible(true)
+            //   // navigation.navigate(MESSAGE.searchMessage, {activeTab: screenTab})
+            // }
           />
         </View>
       )}
@@ -208,7 +209,7 @@ const UserSelection = () => {
             renderItem={({ item }) => renderRaw(item)}
             showsVerticalScrollIndicator={false}
             style={{ ...style.listing, ...style.spaceTop }}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item) => String(item.id)}
             onEndReachedThreshold={0.1}
             refreshControl={
               <RefreshControl

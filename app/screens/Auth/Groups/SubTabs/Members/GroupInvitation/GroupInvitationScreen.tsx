@@ -18,11 +18,11 @@ import Snackbar from "react-native-snackbar";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
 // Components, function & Context
-import { searchInUser, inviteUsers } from "@app/services/api/groups";
-import { Header, Loader, LoadMore } from "@components/index";
-import AlertShow from "@app/components/AlertBox/AlertBox";
-import ShowImage from "@app/components/FastImage/ShowImage";
-import { useRedux } from "@app/redux/hooks";
+import { searchInUser, inviteUsers } from "@app/Services/Api/Groups";
+import { Header, Loader, LoadMore } from "@app/Components/index";
+import AlertShow from "@app/Components/AlertBox/AlertBox";
+import ShowImage from "@app/Components/FastImage/ShowImage";
+import { useRedux } from "@app/Redux/hooks";
 
 // Services, styles & Utils
 import {
@@ -46,11 +46,27 @@ import {
   TotalMember,
   style,
 } from "./Style";
-import { color, fontSize } from "@app/theme";
-import commonStyle from "@app/theme/commonStyle";
-import { content } from "@app/utils/string";
-import { AntDesign, FontAwesome } from "@app/utils/icons/VectorIcons";
+import { color, fontSize } from "@app/Theme";
+import commonStyle from "@app/Theme/commonStyle";
+import { content } from "@app/Utils/String";
+import { AntDesign, FontAwesome } from "@app/Utils/Icons/VectorIcons";
 
+interface User {
+  id?: string | number;
+  uniqueId?: any;
+  title?: string;
+  name?: string;
+  email?: string;
+  imageUrl?: string;
+  location?: string;
+  country?: string;
+}
+
+interface SelectedUser {
+  uniqueId?: string;
+  name?: string;
+  email?: string;
+}
 let SearchValue = "";
 
 /**
@@ -67,17 +83,16 @@ export const GroupInvitationScreen: React.FC = () => {
   ]);
 
   const { uniqueId } =
-    route?.params?.froms == "invite_org"
-      ? map_detail
-      : group_detail;
+    route?.params?.froms == "invite_org" ? map_detail : group_detail;
 
-  const emailRegex = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w\w+)+$/;
-  const [isEmail, setIseEmail] = useState(false);
+  const emailRegex = /^\w+(?:[.-]\w+)*@\w+(?:[.-]\w+)*\.\w{2,}$/;
 
-  const [selectedUser, setSelectedUser] = useState([]);
-  const [selectedUserItem, setSelectedUserItem] = useState([]);
-  const [isLoader, setIsloader] = useState(false);
-  const [isLoaderInvite, setIsloaderInvite] = useState(false);
+  const [isEmail, setIsEmail] = useState(false);
+
+  const [selectedUser, setSelectedUser] = useState<SelectedUser[]>([]);
+  const [selectedUserItem, setSelectedUserItem] = useState<User[]>([]);
+  const [isLoader, setIsLoader] = useState(false);
+  const [isLoaderInvite, setIsLoaderInvite] = useState(false);
 
   const [searchText, setSearchText] = useState("");
   const [userList, setUserList] = useState([]);
@@ -94,7 +109,7 @@ export const GroupInvitationScreen: React.FC = () => {
   useEffect(() => {
     const subscibe = BackHandler.addEventListener(
       "hardwareBackPress",
-      backAction
+      backAction,
     );
     return () => subscibe.remove();
   }, []);
@@ -112,28 +127,28 @@ export const GroupInvitationScreen: React.FC = () => {
   }, []);
 
   const searchApiCall = () => {
-    setIsloader(true);
+    setIsLoader(true);
     setUserList([]);
     const memberArray = Object.values(memberData);
     searchInUser(SearchValue, 1, Number(memberArray?.length))
       .then((res) => {
-        setIsloader(false);
+        setIsLoader(false);
         if (
           res?.data &&
           res?.data.length > 0 &&
           res?.data[0]?.objectList.length > 0
         ) {
           const memberUniqueIds = new Set(
-            memberArray.map((member: any) => member.uniqueId)
+            memberArray.map((member: any) => member.uniqueId),
           );
 
           // Filter out users who are present in memberArray
           const filteredUsers = res.data[0].objectList.filter(
-            (user) => !memberUniqueIds.has(user.uniqueId) // Remove users that exist in memberArray
+            (user) => !memberUniqueIds.has(user.uniqueId), // Remove users that exist in memberArray
           );
 
           setTotalRecords(
-            Number(res.data[0]?.status?.total) - Number(memberArray.length)
+            Number(res.data[0]?.status?.total) - Number(memberArray.length),
           );
           console.log("Filtered Users Length:", filteredUsers.length);
           console.log("Filtered Users:", filteredUsers);
@@ -151,7 +166,7 @@ export const GroupInvitationScreen: React.FC = () => {
         }
       })
       .catch((err) => {
-        setIsloader(false);
+        setIsLoader(false);
         setUserList([]);
       });
   };
@@ -160,7 +175,7 @@ export const GroupInvitationScreen: React.FC = () => {
       searchApiCall();
     }
   };
-  const selectUser = (item, emailText?) => {
+  const selectUser = (item: any, emailText?: boolean): void => {
     const isEmailMode = Boolean(emailText);
     const key = isEmailMode ? "email" : "uniqueId";
     const selectedValue = isEmailMode ? item : item?.uniqueId;
@@ -170,26 +185,40 @@ export const GroupInvitationScreen: React.FC = () => {
     if (exists) {
       // Remove user
       setSelectedUser((prev) => prev.filter((u) => u[key] !== selectedValue));
-      setSelectedUserItem((prev) =>
-        prev.filter((u) =>
-          isEmailMode ? u !== item : u?.uniqueId !== item?.uniqueId
-        )
+
+      setSelectedUserItem((previous) =>
+        previous.filter((user) =>
+          isEmailMode
+            ? user !== item
+            : user.uniqueId !== (item as User)?.uniqueId,
+        ),
       );
+
       return;
     }
 
     // Add user
-    const newUser = isEmailMode
-      ? { email: item }
-      : { uniqueId: item?.uniqueId, name: item?.title };
+    // const newUser = isEmailMode
+    //   ? { email: item }
+    //   : { uniqueId: item?.uniqueId, name: item?.title };
 
-    setSelectedUser((prev) => [...prev, newUser]);
+    const newUser: SelectedUser = isEmailMode
+      ? { email: String(item) }
+      : {
+          uniqueId: (item as User)?.uniqueId,
+          name: (item as User)?.title,
+        };
+
+    setSelectedUser((previous) => [...previous, newUser]);
     setSelectedUserItem((prev) => [...prev, item]);
     setSearchText("");
-    setIseEmail(false);
+    setIsEmail(false);
   };
 
   const renderRaw = (item) => {
+    const isSelected = selectedUser.some(
+      (user) => user.uniqueId === item.uniqueId,
+    );
     return (
       <TouchableOpacity
         style={style.memberWrapper}
@@ -224,31 +253,23 @@ export const GroupInvitationScreen: React.FC = () => {
             justifyContent: "center",
           }}
         >
-          {selectedUser.find((data) => data?.uniqueId === item?.uniqueId) ? (
-            <AntDesign
-              name="checksquare"
-              size={fontSize(23)}
-              color={color.secondary}
-            />
-          ) : (
-            <AntDesign
-              name="checksquareo"
-              size={fontSize(23)}
-              color={color.secondary}
-            />
-          )}
+          <AntDesign
+            name={isSelected ? "checksquare" : "checksquareo"}
+            size={fontSize(23)}
+            color={color.secondary}
+          />
         </View>
       </TouchableOpacity>
     );
   };
 
   const inviteUserService = () => {
-    setIsloaderInvite(true);
+    setIsLoaderInvite(true);
 
     inviteUsers(uniqueId, selectedUser)
       .then((res) => {
         // console.log('res:', res?.data[0]?.objectList[0]?.profileInvitation);
-        setIsloaderInvite(false);
+        setIsLoaderInvite(false);
         // if (
         //   res?.data &&
         //   res?.data.length > 0 &&
@@ -261,7 +282,7 @@ export const GroupInvitationScreen: React.FC = () => {
           setSearchText("");
           setUserList([]);
           setSelectedUserItem([]);
-          setIseEmail(false);
+          setIsEmail(false);
 
           Snackbar.show({
             text: I18n.t("groupDetails.Invitatedsuccessfully"),
@@ -283,7 +304,7 @@ export const GroupInvitationScreen: React.FC = () => {
         }
       })
       .catch((err) => {
-        setIsloaderInvite(false);
+        setIsLoaderInvite(false);
         console.log("err==", err);
       });
   };
@@ -296,7 +317,7 @@ export const GroupInvitationScreen: React.FC = () => {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             let groupObjectList = res.data[0].objectList;
             setUserList(
-              page === 1 ? groupObjectList : [...userList, ...groupObjectList]
+              page === 1 ? groupObjectList : [...userList, ...groupObjectList],
             );
             setMoreLoader(false);
           } else {
@@ -309,13 +330,16 @@ export const GroupInvitationScreen: React.FC = () => {
         }
       })
       .catch((err) => {
-        setIsloader(false);
+        setIsLoader(false);
       });
+  };
+  const renderFooter = () => {
+    if (isMoreLoader) {
+      return <LoadMore animating={isMoreLoader} />;
+    } else return null;
   };
 
   const loadMorePage = () => {
-    console.log("enter here", page);
-
     if (!endReachedMomentum && totalRecords > userList.length) {
       const pageData = page + 1;
       setPage(pageData);
@@ -336,18 +360,15 @@ export const GroupInvitationScreen: React.FC = () => {
     setSearchText("");
     setUserList([]);
     setSelectedUserItem([]);
-    setIseEmail(false);
+    setIsEmail(false);
     searchApiCall();
   };
-  const sendInvite = () => {
-    let Invitationuser = selectedUser;
-    Invitationuser.forEach((val) => {
-      const unqueId = val?.uniqueId ? val.uniqueId : val.email;
-      commonArray.push(val?.name ?? unqueId);
-      console.log("Array of commonArray: ", commonArray);
 
-      // eventArray.push(val);
-    });
+  const sendInvite = () => {
+    if (selectedUser.length === 0) {
+      return;
+    }
+
     setAlert(true);
   };
 
@@ -396,8 +417,8 @@ export const GroupInvitationScreen: React.FC = () => {
                         SearchValue = text;
                         setSearchText(text);
                         emailRegex.test(SearchValue)
-                          ? setIseEmail(true)
-                          : setIseEmail(false);
+                          ? setIsEmail(true)
+                          : setIsEmail(false);
                         checkType();
                       }}
                       selectionColor={color.palette.black}
@@ -405,9 +426,9 @@ export const GroupInvitationScreen: React.FC = () => {
                       autoCorrect={false}
                       autoCapitalize="none"
                       onSubmitEditing={() => {
-                        emailRegex.test(searchText)
-                          ? selectUser(searchText, true)
-                          : null;
+                        if (emailRegex.test(searchText)) {
+                          selectUser(searchText, true);
+                        }
                       }}
                     />
                     <TouchableOpacity
@@ -469,7 +490,6 @@ export const GroupInvitationScreen: React.FC = () => {
                         alignItems: "center",
                         width: "100%",
                         flex: 1,
-                        backgroundColor: "pink",
                       }}
                     >
                       <View style={FormContainer}>
@@ -483,7 +503,7 @@ export const GroupInvitationScreen: React.FC = () => {
                                       {I18n.t('groupDetails.Searchedresult')}
                                     </Text> */}
 
-                            <FlatList
+                            <FlatList<User>
                               data={userList}
                               renderItem={({ item }) => renderRaw(item)}
                               showsVerticalScrollIndicator={false}
@@ -491,19 +511,17 @@ export const GroupInvitationScreen: React.FC = () => {
                                 commonStyle.flexStyle,
                                 { marginTop: 12, flex: 1 },
                               ]}
-                              keyExtractor={(item) => item.id}
+                              keyExtractor={(item, index) =>
+                                String(item.id ?? item.uniqueId ?? index)
+                              }
                               onEndReachedThreshold={0.1}
                               onEndReached={() =>
-                                endReach == false ? loadMorePage() : null
+                                !endReach ? loadMorePage() : null
                               }
                               onMomentumScrollBegin={() =>
                                 setEndReachedMomentum(false)
                               }
-                              ListFooterComponent={() => {
-                                return isMoreLoader ? (
-                                  <LoadMore animating={isMoreLoader} />
-                                ) : null;
-                              }}
+                              ListFooterComponent={renderFooter}
                               refreshControl={
                                 <RefreshControl
                                   refreshing={refreshing}
@@ -531,14 +549,10 @@ export const GroupInvitationScreen: React.FC = () => {
                                   commonStyle.flexStyle,
                                   { marginTop: 12 },
                                 ]}
-                                keyExtractor={(item) => item.id}
+                                keyExtractor={(item, index) =>
+                                  String(item.id ?? item.uniqueId ?? index)
+                                }
                                 onEndReachedThreshold={0.1}
-                                // style={{
-                                //   borderWidth: 1,
-                                //   borderColor: color.border,
-                                //   borderRadius: 8,
-                                //   padding: 5,
-                                // }}
                               />
                             </View>
                           )}
@@ -550,38 +564,6 @@ export const GroupInvitationScreen: React.FC = () => {
                     </View>
                   </View>
 
-                  {/* <TouchableOpacity
-                      style={[OverLayButtonContainer]}
-                      disabled={selectedUser.length > 0 ? false : true}>
-                      {console.log('selectedUserlength', selectedUser.length)}
-
-                      <Button
-                        tx={'groupDetails.Send'}
-                        onPress={() => {
-                          let Invitationuser = selectedUser;
-                          console.log('Invitationuser', Invitationuser);
-
-                          Invitationuser.forEach(val => {
-                            console.log('val', val);
-
-                            commonArray.push(
-                              val?.uniqueId ? val.uniqueId : val.email,
-                            );
-
-                            // eventArray.push(val);
-                          });
-                          console.log('commonArray', commonArray);
-                          setAlert(true);
-                        }}
-                        isLoader={isLoaderInvite}
-                        style={[
-                          loginButtonContainer,
-                          {opacity: selectedUser.length > 0 ? 1 : 0.6},
-                        ]}
-                        textStyle={BottonTitle}
-                        disabled={selectedUser.length > 0 ? false : true}
-                      />
-                    </TouchableOpacity> */}
                   {alert ? (
                     <AlertShow
                       visible={alert}
@@ -599,7 +581,6 @@ export const GroupInvitationScreen: React.FC = () => {
                         setCommonArray([]);
                       }}
                       onCancel={() => {
-                        () => {};
                         setAlert(false);
                         setCommonArray([]);
                       }}

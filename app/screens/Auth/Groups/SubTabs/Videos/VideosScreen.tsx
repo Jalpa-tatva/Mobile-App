@@ -6,15 +6,15 @@ import Snackbar from "react-native-snackbar";
 import I18n from "i18n-js";
 
 // Import the custom function,styles and common components.
-import { Loader, EmptyView, LoadMore } from "@components/index";
-import { getMyGroupVideoList } from "@app/services/api/groups";
-import commonStyle from "@app/theme/commonStyle";
+import { Loader, EmptyView, LoadMore } from "@app/Components/index";
+import { getMyGroupVideoList } from "@app/Services/Api/Groups";
+import commonStyle from "@app/Theme/commonStyle";
 import { VideoItem } from "./VideoItem";
 import { FULL, BODY } from "./Style";
-import { color } from "@theme/index";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
-import useAppNavigation from "@app/navigation/navigation";
+import { color } from "@app/Theme/index";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
+import useAppNavigation from "@app/Navigation/navigation";
 
 /***
  * VideosProps
@@ -26,6 +26,7 @@ export interface VideosProps {
   onPress: Function;
   link: string;
   uniqueIds: string;
+  id: number | string;
 }
 
 /***
@@ -45,7 +46,7 @@ export const VideosScreen: React.FC<any> = () => {
   const { group_detail } = useRedux([groups.groupsDetail]);
   const uniqueId = group_detail.uniqueId;
 
-  const [videoList, setVideoList] = useState([]);
+  const [videoList, setVideoList] = useState<VideosProps[]>([]);
   const [page, setPage] = useState(1);
   const [isMoreLoader, setMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
@@ -58,7 +59,7 @@ export const VideosScreen: React.FC<any> = () => {
     const focus = navigation.addListener("focus", () => {
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -115,7 +116,7 @@ export const VideosScreen: React.FC<any> = () => {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             let groupObjectList = res.data[0].objectList;
             setVideoList(
-              page === 1 ? groupObjectList : [...videoList, ...groupObjectList]
+              page === 1 ? groupObjectList : [...videoList, ...groupObjectList],
             );
             setMoreLoader(false);
           } else {
@@ -178,8 +179,6 @@ export const VideosScreen: React.FC<any> = () => {
   };
 
   const Checkurl = (link: string, title: string) => {
-    console.log("link ====>",link);
-    
     if (link.includes("www.youtube.com/")) {
       navigation.navigate("YoutubeVideoScreen", {
         link,
@@ -191,6 +190,11 @@ export const VideosScreen: React.FC<any> = () => {
         title,
       });
     }
+  };
+  const moreLoader = () => {
+    if (isMoreLoader) {
+      return <LoadMore animating={isMoreLoader} />;
+    } else return null;
   };
 
   return (
@@ -209,15 +213,11 @@ export const VideosScreen: React.FC<any> = () => {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={commonStyle.flatBottomSpace}
             style={commonStyle.flatRadiousStyle}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item) => item?.id?.toString()}
             onEndReachedThreshold={0.1}
-            onEndReached={() => (endReach == false ? loadMorePage() : null)}
+            onEndReached={() => (!endReach ? loadMorePage() : null)}
             onMomentumScrollBegin={() => setEndReachedMomentum(false)}
-            ListFooterComponent={() => {
-              return isMoreLoader ? (
-                <LoadMore animating={isMoreLoader} />
-              ) : null;
-            }}
+            ListFooterComponent={moreLoader}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }

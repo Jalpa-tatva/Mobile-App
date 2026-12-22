@@ -17,25 +17,25 @@ import Snackbar from "react-native-snackbar";
 import I18n from "i18n-js";
 
 // import custom function & component
-import { Loader, EmptyView, Header, AlertBox } from "@components/index";
-import { getDocuments, getMyGroupDocument } from "@app/services/api/groups";
+import { Loader, EmptyView, Header, AlertBox } from "@app/Components/index";
+import { getDocuments } from "@app/Services/Api/Groups";
 import { DocumentsItem } from "./DocumentsItem";
-import { color } from "@theme/index";
-import useAppNavigation from "@app/navigation/navigation";
-import { useRedux } from "@app/redux/hooks";
+import { color } from "@app/Theme/index";
+import useAppNavigation from "@app/Navigation/navigation";
+import { useRedux } from "@app/Redux/hooks";
 
 // import custom styling & utils
-import commonStyle from "@app/theme/commonStyle";
+import commonStyle from "@app/Theme/commonStyle";
 import { FULL, HEADERTOP, BODY, styles } from "./Style";
 import {
   checkPermissionAbove33Version,
   checkPermissionBelow33Version,
-} from "@app/utils/Permissions/Permission";
+} from "@app/Utils/Permissions/Permission";
 import {
   showErrorMessage,
   showSuccessDocuments,
-} from "@app/utils/commonFunction";
-import { content } from "@app/utils/string";
+} from "@app/Utils/CommonFunction";
+import { content } from "@app/Utils/String";
 
 /**
  *  DocProps
@@ -50,6 +50,7 @@ export interface DocProps {
   isFile?: any;
   FileDetails?: any;
   FolderContent?: any;
+  id: string;
 }
 
 /**
@@ -60,20 +61,20 @@ export const DocumentsScreen: React.FC = () => {
   const { group_detail } = useRedux([groups.groupsDetail]);
   const navigation = useAppNavigation();
   const uniqueId = group_detail.uniqueId;
-  const [documentList, setDocumentList] = useState([]);
-  const [page, setPage] = useState(1);
+  const [documentList, setDocumentList] = useState<DocProps[]>([]);
+  // const [page, setPage] = useState(1);
   const [alert, setAlert] = useState(false);
-  const [DocsDetail, setDocsDetails] = useState({});
+  const [DocsDetail, setDocsDetail] = useState({});
   const [isLoader, setIsLoader] = useState(false);
   const [isDownload, setIsDownload] = useState({
     loader: false,
     selectedID: 0,
   });
   const [refreshing] = useState(false);
-  const [endReachedMomentum, setEndReachedMomentum] = useState(true);
-  const [totalRecords, setTotalRecords] = useState(0);
+  // const [endReachedMomentum, setEndReachedMomentum] = useState(true);
+  // const [totalRecords, setTotalRecords] = useState(0);
   const [lastDownloadComplete, setLastDownloadComplete] = useState(Date.now());
-  const [progress, setProgress] = useState(0);
+  // const [progress, setProgress] = useState(0);
   const folderPath = RNFS.DocumentDirectoryPath + "/assets";
 
   useEffect(() => {
@@ -95,7 +96,7 @@ export const DocumentsScreen: React.FC = () => {
       onRefresh();
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backHandler
+        backHandler,
       );
       return () => subscibe.remove();
     });
@@ -103,14 +104,14 @@ export const DocumentsScreen: React.FC = () => {
   }, [navigation]);
 
   const myDocumentApiCall = useCallback(() => {
-    let arr = [];
+    let arr: DocProps[] = [];
     setDocumentList([]);
     setIsLoader(true);
     getDocuments(uniqueId)
       .then((res) => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            setTotalRecords(res.data[0]?.status?.total);
+            // setTotalRecords(res.data[0]?.status?.total);
             res.data[0].objectList?.map((item) => {
               arr.push(item);
             });
@@ -138,58 +139,58 @@ export const DocumentsScreen: React.FC = () => {
       });
   }, [uniqueId]);
 
-  const loadMoreData = useCallback(
-    (page: number) => {
-      // setMoreLoader(true);
-      getMyGroupDocument(page, uniqueId)
-        .then((res) => {
-          if (res.data && res.data.length > 0) {
-            if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-              let groupObjectList = res.data[0].objectList;
-              setDocumentList(
-                page === 1
-                  ? groupObjectList
-                  : [...documentList, ...groupObjectList]
-              );
-              // setMoreLoader(false);
-            } else {
-              // setMoreLoader(false);
-            }
-          } else {
-            // setMoreLoader(false);
-          }
-        })
-        .catch((err) => {
-          setIsLoader(false);
-        });
-    },
-    [uniqueId]
-  );
+  // const loadMoreData = useCallback(
+  //   (page: number) => {
+  //     // setMoreLoader(true);
+  //     getMyGroupDocument(page, uniqueId)
+  //       .then((res) => {
+  //         if (res.data && res.data.length > 0) {
+  //           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
+  //             let groupObjectList = res.data[0].objectList;
+  //             setDocumentList(
+  //               page === 1
+  //                 ? groupObjectList
+  //                 : [...documentList, ...groupObjectList],
+  //             );
+  //             // setMoreLoader(false);
+  //           } else {
+  //             // setMoreLoader(false);
+  //           }
+  //         } else {
+  //           // setMoreLoader(false);
+  //         }
+  //       })
+  //       .catch((err) => {
+  //         setIsLoader(false);
+  //       });
+  //   },
+  //   [uniqueId],
+  // );
 
-  const loadMorePage = () => {
-    if (!endReachedMomentum && totalRecords > documentList.length) {
-      const pageData = page + 1;
-      setPage(pageData);
-      // setMoreLoader(true);
+  // const loadMorePage = () => {
+  //   if (!endReachedMomentum && totalRecords > documentList.length) {
+  //     const pageData = page + 1;
+  //     setPage(pageData);
+  //     // setMoreLoader(true);
 
-      loadMoreData(pageData);
-      setEndReachedMomentum(true);
-    }
-  };
+  //     loadMoreData(pageData);
+  //     setEndReachedMomentum(true);
+  //   }
+  // };
 
   const onRefresh = useCallback(() => {
-    setPage(1);
-    setTotalRecords(0);
+    // setPage(1);
+    // setTotalRecords(0);
     setDocumentList([]);
     // setMoreLoader(false);
-    setEndReachedMomentum(false);
+    // setEndReachedMomentum(false);
     myDocumentApiCall();
   }, [uniqueId]);
 
   const checkPermission = useCallback(
     async (documentUrl, subject, selectedId, downloadStatus) => {
       if (Platform.OS === "ios") {
-        Download(documentUrl, subject, selectedId, downloadStatus);
+        void Download(documentUrl, subject, selectedId, downloadStatus);
       } else {
         try {
           const granted =
@@ -198,19 +199,19 @@ export const DocumentsScreen: React.FC = () => {
               : await checkPermissionAbove33Version();
 
           if (granted) {
-            Download(documentUrl, subject, selectedId, downloadStatus);
+            void Download(documentUrl, subject, selectedId, downloadStatus);
           } else {
             Alert.alert(
               "Error",
-              I18n.t("groupDetails.StoragePermissionDenied")
+              I18n.t("groupDetails.StoragePermissionDenied"),
             );
           }
-        } catch (err) {
+        } catch (err: any) {
           Alert.alert("Error", err);
         }
       }
     },
-    []
+    [],
   );
 
   const makeDirectory = async (folderPath) => {
@@ -218,12 +219,12 @@ export const DocumentsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    makeDirectory(folderPath); //execute this function on first mount
+    void makeDirectory(folderPath); //execute this function on first mount
   }, []);
 
   const downloadStatus = async (documentUrl, subject) => {
     let subjectName = subject.replace(/\..*/, "");
-    const fileExtension = getFileExtention(documentUrl)[0];
+    const fileExtension = getFileExtention(documentUrl)?.[0];
     const ext = `.${fileExtension}`;
     const folderPath = storeFiled(fileExtension);
     const filePath = `${folderPath}/${subjectName}${ext}`;
@@ -262,11 +263,11 @@ export const DocumentsScreen: React.FC = () => {
         setTimeout(() => {
           setIsDownload({ loader: false, selectedID: 0 });
           setIsLoader(false);
-          openFile(filePath);
+          void openFile(filePath);
           setLastDownloadComplete(Date.now());
         }, 2000);
       } else {
-        setProgress(0);
+        // setProgress(0);
         setIsLoader(false);
         showErrorMessage(`'Error', 'Failed to download the file.'`);
       }
@@ -288,11 +289,11 @@ export const DocumentsScreen: React.FC = () => {
   };
 
   const Download = async (documentUrl, subject, selectedId, downloadStatus) => {
-    setProgress(0);
+    // setProgress(0);
     try {
       // Extract subject name and remove extension
       let subjectName = subject.replace(/\..*/, "");
-      const fileExtension = getFileExtention(documentUrl)[0];
+      const fileExtension = getFileExtention(documentUrl)?.[0];
       const ext = `.${fileExtension}`;
 
       // Determine file paths
@@ -311,7 +312,7 @@ export const DocumentsScreen: React.FC = () => {
         setIsDownload({ loader: true, selectedID: selectedId });
         await downloadFile(documentUrl, filePath, selectedId, subject);
       } else if (fileExists) {
-        openFile(filePath);
+        void openFile(filePath);
       } else {
         openFileWithoutDownload(documentUrl, subject, selectedId);
       }
@@ -320,7 +321,7 @@ export const DocumentsScreen: React.FC = () => {
     }
   };
 
-  const openFileWithoutDownload = async (documentUrl, subject, selectedId) => {
+  const openFileWithoutDownload = (documentUrl, subject, selectedId) => {
     try {
       let ext: any = getFileExtention(documentUrl);
       ext = "." + ext[0];
@@ -345,17 +346,18 @@ export const DocumentsScreen: React.FC = () => {
     }
   };
 
-  const getFileExtention = (fileUrl) => {
-    return /[.]/.exec(fileUrl) ? /[^.]+$/.exec(fileUrl) : undefined;
+  const getFileExtention = (fileUrl: string): string | undefined => {
+    const match = /\.[^.]+$/.exec(fileUrl);
+    return match?.[0]?.substring(1);
   };
   const handleNavigation = useCallback(
     (item) => {
       navigation.push("SubDocuments", item);
     },
-    [navigation]
+    [navigation],
   );
   const saveDialogDetail = (details) => {
-    setDocsDetails(details);
+    setDocsDetail(details);
     setAlert(true);
   };
   const renderRaw = (item: DocProps) => {
@@ -374,11 +376,10 @@ export const DocumentsScreen: React.FC = () => {
         loader={isDownload}
         contactText={updateItem?.contactText}
         documentUrl={updateItem?.documentUrl}
-        createdText={updateItem?.createdText}
+        // createdText={updateItem?.createdText}
         isFile={updateItem?.isFile}
-        type={updateItem?.type}
         subject={updateItem?.subject}
-        progress={progress}
+        // progress={progress}
         downloadStatus={downloadStatus}
         documentId={updateItem?.documentId}
         openDialog={saveDialogDetail}
@@ -389,7 +390,7 @@ export const DocumentsScreen: React.FC = () => {
                 updateItem.documentUrl,
                 updateItem.subject,
                 updateItem?.documentId,
-                downloadStatus
+                downloadStatus,
               )
         }
         lastDownloadComplete={lastDownloadComplete}
@@ -426,7 +427,7 @@ export const DocumentsScreen: React.FC = () => {
               showsVerticalScrollIndicator={false}
               contentContainerStyle={commonStyle.flatBottomSpace}
               style={commonStyle.flatRadiousStyle}
-              keyExtractor={(item) => item.id}
+              keyExtractor={(item) => String(item.id)} // Ensure unique keys
               // onEndReachedThreshold={0.1}
               // onEndReached={() => (endReach == false ? loadMorePage() : null)}
               // onMomentumScrollBegin={() => setEndReachedMomentum(false)}
@@ -450,14 +451,14 @@ export const DocumentsScreen: React.FC = () => {
             titleStyle={styles.titleStyle}
             messageStyle={styles.messageStyle}
             onTouchOutside={() => setAlert(false)}
-            onYes={async () => {
+            onYes={() => {
               setAlert(false);
               const documentRecord: any = DocsDetail;
-              checkPermission(
+              void checkPermission(
                 documentRecord?.data?.documentUrl,
                 documentRecord?.data.subject,
                 documentRecord?.data?.documentId,
-                documentRecord?.downloadStatus
+                documentRecord?.downloadStatus,
               );
             }}
             onCancel={() => setAlert(false)}

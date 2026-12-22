@@ -14,9 +14,9 @@ import Ionicons from "react-native-vector-icons/Ionicons";
 import { GroupMessageList, IndividualUserMessageList } from "../messagesData";
 import { GroupItem } from "../GroupItem";
 import { style } from "./Style";
-import { color, fontSize } from "@app/theme";
-import { MESSAGE } from "@app/constants";
-import useAppNavigation from "@app/navigation/navigation";
+import { color, fontSize } from "@app/Theme";
+import { MESSAGE } from "@app/Constants";
+import useAppNavigation from "@app/Navigation/navigation";
 
 export interface GroupsProps {
   profileImageUrl?: string;
@@ -27,17 +27,17 @@ export interface GroupsProps {
   profile?: string;
   enteredDate?: string;
   email?: string;
-  id?: string;
+  id?: number;
 }
 const SearchMessage = (props) => {
   const activeTab = props?.route?.params?.activeTab;
   const [data] = useState(
-    activeTab === "Group" ? GroupMessageList : IndividualUserMessageList
+    activeTab === "Group" ? GroupMessageList : IndividualUserMessageList,
   );
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchMessage, setSearchMessage] = useState(null);
+  const [searchMessage, setSearchMessage] = useState<string | null>(null);
   const [filteredData, setFilteredData] = useState(
-    activeTab === "Group" ? GroupMessageList : IndividualUserMessageList
+    activeTab === "Group" ? GroupMessageList : IndividualUserMessageList,
   );
   const navigation = useAppNavigation();
 
@@ -67,7 +67,7 @@ const SearchMessage = (props) => {
         (item) =>
           item?.message?.toLowerCase()?.includes(message?.toLowerCase()) ||
           item?.title?.toLowerCase()?.includes(message?.toLowerCase()) ||
-          item?.profile?.toLowerCase()?.includes(message?.toLowerCase())
+          item?.profile?.toLowerCase()?.includes(message?.toLowerCase()),
       );
 
       setFilteredData(newData);
@@ -117,7 +117,7 @@ const SearchMessage = (props) => {
             renderItem={({ item }) => renderRaw(item)}
             showsVerticalScrollIndicator={false}
             style={style.listing}
-            keyExtractor={(item: { id: any }) => item.id}
+            keyExtractor={(item) => String(item.id)}
             onEndReachedThreshold={0.1}
           />
         </View>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import {
   View,
   FlatList,
@@ -26,18 +26,18 @@ import {
   Button,
   LoadMore,
   AlertBox,
-} from "@components/index";
+} from "@app/Components/index";
 import {
   getConnectionList,
   addFriends,
   removeFriends,
-} from "@app/services/api/profile";
+} from "@app/Services/Api/Profile";
 import { ConnectionItem } from "./ConnectionItem";
-import { MODULES, PROFILE, SafeOverlay } from "@app/constants";
+import { MODULES, PROFILE, SafeOverlay } from "@app/Constants";
 
 // import custom styling & utils
-import commonStyle from "@app/theme/commonStyle";
-import { color, fontSize } from "@theme/index";
+import commonStyle from "@app/Theme/commonStyle";
+import { color, fontSize } from "@app/Theme/index";
 import {
   FULL,
   BODY,
@@ -62,14 +62,14 @@ import {
   OverLayButtonText,
   styles,
 } from "./Style";
-import { profileStyle } from "@app/screens/Auth/UserProfile/ProfileStyle";
+import { profileStyle } from "@app/Screens/Auth/UserProfile/ProfileStyle";
 import moment from "moment";
-import ShowImage from "@app/components/FastImage/ShowImage";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
-import { trackApiEvent } from "@app/utils/appReport/ActivityReport";
-import { points } from "@app/utils/appReport/ReportPoint";
-import { method } from "@app/services/api/Method";
+import ShowImage from "@app/Components/FastImage/ShowImage";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
+import { trackApiEvent } from "@app/Utils/AppReport/ActivityReport";
+import { points } from "@app/Utils/AppReport/ReportPoint";
+import { method } from "@app/Services/Api/Method";
 
 /**
  * ConnectionScreen Props
@@ -78,9 +78,18 @@ export interface ConnectionProps {
   setReload?: any;
 }
 
+interface ConnectionItemProp {
+  title: string;
+  uniqueId: string;
+  id: string;
+  imageUrl: string;
+  description: string;
+  isActiveMember: string | boolean;
+  isPendingMember: string | boolean;
+}
+
 // declare variable
 let SearchValue = "";
-let listType = "mine";
 let dataItam: any = [];
 
 /**
@@ -91,12 +100,13 @@ export const ConnectionScreen = (props: ConnectionProps) => {
   const { groups } = content;
   const { login_detail } = useRedux([groups.loginDetail]);
   let loginData = login_detail;
-  const [connectionList, setConnectionList] = useState([]);
+  const [connectionList, setConnectionList] = useState<ConnectionItemProp[]>(
+    [],
+  );
   const [removeAlert, setRemoveAlert] = useState(false);
   const [cancelAlert, setCancelAlert] = useState(false);
   const [showOverlayPost, setShowOverlayPost] = useState(false);
   const [request, setRequest] = useState("");
-  const [searchText, setSearchText] = useState("");
   const [page, setPage] = useState(1);
   const [isMoreLoader, setIsMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
@@ -105,28 +115,38 @@ export const ConnectionScreen = (props: ConnectionProps) => {
   const [totalRecords, setTotalRecords] = useState(0);
   const [userDetail, setUserDetail] = useState({ uniqueId: "", title: "" });
 
-  const debouncedCall = useCallback(
-    debounce(() => myActivitiesApiCall(), 1000),
-    []
+  const [searchText, setSearchText] = useState("");
+  const [listType, setListType] = useState("mine");
+
+  const debouncedCall = useMemo(
+    () =>
+      debounce((text, type) => {
+        myActivitiesApiCall(text, type);
+      }, 1000),
+    [],
   );
 
   const onAddFriend = (item) => {
     dataItam = item;
     setShowOverlayPost(!showOverlayPost);
   };
-
-  const myActivitiesApiCall = () => {
+  useEffect(() => {
+    return () => {
+      debouncedCall.cancel();
+    };
+  }, []);
+  const myActivitiesApiCall = (text, type) => {
     setConnectionList([]);
     setIsLoader(true);
     setPage(1);
 
-    getConnectionList(1, listType, SearchValue)
-      .then(async (res) => {
+    getConnectionList(1, type, text)
+      .then((res) => {
         setIsLoader(false);
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             setTotalRecords(res?.data?.[0]?.status?.total ?? 0);
-            const cleanedArray = [];
+            const cleanedArray: ConnectionItemProp[] = [];
             res.data[0].objectList.forEach((val) => {
               if (val.uniqueId !== loginData?.userUniqueId) {
                 cleanedArray.push(val);
@@ -155,11 +175,12 @@ export const ConnectionScreen = (props: ConnectionProps) => {
       });
   };
 
-  const loadMoreData = (page: number) => {
+  const loadMoreData = (pageNumber) => {
     if (isMoreLoader || endReach) return;
 
     setIsMoreLoader(true);
-    getConnectionList(page, listType, SearchValue)
+
+    getConnectionList(pageNumber, listType, searchText)
       .then((res) => {
         const list = res?.data?.[0]?.objectList ?? [];
 
@@ -167,7 +188,7 @@ export const ConnectionScreen = (props: ConnectionProps) => {
           setEndReach(true);
         } else {
           const cleanedArray = list.filter(
-            (val) => val.uniqueId !== loginData?.userUniqueId
+            (val) => val.uniqueId !== loginData?.userUniqueId,
           );
 
           setConnectionList((prev) => [...prev, ...cleanedArray]);
@@ -188,23 +209,27 @@ export const ConnectionScreen = (props: ConnectionProps) => {
       loadMoreData(nextPage);
     }
   };
+
   useEffect(() => {
-    myActivitiesApiCall();
-    listType = "mine";
     SearchValue = "";
+    setListType("mine");
     setSearchText("");
+    myActivitiesApiCall("", "mine");
   }, []);
 
   const onRefresh = () => {
     setRefreshing(true);
+
     setPage(1);
     setConnectionList([]);
     setEndReach(false);
     setIsMoreLoader(false);
     setTotalRecords(0);
-    myActivitiesApiCall();
-  };
 
+    myActivitiesApiCall(searchText, listType);
+
+    setRefreshing(false);
+  };
   const AddFriendsApiCall = (uniqueiD: any) => {
     setIsLoader(true);
     addFriends(uniqueiD)
@@ -218,7 +243,6 @@ export const ConnectionScreen = (props: ConnectionProps) => {
           response: res,
         });
         setIsLoader(false);
-        console.log("id of user", res.data[0]);
         if (res.data[0].status.code === 0) {
           Snackbar.show({
             text: I18n.t("Userprofile.FriendRequestSent"),
@@ -263,7 +287,7 @@ export const ConnectionScreen = (props: ConnectionProps) => {
   const removeFriendsApiCall = (uniqueiD: any) => {
     setIsLoader(true);
     removeFriends(uniqueiD)
-      .then(async (res) => {
+      .then((res) => {
         setIsLoader(false);
 
         if (res.data[0].status.code === 0) {
@@ -278,7 +302,7 @@ export const ConnectionScreen = (props: ConnectionProps) => {
           setRemoveAlert(false);
           setCancelAlert(false);
           setRequest("");
-          myActivitiesApiCall();
+          myActivitiesApiCall("", "mine");
           setSearchText("");
           props?.setReload();
         } else {
@@ -325,29 +349,27 @@ export const ConnectionScreen = (props: ConnectionProps) => {
     return isMoreLoader ? <LoadMore animating /> : null;
   };
 
-  const onSearchCall = useCallback(
-    (text) => {
-      SearchValue = text;
-      setSearchText(text);
+  const onSearchCall = (text) => {
+    setSearchText(text);
 
-      if (SearchValue.length > 0) {
-        listType = "all";
-      } else {
-        listType = "mine";
-      }
+    const type = text.length > 0 ? "all" : "mine";
+    setListType(type);
 
-      SearchValue.length > 0 ? debouncedCall() : myActivitiesApiCall();
-    },
-    [searchText]
-  );
+    if (text.length > 0) {
+      debouncedCall(text, type);
+    } else {
+      myActivitiesApiCall("", "mine");
+    }
+  };
 
   const clearSearch = useCallback(() => {
-    let temp = "";
-    SearchValue = temp;
+    debouncedCall.cancel();
+
     setSearchText("");
-    listType = "mine";
+    setListType("mine");
+
     Keyboard.dismiss();
-    myActivitiesApiCall();
+    myActivitiesApiCall("", "mine");
   }, []);
 
   const stopAction = () => {
@@ -429,11 +451,7 @@ export const ConnectionScreen = (props: ConnectionProps) => {
         onNext={undefined}
         onNextText={""}
       />
-      <TouchableWithoutFeedback
-        onPress={() => {
-          stopAction();
-        }}
-      >
+      <TouchableWithoutFeedback>
         <View style={BODY}>
           <SafeOverlay
             overlayStyle={overlay}
@@ -533,7 +551,7 @@ export const ConnectionScreen = (props: ConnectionProps) => {
               autoCorrect={false}
               autoCapitalize="none"
             />
-            {SearchValue != "" ? (
+            {searchText != "" ? (
               <Entypo
                 name={"circle-with-cross"}
                 size={fontSize(20)}

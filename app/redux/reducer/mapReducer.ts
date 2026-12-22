@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { GroupsState } from "../type/reducerType";
-import { content } from "@app/utils/string";
+import { GroupsState } from "../Type/reducerType";
+import { content } from "@app/Utils/String";
 
 const initialState: GroupsState = {};
 

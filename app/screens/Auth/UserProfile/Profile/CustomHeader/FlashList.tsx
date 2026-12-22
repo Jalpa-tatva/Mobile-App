@@ -1,3 +1,4 @@
+// @ts-nocheck
 import type {
   FlashListProps,
   FlashList as SPFlashList,

@@ -8,9 +8,9 @@ import {
 import React from "react";
 import { styles } from "./Style";
 import { useNavigation } from "@react-navigation/native";
-import { Header } from "@app/components";
-import { color } from "@app/theme";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import { Header } from "@app/Components";
+import { color } from "@app/Theme";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 import Snackbar from "react-native-snackbar";
 
 const MemberListing = (props) => {

@@ -1,28 +1,26 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, FlatList, RefreshControl } from "react-native";
+import { View, FlatList, RefreshControl, ListRenderItem } from "react-native";
 
-// import external libraries
+// External libraries
 import { useNavigation } from "@react-navigation/native";
 import Snackbar from "react-native-snackbar";
 import I18n from "i18n-js";
 
-// import custom components & functions
-import { Loader, EmptyView, LoadMore } from "@components/index";
-import { getClosedIssueList } from "@app/services/api/groups";
+// Custom components & functions
+import { Loader, EmptyView, LoadMore } from "@app/Components/index";
+import { getClosedIssueList } from "@app/Services/Api/Groups";
 import { IssuesListItem } from "./IssuesListItem";
-import { GROUP_DETAILS, MODULES } from "@app/constants";
-import { useRedux } from "@app/redux/hooks";
+import { GROUP_DETAILS, MODULES } from "@app/Constants";
+import { useRedux } from "@app/Redux/hooks";
 
-// import custom styling & utils
-import { color } from "@theme/index";
-import commonStyle from "@app/theme/commonStyle";
-import { content } from "@app/utils/string";
+// Styling & utils
+import { color } from "@app/Theme/index";
+import commonStyle from "@app/Theme/commonStyle";
+import { content } from "@app/Utils/String";
 import { FULL, BODY, SUB_BODY } from "./Style";
 
-/**
- * IssuesListProps
- */
-export interface IssuesListProps {
+interface Issue {
+  id: string;
   status: string;
   createdBy: string;
   problem: string;
@@ -30,21 +28,38 @@ export interface IssuesListProps {
   createdByImageUrl: string;
   enteredText: string;
   assignedTo: string;
-  onPress: Function;
+}
+
+interface ClosedIssuesListProps {
+  activeTab?: string;
+  setActiveTab: React.Dispatch<React.SetStateAction<string>>;
+}
+
+interface IssueListResponse {
+  objectList?: Issue[];
+  status?: {
+    total?: number;
+  };
+}
+
+interface ApiResponse {
+  data?: IssueListResponse[];
 }
 
 /**
  * ClosedIssuesList
  */
-export const ClosedIssuesList: React.FC<{
-  activeTab?: any;
-  setActiveTab: any;
-}> = ({ activeTab, setActiveTab }) => {
+export const ClosedIssuesList: React.FC<ClosedIssuesListProps> = ({
+  activeTab,
+  setActiveTab,
+}) => {
   const { groups } = content;
   const { group_detail } = useRedux([groups.groupsDetail]);
   const { uniqueId } = group_detail;
+
   const navigation = useNavigation<any>();
-  const [issueList, setIssueList] = useState([]);
+
+  const [issueList, setIssueList] = useState<Issue[]>([]);
   const [page, setPage] = useState(1);
   const [isMoreLoader, setMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
@@ -53,39 +68,22 @@ export const ClosedIssuesList: React.FC<{
   const [endReachedMomentum, setEndReachedMomentum] = useState(true);
   const [totalRecords, setTotalRecords] = useState(0);
 
-  useEffect(() => {
-    // setActiveTab(activeTab);
-    myGroupApiCall();
-  }, []);
-
-  useEffect(() => {
-    const focus = navigation.addListener("focus", () => {
-      // setActiveTab(activeTab);
-    });
-
-    return focus;
-  }, []);
-
-  const myGroupApiCall = () => {
+  const myGroupApiCall = useCallback((): void => {
     setIssueList([]);
     setIsLoader(true);
+
     getClosedIssueList(1, uniqueId)
-      .then((res) => {
-        setIsLoader(false);
-        if (res.data && res.data.length > 0) {
-          if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            setTotalRecords(res.data[0].status.total);
-            setIssueList(res.data[0].objectList);
-          } else {
-            setIssueList([]);
-          }
-        } else {
-          setIssueList([]);
-        }
+      .then((res: ApiResponse) => {
+        const response = res.data?.[0];
+        const objectList = response?.objectList ?? [];
+        const total = response?.status?.total ?? objectList.length;
+
+        setIssueList(objectList);
+        setTotalRecords(total);
       })
-      .catch((err) => {
-        setIsLoader(false);
+      .catch(() => {
         setIssueList([]);
+
         Snackbar.show({
           text: I18n.t("EmptyView.somethingWentWrong"),
           duration: Snackbar.LENGTH_LONG,
@@ -93,8 +91,15 @@ export const ClosedIssuesList: React.FC<{
           textColor: color.palette.white,
           numberOfLines: 5,
         });
+      })
+      .finally(() => {
+        setIsLoader(false);
       });
-  };
+  }, [uniqueId]);
+
+  useEffect(() => {
+    myGroupApiCall();
+  }, []);
 
   const loadMoreData = (page: number) => {
     console.log("Page", page);
@@ -106,7 +111,7 @@ export const ClosedIssuesList: React.FC<{
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             let groupObjectList = res.data[0].objectList;
             setIssueList(
-              page === 1 ? groupObjectList : [...issueList, ...groupObjectList]
+              page === 1 ? groupObjectList : [...issueList, ...groupObjectList],
             );
             setMoreLoader(false);
           } else {
@@ -122,7 +127,6 @@ export const ClosedIssuesList: React.FC<{
         setIsLoader(false);
       });
   };
-
   const loadMorePage = () => {
     if (!endReachedMomentum && totalRecords > issueList.length) {
       const pageData = page + 1;
@@ -150,11 +154,11 @@ export const ClosedIssuesList: React.FC<{
         type: GROUP_DETAILS.ClosedIssue,
       });
     },
-    [navigation]
+    [navigation],
   );
 
-  const renderRaw = (item: IssuesListProps) => {
-    return (
+  const renderItem: ListRenderItem<Issue> = useCallback(
+    ({ item }) => (
       <IssuesListItem
         status={item.status}
         createdByImageUrl={item.createdByImageUrl}
@@ -165,34 +169,40 @@ export const ClosedIssuesList: React.FC<{
         assignedTo={item.assignedTo}
         onPress={() => navigateToScreen(item)}
       />
-    );
-  };
+    ),
+    [navigateToScreen],
+  );
+
+  const renderFooter = useCallback((): React.ReactElement | null => {
+    if (!isMoreLoader) {
+      return null;
+    }
+
+    return <LoadMore animating={isMoreLoader} />;
+  }, [isMoreLoader]);
 
   return (
     <View testID="ClosedIssuesList" style={FULL}>
       <View style={{ ...BODY, ...SUB_BODY }}>
         {isLoader ? <Loader /> : null}
-        {!isLoader && issueList.length == 0 ? (
+
+        {!isLoader && issueList.length === 0 ? (
           <EmptyView
             title={I18n.t("EmptyView.EmptyClosedIssues")}
-            onPressRefresh={() => onRefresh()}
+            onPressRefresh={onRefresh}
           />
         ) : (
-          <FlatList
+          <FlatList<Issue>
             data={issueList}
-            renderItem={({ item }) => renderRaw(item)}
+            renderItem={renderItem}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={commonStyle.flatBottomSpace}
             style={commonStyle.flatRadiousStyle}
             keyExtractor={(item) => item.id}
             onEndReachedThreshold={0.1}
-            onEndReached={() => (endReach == false ? loadMorePage() : null)}
+            onEndReached={() => (!endReach ? loadMorePage() : null)}
             onMomentumScrollBegin={() => setEndReachedMomentum(false)}
-            ListFooterComponent={() => {
-              return isMoreLoader ? (
-                <LoadMore animating={isMoreLoader} />
-              ) : null;
-            }}
+            ListFooterComponent={renderFooter}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }

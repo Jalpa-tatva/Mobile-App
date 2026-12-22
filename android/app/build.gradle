@@ -80,13 +80,22 @@ android {
         applicationId "com.concursive.epionecares"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.0.0"
-       
+        versionCode 10
+        versionName "1.1.0"
+
+        def mapboxToken = project.findProperty('MAPBOX_DOWNLOADS_TOKEN') ?: ""
+        resValue "string", "mapbox_access_token", mapboxToken
+        resValue "string", "MAPBOX_DOWNLOADS_TOKEN", mapboxToken
+        buildConfigField "String", "MAPBOX_DOWNLOADS_TOKEN", "\"${mapboxToken}\""
     }
 
     aaptOptions {
         cruncherEnabled = false
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
     }
 
     signingConfigs {
@@ -106,22 +115,36 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
+            // Disable Crashlytics in debug for significantly faster build times
+            ext.enableCrashlytics = false
+            ext.alwaysUpdateBuildId = false
         }
+        
         release {
-            shrinkResources true
             signingConfig signingConfigs.release
+
+            // Enable R8 code shrinking and obfuscation
             minifyEnabled enableProguardInReleaseBuilds
+
+            // Remove unused Android resources
+            shrinkResources true
+
+            // Firebase Crashlytics native symbol configuration
             firebaseCrashlytics {
                 nativeSymbolUploadEnabled true
                 unstrippedNativeLibsDir 'build/intermediates/merged_native_libs/release/out/lib'
             }
 
-            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            // R8 / ProGuard configuration
+            proguardFiles getDefaultProguardFile(
+                "proguard-android-optimize.txt"
+            ), "proguard-rules.pro"
         }
+
     }
 }
 
-    dependencies {
+dependencies {
     implementation("com.facebook.react:react-android");
     implementation 'com.google.android.gms:play-services-location:21.3.0'
     

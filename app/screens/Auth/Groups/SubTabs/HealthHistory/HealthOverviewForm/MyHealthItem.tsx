@@ -2,15 +2,14 @@ import React from 'react';
 import {View, Text, TouchableWithoutFeedback, Keyboard} from 'react-native';
 
 import {RawContainerMain, Title, TextContainer} from './myHealthStyles';
-import {fontSize, color} from '@app/theme';
-import {ElementIcon} from '@app/utils/icons/VectorIcons';
+import {fontSize, color} from '@app/Theme';
+import {ElementIcon} from '@app/Utils/Icons/VectorIcons';
 import {HoStyles} from './healthStyle';
 
 export interface MyHealthProps {
-  id: number;
-  selected: string;
-  title: string;
-  onPress: Function;
+  readonly selected: string;
+  readonly title: string;
+  readonly onPress: Function;
 }
 
 export function MyHealthItem(props: MyHealthProps) {

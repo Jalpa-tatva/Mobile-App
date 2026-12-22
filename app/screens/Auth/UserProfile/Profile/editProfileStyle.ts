@@ -1,5 +1,5 @@
 import { ViewStyle, TextStyle, StyleSheet, ImageStyle } from "react-native";
-import { color, font, fontSize } from "@theme/index";
+import { color, font, fontSize, horizontalScale, moderateScale, verticalScale } from "@app/Theme/index";
 
 export const FULL: ViewStyle = { flex: 1, backgroundColor: color.secondary };
 export const HEADERTOP: ViewStyle = {
@@ -30,8 +30,8 @@ export const Image1Wrapper: ViewStyle = {
 export const TopWrapper: ViewStyle = {
   // flex:1,
   backgroundColor: color.white,
-  borderTopLeftRadius: 30,
-  borderTopRightRadius: 30,
+  borderTopLeftRadius: moderateScale(30),
+  borderTopRightRadius: moderateScale(30),
 };
 export const profileImage: ImageStyle = {
   width: fontSize(120),
@@ -46,12 +46,12 @@ export const SheetWrapper: ViewStyle = {
   marginTop: 10,
 };
 export const ButtonImage: ViewStyle = {
-  width: 32,
-  height: 32,
+  width: fontSize(32),
+  height: fontSize(32),
   alignSelf: "center",
   position: "absolute",
-  bottom: -4,
-  right: 0,
+  bottom: verticalScale(-10),
+  right: horizontalScale(-5),
 };
 export const WrapperContainer: ViewStyle = {
   justifyContent: "center",
@@ -93,12 +93,12 @@ export const COUNTRY_BODY: ViewStyle = {
   alignItems: "center",
   backgroundColor: color.palette.white,
   borderWidth: 1,
-  borderColor: "#bdbdbd",
+  borderColor: color.grayOne,
   borderRadius: 4,
   marginBottom: 3,
   marginVertical: 4,
-  paddingVertical: fontSize(5),
   paddingLeft: 10,
+  height:fontSize(42)
 };
 
 export const COUNTRY_BODY_TEXT: ViewStyle = {
@@ -208,11 +208,11 @@ export const style = StyleSheet.create({
   fullWidth: {
     width: "100%",
   },
-  styleWrapper:{
-    backgroundColor:color.palette.lighterGrey
+  styleWrapper: {
+    backgroundColor: color.palette.white,
   },
-  styleWrapperEnable:{
-    backgroundColor:color.palette.white
+  styleWrapperEnable: {
+    backgroundColor: color.searchBoxGrey,
   },
   countryWrap: { alignItems: "center", marginTop: fontSize(5) },
   inputLbl: {

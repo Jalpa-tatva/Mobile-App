@@ -14,16 +14,16 @@ import Snackbar from "react-native-snackbar";
 import ReadMore from "react-native-read-more-text";
 import I18n from "i18n-js";
 import moment from "moment";
-import useAppNavigation from "@app/navigation/navigation";
+import useAppNavigation from "@app/Navigation/navigation";
 
 // import custom component & function
-import { Loader, EmptyView, Header, LoadMore } from "@components/index";
-import { getProgressNotesAll } from "@app/services/api/groups";
-import commonStyle from "@app/theme/commonStyle";
+import { Loader, EmptyView, Header, LoadMore } from "@app/Components/index";
+import { getProgressNotesAll } from "@app/Services/Api/Groups";
+import commonStyle from "@app/Theme/commonStyle";
 import { FULL, HEADERTOP, BODY } from "./Style";
-import { color, fontSize } from "@theme/index";
+import { color, fontSize } from "@app/Theme/index";
 import { HoStyles } from "./healthStyle";
-import { FontAwesome } from "@app/utils/icons/VectorIcons";
+import { FontAwesome } from "@app/Utils/Icons/VectorIcons";
 
 export interface VideosProps {
   title: string;
@@ -39,7 +39,7 @@ Sound.setCategory("Playback");
 
 type RouteParam = {
   NotesScreen: {
-    profile?: string;
+    profile?: any;
   };
 };
 
@@ -53,7 +53,6 @@ export const NotesScreen: React.FC = () => {
   const [refreshing] = useState(false);
   const [endReachedMomentum, setEndReachedMomentum] = useState(true);
   const [totalRecords, setTotalRecords] = useState(0);
-  const [, setTotalVaccineData] = useState(4);
   const { profile } = route.params;
   const [vaccineInitial, setVaccineInitial] = useState([]);
 
@@ -62,7 +61,7 @@ export const NotesScreen: React.FC = () => {
       onRefresh();
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -81,33 +80,21 @@ export const NotesScreen: React.FC = () => {
 
   const getNotes = () => {
     setIsLoader(true);
+
     getProgressNotesAll(profile, 1)
       .then((res) => {
-        console.log("notes", JSON.stringify(res));
-        setTotalRecords(res.data[0].status.total);
-        setTotalVaccineData(res.data[0].status.total);
-        if (res.data && res.data.length > 0) {
-          if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            setTotalRecords(res.data[0].status.total);
-            setTotalVaccineData(res.data[0].status.total);
-            const cleanedArray = [];
-            res.data[0].objectList.forEach((val) => {
-              cleanedArray.push(val);
-            });
-            setVaccineInitial(cleanedArray);
-            console.log("vaccineData", vaccineInitial);
-            setIsLoader(false);
-          } else {
-            // setHovData([]);
-            setIsLoader(false);
+        if (res.data?.length > 0) {
+          const { objectList, status } = res.data[0];
+
+          setTotalRecords(status?.total ?? 0);
+
+          if (objectList?.length > 0) {
+            setVaccineInitial(objectList);
+            console.log("vaccineData", objectList);
           }
-        } else {
-          setIsLoader(false);
         }
       })
-      .catch((err) => {
-        // setHovData([]);
-        setIsLoader(false);
+      .catch(() => {
         Snackbar.show({
           text: I18n.t("EmptyView.somethingWentWrong"),
           duration: Snackbar.LENGTH_LONG,
@@ -115,39 +102,37 @@ export const NotesScreen: React.FC = () => {
           textColor: color.palette.white,
           numberOfLines: 5,
         });
+      })
+      .finally(() => {
+        setIsLoader(false);
       });
   };
   const loadMoreData = (page: number) => {
     console.log("Page", page);
     setMoreLoader(true);
     setEndReach(false);
+
     getProgressNotesAll(profile, page)
       .then((res) => {
         console.log("res2", JSON.stringify(res));
 
-        if (res.data && res.data.length > 0) {
-          if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            const cleanedArray = [];
-            res.data[0].objectList.forEach((val) => {
-              cleanedArray.push(val);
-            });
+        const objectList = res.data?.[0]?.objectList ?? [];
 
-            setVaccineInitial(
-              page === 1 ? cleanedArray : [...vaccineInitial, ...cleanedArray]
-            );
-
-            setMoreLoader(false);
-          } else {
-            setMoreLoader(false);
-            setEndReach(true);
-          }
-        } else {
-          setMoreLoader(false);
-          setEndReach(true);
+        if (objectList.length > 0) {
+          setVaccineInitial((previousData) =>
+            page === 1 ? objectList : [...previousData, ...objectList],
+          );
+          return;
         }
+
+        setEndReach(true);
       })
-      .catch((err) => {
+      .catch(() => {
+        setEndReach(true);
         setIsLoader(false);
+      })
+      .finally(() => {
+        setMoreLoader(false);
       });
   };
 
@@ -288,8 +273,14 @@ export const NotesScreen: React.FC = () => {
   }, [navigation]);
 
   const onPressRight = useCallback(() => {
-    navigation.navigate("notes");
+    navigation.navigate("notes") ;
   }, [navigation]);
+
+  const footerComponnt = () => {
+    if (isMoreLoader) {
+      return <LoadMore animating={isMoreLoader} />;
+    } else return null;
+  };
 
   return (
     <View testID="VideosScreen" style={FULL}>
@@ -317,15 +308,11 @@ export const NotesScreen: React.FC = () => {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={commonStyle.flatBottomSpace}
             style={commonStyle.flatRadiousStyle}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item: any) => item.id}
             onEndReachedThreshold={0.1}
-            onEndReached={() => (endReach == false ? loadMorePage() : null)}
+            onEndReached={() => (!endReach ? loadMorePage() : null)}
             onMomentumScrollBegin={() => setEndReachedMomentum(false)}
-            ListFooterComponent={() => {
-              return isMoreLoader ? (
-                <LoadMore animating={isMoreLoader} />
-              ) : null;
-            }}
+            ListFooterComponent={footerComponnt}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }

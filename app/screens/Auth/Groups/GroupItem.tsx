@@ -5,10 +5,10 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import Animated from "react-native-reanimated";
 
 // import custom styling & utils
-import { color, font, fontSize } from "@theme/index";
-import styleConfig from "@app/theme/styleConfig";
-import ShowImage from "@app/components/FastImage/ShowImage";
-import FontAwesome from "react-native-vector-icons/FontAwesome"
+import { color, font, fontSize } from "@app/Theme/index";
+import styleConfig from "@app/Theme/styleConfig";
+import ShowImage from "@app/Components/FastImage/ShowImage";
+import FontAwesome from "react-native-vector-icons/FontAwesome";
 
 /**
  *  Group Props
@@ -17,10 +17,8 @@ export interface GroupProps {
   title: string;
   openTicketsCount: number;
   description: string;
-  location: string;
+  location: string | boolean;
   imageUrl: string;
-  id?: string;
-  viewableItems?: any;
   onPress: Function;
 }
 
@@ -68,7 +66,7 @@ export const GroupItem = memo((props: GroupProps) => {
               <View style={styles.userLocation}>
                 <FontAwesome
                   name="map-marker"
-                  size={fontSize(12)}
+                  size={fontSize(15)}
                   color={color.palette.blackSecondary}
                 />
                 <Text numberOfLines={1} style={styles.TitleLocation}>
@@ -134,6 +132,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     paddingLeft: fontSize(15),
+    marginBottom: 5,
     // backgroundColor:'pink'
   },
   checkboxStyle: {
@@ -155,7 +154,7 @@ export const styles = StyleSheet.create({
   },
 
   textStyle: {
-    fontSize: fontSize(14.5),
+    fontSize: fontSize(15),
     color: color.palette.blackSecondary,
     // marginLeft: 14,
     flex: 1,
@@ -176,10 +175,9 @@ export const styles = StyleSheet.create({
     paddingTop: styleConfig.isAndroid ? fontSize(2) : fontSize(3),
   },
   TitleLocation: {
-    fontSize: fontSize(10),
+    fontSize: fontSize(12),
     color: color.palette.blackSecondary,
-    fontFamily: font.Poppins_Medium,
-    paddingTop: fontSize(1),
-    paddingLeft: fontSize(1),
+    fontFamily: font.Poppins_Regular,
+    paddingLeft: fontSize(5),
   },
 });

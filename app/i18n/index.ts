@@ -1,2 +1,2 @@
-import './i18n';
+import './I18n';
 export * from './translate';

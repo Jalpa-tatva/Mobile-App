@@ -1,6 +1,6 @@
 import { View, Text } from "react-native";
 import React, { memo } from "react";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 import { styles } from "./Style";
 
 interface EventMemberProps {
@@ -9,7 +9,7 @@ interface EventMemberProps {
   index: any;
 }
 const EventMembers = memo((props: EventMemberProps) => {
-  const fullName = props?.userName.split(" ");
+  const fullName = props?.userName ? props?.userName.split(" ") : "";
 
   return (
     props?.index < 7 && (

@@ -3,7 +3,6 @@ import {
   StyleSheet,
   useWindowDimensions,
   LayoutChangeEvent,
-  Dimensions,
 } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -19,7 +18,7 @@ import { Indicator } from "./Indicator";
 import { MaterialTabItem } from "./TabItem";
 import { MaterialTabBarProps, ItemLayout } from "./types";
 import { TabName } from "../types";
-import { color } from "@app/theme";
+import { color } from "@app/Theme";
 
 export const TABBAR_HEIGHT = 48;
 
@@ -98,27 +97,25 @@ const MaterialTabBar = <T extends TabName = TabName>({
 
   const onTabItemLayout = React.useCallback(
     (event: LayoutChangeEvent, name: T) => {
-      if (scrollEnabled) {
-        if (!event.nativeEvent?.layout) return;
-        const { width, x } = event.nativeEvent.layout;
+      if (!event.nativeEvent?.layout) return;
+      const { width: itemWidth, x } = event.nativeEvent.layout;
 
-        itemLayoutGathering.current.set(name, {
-          width,
-          x,
-        });
+      itemLayoutGathering.current.set(name, {
+        width: itemWidth,
+        x,
+      });
 
-        // pick out the layouts for the tabs we know about (in case they changed dynamically)
-        const layout = Array.from(itemLayoutGathering.current.entries())
-          .filter(([tabName]) => tabNames.includes(tabName))
-          .map(([, layout]) => layout)
-          .sort((a, b) => a.x - b.x);
+      // pick out the layouts for the tabs we know about (in case they changed dynamically)
+      const layout = Array.from(itemLayoutGathering.current.entries())
+        .filter(([tabName]) => tabNames.includes(tabName))
+        .map(([, itemLayout]) => itemLayout)
+        .sort((a, b) => a.x - b.x);
 
-        if (layout.length === tabNames.length) {
-          setItemsLayout(layout);
-        }
+      if (layout.length === tabNames.length) {
+        setItemsLayout(layout);
       }
     },
-    [scrollEnabled, tabNames]
+    [tabNames]
   );
 
   const cancelNextScrollSync = useSharedValue(index.value);
@@ -209,11 +206,7 @@ const MaterialTabBar = <T extends TabName = TabName>({
             name={name}
             label={tabProps.get(name)?.label || getLabelText(name)}
             onPress={onTabPress}
-            onLayout={
-              scrollEnabled
-                ? (event) => onTabItemLayout(event, name)
-                : undefined
-            }
+            onLayout={(event) => onTabItemLayout(event, name)}
             scrollEnabled={scrollEnabled}
             indexDecimal={indexDecimal}
             labelStyle={labelStyle}

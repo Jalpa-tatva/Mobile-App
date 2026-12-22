@@ -9,17 +9,15 @@ import {
 } from "react-native";
 
 // import external libraries
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import I18n from "i18n-js";
 import Snackbar from "react-native-snackbar";
 
 // import custom function & component
-import { Loader, EmptyView, LoadMore } from "@components/index";
-import {
-  getIndividualMessages,
-} from "@app/services/api/groups";
-import { color, fontSize } from "@theme/index";
-import { MESSAGE } from "@app/constants";
+import { Loader, EmptyView, LoadMore } from "@app/Components/index";
+import { getIndividualMessages } from "@app/Services/Api/Groups";
+import { color, fontSize } from "@app/Theme/index";
+import { MESSAGE } from "@app/Constants";
 import { GroupItem } from "./GroupItem";
 
 // import custom styling & utils
@@ -31,11 +29,10 @@ import {
   ChatTitle,
 } from "./GroupStyle";
 import { styles } from "./Styles";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
-import { MaterialIcons } from "@app/utils/icons/VectorIcons";
-import { translate } from "@app/i18n";
-import commonStyle from "@app/theme/commonStyle";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
+import { MaterialIcons } from "@app/Utils/Icons/VectorIcons";
+import { translate } from "@app/I18n";
 
 /**
  * IndividualMessageScreen Props
@@ -67,10 +64,9 @@ export interface ListProps {
   onRefresh?: Function;
   loadMorePage: any;
   navigation: any;
-  endReach: boolean;
 }
 
-const RenderListing = (props: ListProps) => {
+const RenderListing = React.memo((props: ListProps) => {
   const {
     isLoader,
     refreshing,
@@ -80,32 +76,25 @@ const RenderListing = (props: ListProps) => {
     onRefresh,
     loadMorePage,
     navigation,
-    endReach,
   } = props;
-
-  const onEndReach = () => {
-    if (!endReach) {
-      loadMorePage();
-    }
-  };
 
   const renderRaw = (item: GroupsProps) => {
     let upateImage = item?.profileImageUrl;
-
     const navigateToscreen = () => {
       navigation.navigate(MESSAGE.messageDetail, {
         imageUrl: upateImage,
         conversationid: item.profile,
         title: item.title,
+        email: item?.email,
         profileDetail: item,
-        isGroup: "true",
+        isGroup: "false",
       });
     };
 
     return (
       <GroupItem
         imageUrl={upateImage}
-        title={item.title}
+        title={item?.title}
         description={item?.lastMessage}
         dateTime={item?.lastMessageDate}
         onPress={navigateToscreen}
@@ -121,11 +110,11 @@ const RenderListing = (props: ListProps) => {
     }
   };
 
-  if (!isLoader && groupList.length == 0) {
+  if (!isLoader && groupList?.length == 0) {
     return (
       <EmptyView
-        title={I18n.t("EmptyView.EmptyGroup")}
-        onPressRefresh={() => onRefresh()}
+        title={I18n.t("EmptyView.EmptyConnectiont")}
+        onPressRefresh={() => onRefresh?.()}
         type={"bottom"}
       />
     );
@@ -133,25 +122,24 @@ const RenderListing = (props: ListProps) => {
     return (
       <FlatList
         data={groupList}
-        renderItem={({ item }) => renderRaw(item)}
+        renderItem={({ item }: any) => renderRaw(item)}
         showsVerticalScrollIndicator={false}
-        keyExtractor={(item) => item.id}
-        onEndReachedThreshold={0.1}
         style={styles.spaceTop}
-        contentContainerStyle={commonStyle.flatGroupSpace}
-        onEndReached={onEndReach}
-        onMomentumScrollBegin={() => setEndReachedMomentum(false)}
+        keyExtractor={(item: any) => item.id}
+        onEndReachedThreshold={0.1}
+        onEndReached={() => loadMorePage()}
+        onMomentumScrollBegin={() => setEndReachedMomentum?.()}
         ListFooterComponent={onListFooterCompo}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            onRefresh={() => onRefresh()}
+            onRefresh={() => onRefresh?.()}
           />
         }
       />
     );
   }
-};
+});
 
 /**
  * IndividualMessageScreen component
@@ -163,7 +151,7 @@ const IndividualMessageScreen: React.FC = () => {
 
   const navigation = useNavigation<any>();
 
-  const [groupList, setGroupList] = useState([]);
+  const [groupList, setGroupList] = useState<GroupsProps[]>([]);
   const [page, setPage] = useState(1);
   const [isMoreLoader, setIsMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
@@ -174,32 +162,29 @@ const IndividualMessageScreen: React.FC = () => {
 
   useEffect(() => {
     const focus = navigation.addListener("focus", () => {
-      global.screenName = "Individual";
-      global.getMessage = true;
+      globalThis.screenName = "Individual";
+      globalThis.getMessage = true;
+      myGroupApiCall();
+      const subscibe = BackHandler.addEventListener(
+        "hardwareBackPress",
+        backAction,
+      );
+      return () => subscibe.remove();
     });
 
     return focus;
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      onRefresh();
-      const backHandler = BackHandler.addEventListener(
-        "hardwareBackPress",
-        backAction
-      );
-
-      return () => {
-        backHandler.remove();
-      };
-    },[])
-  );
-
   useEffect(() => {
     const unsubscribe = navigation.addListener("blur", () => {
-      global.getMessage = false;
-      global.conversationid = "";
-      global.screenName = "";
+      globalThis.getMessage = false;
+      globalThis.conversationid = "";
+      globalThis.screenName = "";
+      const subscibe = BackHandler.addEventListener(
+        "hardwareBackPress",
+        backAction,
+      );
+      return () => subscibe.remove();
     });
 
     return unsubscribe;
@@ -222,13 +207,13 @@ const IndividualMessageScreen: React.FC = () => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             setTotalRecords(res.data[0].status.total);
-            let cleanedArray = [];
+            let cleanedArray: GroupsProps[] = [];
 
             res.data[0].objectList.forEach((val) => {
               if (val.uniqueId !== login_detail?.userUniqueId) {
                 cleanedArray.push({
                   ...val,
-                  uniqueId: Math.random().toString(36).substring(2, 10), // 8-character random string
+                  uniqueId: Date.now(), // 8-character random string
                 });
               }
             });
@@ -261,7 +246,7 @@ const IndividualMessageScreen: React.FC = () => {
       .then((res) => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            const cleanedArray = [];
+            const cleanedArray: GroupsProps[] = [];
 
             res.data[0].objectList.forEach((val) => {
               if (val.uniqueId !== login_detail?.userUniqueId) {
@@ -269,7 +254,7 @@ const IndividualMessageScreen: React.FC = () => {
               }
             });
             setGroupList(
-              page === 1 ? cleanedArray : [...groupList, ...cleanedArray]
+              page === 1 ? cleanedArray : [...groupList, ...cleanedArray],
             );
             setIsMoreLoader(false);
           } else {
@@ -305,11 +290,11 @@ const IndividualMessageScreen: React.FC = () => {
     }
   };
 
-  const updateMoments = () => {
+  const updateMoments = useCallback(() => {
     setEndReachedMomentum(false);
-  };
+  }, []);
 
-  const onRefresh = () => {
+  const onRefresh = useCallback(() => {
     setPage(1);
     setTotalRecords(0);
     setGroupList([]);
@@ -317,7 +302,7 @@ const IndividualMessageScreen: React.FC = () => {
     setIsMoreLoader(false);
     setEndReachedMomentum(false);
     myGroupApiCall();
-  };
+  }, []);
 
   return (
     <View testID="GroupsScreen" style={FULL}>
@@ -326,9 +311,8 @@ const IndividualMessageScreen: React.FC = () => {
         <RenderListing
           isLoader={isLoader}
           refreshing={refreshing}
-          endReach={endReach}
           isMoreLoader={isMoreLoader}
-          setEndReachedMomentum={setEndReachedMomentum}
+          setEndReachedMomentum={updateMoments}
           groupList={groupList}
           onRefresh={onRefresh}
           loadMorePage={onLoadMorePage}

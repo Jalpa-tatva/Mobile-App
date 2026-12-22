@@ -1,30 +1,28 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, FlatList, RefreshControl } from "react-native";
+import { View, FlatList, RefreshControl, BackHandler } from "react-native";
 
 // import external libraries
 import I18n from "i18n-js";
 import Snackbar from "react-native-snackbar";
 import moment from "moment";
-import { useRoute } from "@react-navigation/native";
+import { useFocusEffect, useRoute } from "@react-navigation/native";
 
 // import custom function
-import { Loader, EmptyView, LoadMore, Header } from "@components/index";
-import { getActivityList } from "@app/services/api/groups";
+import { Loader, EmptyView, LoadMore, Header } from "@app/Components/index";
+import { getActivityList } from "@app/Services/Api/Groups";
 import { CommentItem } from "./CommentItem";
-import { useRedux } from "@app/redux/hooks";
-import useAppNavigation, {
-  RootStackParamList,
-} from "@app/navigation/navigation";
-import { translate } from "@app/i18n";
-import { GROUP_DETAILS } from "@app/constants";
+import { useRedux } from "@app/Redux/hooks";
+import useAppNavigation from "@app/Navigation/navigation";
+import { translate } from "@app/I18n";
+import { GROUP_DETAILS } from "@app/Constants";
 
 // import custom styling & utils
 import { Full, Body, styles } from "../styles";
-import { color } from "@theme/index";
-import commonStyle from "@app/theme/commonStyle";
-import styleConfig from "@app/theme/styleConfig";
-import { getDeviceTimeZone } from "@app/utils/commonFunction";
-import { content } from "@app/utils/string";
+import { color } from "@app/Theme/index";
+import commonStyle from "@app/Theme/commonStyle";
+import { getDeviceTimeZone } from "@app/Utils/CommonFunction";
+import { content } from "@app/Utils/String";
+import { chat } from "@app/Redux/Reducer/ChatReducer";
 
 /**
  *  Activities Props
@@ -51,16 +49,17 @@ export const Comment: React.FC<{
   const route = useRoute<any>();
   const navigation = useAppNavigation();
   const { groups } = content;
-  const { group_detail, map_detail, chat_detail } = useRedux([
+  const { group_detail, map_detail, chat_detail, dispatches } = useRedux([
     groups.groupsDetail,
     groups.chatDetail,
     groups.mapDetail,
+    groups.dispatch,
   ]);
   const uniqueId =
     route?.params?.isType == "maps"
       ? map_detail?.uniqueId
       : group_detail.uniqueId;
-  const [activityList, setActivityList] = useState([]);
+  const [activityList, setActivityList] = useState<any[]>([]);
   const [page, setPage] = useState(1);
   const [isMoreLoader, setMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
@@ -73,54 +72,266 @@ export const Comment: React.FC<{
     activityApiCall();
   }, []);
 
+  useFocusEffect(
+    useCallback(() => {// NOSONAR
+      //  don't run if reload is true
+      if (route?.params?.reload) return;
+
+      //  run only if messageId exists
+      if (!chat_detail?.messageId) return;
+
+      //  safety
+      if (!chat_detail?.data || !chat_detail?.notification) return;
+
+      console.log("chat_detail ======>", chat_detail);
+
+      let cloneData: any = activityList;
+      let notifyData = chat_detail?.data;
+      let fromss = notifyData?.fromss;
+
+      if (!fromss) return;
+
+      let message = chat_detail?.notification?.body;
+      let title = chat_detail?.notification?.title;
+
+      const username = title?.split(" has posted")[0] || "";
+      const messageTxt = `${username} @${notifyData?.title}: ${message}`;
+
+      if (fromss === "Activity") {
+        const idToMatch = notifyData?.replyParentId;
+
+        if (!idToMatch) return;
+
+        if (idToMatch == 0) {
+          activityApiCallNotification();
+          return;
+        }
+
+        let updatedList = [...cloneData];
+
+        const index = updatedList.findIndex(
+          (item) => String(item.id) === String(idToMatch),
+        );
+
+        if (index !== -1) {
+          const updatedItem = { ...updatedList[index] };
+          console.log("updatedItem record", updatedItem);
+
+          const currentCount = Number.parseInt(
+            updatedItem.commentCount || "0",
+            10,
+          );
+          updatedItem.commentCount = String(currentCount + 1);
+
+          updatedList[index] = updatedItem;
+
+          const [item] = updatedList.splice(index, 1);
+          updatedList.unshift(item);
+        } else {
+          const exists = updatedList.some(
+            (item) => String(item.id) === String(idToMatch),
+          );
+          console.log("exists record", exists);
+
+          if (!exists && idToMatch == "0") {
+            const newMsg = {
+              recordNumber: Math.floor(Math.random() * 20),
+              recordName: "message",
+              id: idToMatch,
+              subject: "Individual message",
+              messageText: messageTxt,
+              user: username,
+              relativeText: "moment ago",
+              profile: notifyData?.title,
+              uniqueId: notifyData?.uniqueId,
+              imageUrl: notifyData?.imageUrl,
+              relativeDate: Date.now().toString(),
+            };
+
+            updatedList.unshift(newMsg);
+          }
+        }
+
+        setActivityList(updatedList);
+      } else if (fromss === "ActivityReaction") {
+        const {
+          messageId = "",
+          emojiId = 1,
+          username: userName = "Guest",
+          imageUrl: image = "",
+        } = notifyData || {};
+
+        if (!messageId) return;
+
+        const selectedEmojiId = emojiId.toString();
+
+        let messageObj: any = cloneData.find(
+          (item: any) => item?.id === messageId,
+        );
+
+        if (!messageObj) return;
+
+        let reactions =
+          messageObj?.reactions &&
+          Object.keys(messageObj?.reactions)?.length > 0
+            ? JSON.parse(messageObj.reactions)
+            : {};
+
+        const userCurrentReaction = Object.keys(reactions).find((key) =>
+          reactions[key]?.users?.some((user) => user.name === userName),
+        );
+
+        if (userCurrentReaction) {
+          if (userCurrentReaction === selectedEmojiId) {
+            reactions[selectedEmojiId].users = reactions[
+              selectedEmojiId
+            ].users.filter((u) => u.name !== userName);
+
+            reactions[selectedEmojiId].count -= 1;
+
+            if (reactions[selectedEmojiId].count === 0) {
+              delete reactions[selectedEmojiId];
+            }
+          } else {
+            if (reactions[userCurrentReaction]) {
+              reactions[userCurrentReaction].users = reactions[
+                userCurrentReaction
+              ].users.filter((u) => u.name !== userName);
+
+              reactions[userCurrentReaction].count -= 1;
+
+              if (reactions[userCurrentReaction].count === 0) {
+                delete reactions[userCurrentReaction];
+              }
+            }
+
+            if (reactions[selectedEmojiId]) {
+              reactions[selectedEmojiId].count += 1;
+              reactions[selectedEmojiId].users.push({
+                name: userName,
+                profileImageUrl: image,
+                enteredTime: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
+              });
+            } else {
+              reactions[selectedEmojiId] = {
+                count: 1,
+                users: [
+                  {
+                    name: userName,
+                    profileImageUrl: image,
+                    enteredTime: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
+                  },
+                ],
+              };
+            }
+          }
+        } else {
+          if (reactions[selectedEmojiId]) {// NOSONAR
+            reactions[selectedEmojiId].count += 1;
+            reactions[selectedEmojiId].users.push({
+              name: userName,
+              profileImageUrl: image,
+              enteredTime: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
+            });
+          } else {
+            reactions[selectedEmojiId] = {
+              count: 1,
+              users: [
+                {
+                  name: userName,
+                  profileImageUrl: image,
+                  enteredTime: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
+                },
+              ],
+            };
+          }
+        }
+
+        const updatedData: any = activityList.map((item: any) => {
+          if (item.id === messageId) {
+            return { ...item, reactions: JSON.stringify(reactions) };
+          }
+          return item;
+        });
+
+        setActivityList(updatedData);
+      }
+    }, [chat_detail?.messageId, route?.params?.reload]),
+  );
   useEffect(() => {
-    let cloneData = activityList;
-    let notifyData = chat_detail?.data;
-    let fromss = notifyData?.fromss;
-    let message = styleConfig?.isIphone
-      ? chat_detail?.notification?.body
-      : chat_detail?.message;
+    if (route?.params?.reload) {
+      onRefresh();
+      route?.params?.setReload(false);
+    }
+  }, [route?.params?.reload]);
 
-    let title = styleConfig?.isIphone
-      ? chat_detail?.notification?.title
-      : chat_detail?.title;
+  const listFooterComponent = () => {
+    return isMoreLoader ? <LoadMore animating={isMoreLoader} /> : null;
+  };
 
-    const username = title?.split(" has posted")[0];
-    const messageTxt = `${username} @${notifyData?.title}: ${message}`;
+  const activityApiCallNotification = () => {
+    getActivityList(1, uniqueId)
+      .then((res) => {
+        setIsLoader(false);
 
-    if (fromss === "Activity") {
-      const newMsg = {
-        recordNumber: Math.floor(Math.random() * 20),
-        recordName: "message",
-        id: notifyData?.messageId,
-        subject: "Individual message",
-        messageText: messageTxt,
-        user: username,
-        relativeText: "moment ago",
-        uniqueId: notifyData?.uniqueId,
-        imageUrl: notifyData?.imageUrl,
-        relativeDate: Date.now().toString(),
+        const apiList = res?.data?.[0]?.objectList || [];
+
+        if (apiList.length > 0) {
+          const firstItem = apiList[0]; //  only 0 index item
+
+          setActivityList((prevList) => {
+            // avoid duplicate
+            const exists = prevList.some(
+              (item) => String(item.id) === String(firstItem.id),
+            );
+
+            if (exists) {
+              return prevList; // already present → do nothing
+            }
+
+            //  add only first item at top
+            return [firstItem, ...prevList];
+          });
+        }
+      })
+      .catch((err) => {
+        setIsLoader(false);
+
+        Snackbar.show({
+          text: I18n.t("EmptyView.somethingWentWrong"),
+          duration: Snackbar.LENGTH_LONG,
+          backgroundColor: color.palette.lightGreen,
+          textColor: color.palette.white,
+          numberOfLines: 5,
+        });
+      });
+  };
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        dispatches(chat({}));
+        navigation.goBack();
+        return true;
       };
 
-      cloneData.unshift(newMsg);
-      setActivityList(cloneData);
-    }
-  }, [chat_detail?.id || chat_detail?.messageId]);
+      const subscription = BackHandler.addEventListener(
+        "hardwareBackPress",
+        onBackPress,
+      );
 
-  useEffect(() => {
-    if (reload) {
-      onRefresh();
-      setReload(false);
-    }
-  }, [reload]);
-
+      return () => {
+        // runs on blur
+        dispatches(chat({}));
+        subscription.remove();
+      };
+    }, [navigation]),
+  );
   const activityApiCall = () => {
+    route?.params?.setReload(false);
     setActivityList([]);
     setIsLoader(true);
     getActivityList(1, uniqueId, route?.params?.id, true)
       .then((res) => {
-        console.log("ACTIVITY LISTING", res.data[0].objectList);
-
         setIsLoader(false);
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
@@ -157,7 +368,7 @@ export const Comment: React.FC<{
             setActivityList(
               page === 1
                 ? groupObjectList
-                : [...activityList, ...groupObjectList]
+                : [...activityList, ...groupObjectList],
             );
             setMoreLoader(false);
           } else {
@@ -195,26 +406,28 @@ export const Comment: React.FC<{
     activityApiCall();
   };
 
-  const removeItem = (id: string) => {
-    const updateList = activityList?.filter(
-      (activity: any) => activity.id != id
-    );
-    setActivityList(updateList);
-  };
+  // const removeItem = (id: string) => {
+  //   const updateList = activityList?.filter(
+  //     (activity: any) => activity.id != id,
+  //   );
+  //   setActivityList(updateList);
+  // };
 
   const navigateToComment = useCallback(
     (id: string) => {
       navigation.push(GROUP_DETAILS.Comment, {
         id: id,
+        reload: route?.params?.reload,
+        setReload: route?.params?.setReload,
       });
     },
-    [navigation]
+    [navigation],
   );
 
   const renderRaw = (item: ActivitiesProps) => {
     let msg = "";
 
-    if (item?.messageText && item.messageText.includes(":")) {
+    if (item?.messageText?.includes(":")) {
       msg = item.messageText
         .substring(item.messageText.indexOf(":") + 1)
         .trim();
@@ -235,7 +448,7 @@ export const Comment: React.FC<{
         userId={item.uniqueId}
         replyParentId={item.id}
         commentCount={item?.commentCount}
-        removeItem={() => removeItem(item?.id ?? "")}
+        // removeItem={() => removeItem(item?.id ?? "")}
         onPress={() => navigateToComment(item?.id ?? "")}
         updateList={activityApiCall}
       />
@@ -243,6 +456,8 @@ export const Comment: React.FC<{
   };
 
   const leftAction = () => {
+    dispatches(chat({}));
+    route?.params?.setReload(true);
     navigation.goBack();
   };
 
@@ -275,13 +490,9 @@ export const Comment: React.FC<{
             style={commonStyle.flatRadiousStyle}
             keyExtractor={(item) => item.id}
             onEndReachedThreshold={0.1}
-            onEndReached={() => (endReach == false ? loadMorePage() : null)}
+            onEndReached={() => (!endReach ? loadMorePage() : null)}
             onMomentumScrollBegin={() => setEndReachedMomentum(false)}
-            ListFooterComponent={() => {
-              return isMoreLoader ? (
-                <LoadMore animating={isMoreLoader} />
-              ) : null;
-            }}
+            ListFooterComponent={listFooterComponent}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }

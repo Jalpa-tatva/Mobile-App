@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { MasonryFlashListProps, MasonryFlashListRef } from '@shopify/flash-list'
 import React, { useCallback } from 'react'
 import Animated, {

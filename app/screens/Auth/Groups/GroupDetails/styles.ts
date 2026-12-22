@@ -1,6 +1,16 @@
-import { ViewStyle, TextStyle, ImageStyle, Platform } from "react-native";
-import { color, spacing, font, fontSize } from "@theme/index";
-import styleConfig from "@app/theme/styleConfig";
+import {
+  ViewStyle,
+  TextStyle,
+  ImageStyle,
+  Platform,
+} from "react-native";
+import {
+  color,
+  spacing,
+  font,
+  fontSize,
+} from "@app/Theme/index";
+import styleConfig from "@app/Theme/styleConfig";
 
 export const FULL: ViewStyle = { flex: 1, backgroundColor: color.secondary };
 export const HEADERTOP: ViewStyle = {
@@ -228,8 +238,6 @@ export const HeadMainStyle: ViewStyle = {
   alignItems: "center",
   justifyContent: "center",
   backgroundColor: color.secondary,
-  //paddingTop:Platform.OS === 'android' ? 0 : 20,
-  paddingTop: Platform.OS === "android" ? 0 : 25,
 };
 
 export const viewRightStyle: ViewStyle = {

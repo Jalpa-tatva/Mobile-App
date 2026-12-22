@@ -5,7 +5,7 @@ import {
   ImageStyle,
   StyleSheet,
 } from 'react-native';
-import { color, font, spacing, fontSize } from '@theme/index';
+import { color, font, spacing, fontSize } from '@app/Theme/index';
 
 export const FULL: ViewStyle = { flex: 1, backgroundColor: color.secondary };
 export const HEADERTOP: ViewStyle = {

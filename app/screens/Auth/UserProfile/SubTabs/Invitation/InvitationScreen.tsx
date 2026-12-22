@@ -14,15 +14,15 @@ import { Dialog } from "react-native-simple-dialogs";
 import I18n from "i18n-js";
 
 // import custom function & component
-import { Loader, EmptyView, LoadMore } from "@components/index";
+import { Loader, EmptyView, LoadMore } from "@app/Components/index";
 import {
   getInvitationList,
   friendsRequestManagement,
-} from "@app/services/api/profile";
+} from "@app/Services/Api/Profile";
 import { InvitationItem } from "./InvitationItem";
 
 // import custom styling & utils
-import { color, fontSize } from "@theme/index";
+import { color, fontSize } from "@app/Theme/index";
 import {
   FULL,
   BODY,
@@ -34,15 +34,15 @@ import {
   DialogTitle,
   style,
 } from "./Styles";
-import commonStyle from "@app/theme/commonStyle";
+import commonStyle from "@app/Theme/commonStyle";
 import moment from "moment";
-import ShowImage from "@app/components/FastImage/ShowImage";
-import { styles } from "@app/components/loader/styles";
-import { trackApiEvent } from "@app/utils/appReport/ActivityReport";
-import { PROFILE } from "@app/constants";
-import { points } from "@app/utils/appReport/ReportPoint";
-import { method } from "@app/services/api/Method";
-import { Entypo, FontAwesome } from "@app/utils/icons/VectorIcons";
+import ShowImage from "@app/Components/FastImage/ShowImage";
+import { styles } from "@app/Components/Loader/styles";
+import { trackApiEvent } from "@app/Utils/AppReport/ActivityReport";
+import { PROFILE } from "@app/Constants";
+import { points } from "@app/Utils/AppReport/ReportPoint";
+import { method } from "@app/Services/Api/Method";
+import { Entypo, FontAwesome } from "@app/Utils/Icons/VectorIcons";
 
 /**
  * InvitationScreen Props
@@ -70,7 +70,7 @@ export const InvitationScreen = (props: InviteProps) => {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [requestId, setRequestId] = useState("");
 
-  const [invitationList, setInvitationList] = useState([]);
+  const [invitationList, setInvitationList] = useState<InvitationProps[]>([]);
   const [userDetail, setUserDetail] = useState<{
     imageUrl: string;
     title: string;
@@ -151,7 +151,7 @@ export const InvitationScreen = (props: InviteProps) => {
             setInvitationList(
               page === 1
                 ? groupObjectList
-                : [...invitationList, ...groupObjectList]
+                : [...invitationList, ...groupObjectList],
             );
 
             setMoreLoader(false);
@@ -273,20 +273,28 @@ export const InvitationScreen = (props: InviteProps) => {
 
     return (
       <InvitationItem
-        category={item.category}
         imageUrl={item.imageUrl}
         title={item.title}
         location={location}
         description={item.description}
         date={date}
-        country={item.country}
         onPressRequestAccept={() => requestAccept(item)}
       />
     );
   };
 
   const onEndReached = () => {
-    endReach == false ? loadMorePage() : null;
+    if (!endReach) {
+      loadMorePage();
+    }
+  };
+
+  const onLoadMorePage = () => {
+    if (isMoreLoader) {
+      return <LoadMore animating={isMoreLoader} />;
+    }
+
+    return null;
   };
 
   return (
@@ -324,7 +332,7 @@ export const InvitationScreen = (props: InviteProps) => {
               url={userDetail?.imageUrl}
             />
             <View>
-              {userDetail?.title && (
+              {Boolean(userDetail?.title) && (
                 <Text
                   numberOfLines={1}
                   style={{ ...DialogTitle, ...style.detailSubCal }}
@@ -333,7 +341,7 @@ export const InvitationScreen = (props: InviteProps) => {
                 </Text>
               )}
               {/* <Text>{userDetail?.title}</Text> */}
-              {userDetail?.location && (
+              {Boolean(userDetail?.location) && (
                 <View style={{ ...style.locationBox }}>
                   <FontAwesome
                     name="map-marker"
@@ -341,7 +349,7 @@ export const InvitationScreen = (props: InviteProps) => {
                     color={color.palette.blackSecondary}
                   />
                   <Text numberOfLines={1} style={style.titleLocation}>
-                    {userDetail.location}
+                    {userDetail?.location}
                   </Text>
                 </View>
               )}
@@ -390,11 +398,7 @@ export const InvitationScreen = (props: InviteProps) => {
               onEndReachedThreshold={0.1}
               onEndReached={onEndReached}
               onMomentumScrollBegin={() => setEndReachedMomentum(false)}
-              ListFooterComponent={() => {
-                return isMoreLoader ? (
-                  <LoadMore animating={isMoreLoader} />
-                ) : null;
-              }}
+              ListFooterComponent={onLoadMorePage}
               refreshControl={
                 <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
               }

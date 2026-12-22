@@ -2,7 +2,7 @@ import I18n from "i18n-js";
 import React, { memo } from "react";
 import { View, Image, Text, TouchableOpacity } from "react-native";
 
-import { bleDevices } from "../../../../../../../assets/images";
+import { bleDevices } from "../../../../../../../Assets/images";
 
 import {
   RawContainerMainItem,
@@ -15,8 +15,6 @@ import {
 } from "./Style";
 
 export interface MonitoringProps {
-  id: number | string;
-  key: number | string;
   userName?: string;
   title?: string;
   value?: string;

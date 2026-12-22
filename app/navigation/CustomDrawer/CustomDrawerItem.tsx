@@ -6,22 +6,33 @@ import {
   TouchableOpacity,
   Animated,
 } from "react-native";
-import { color, font, fontSize } from "@theme/index";
-import Icons from "react-native-vector-icons/AntDesign";
-import FontAwesome from "react-native-vector-icons/FontAwesome";
+import {
+  color,
+  font,
+  fontSize,
+  horizontalScale,
+  isTablet,
+  verticalScale,
+} from "@app/Theme/index";
+import { AntDesign, FontAwesome } from "@app/Utils/Icons/VectorIcons";
 
 export interface CustomDrawerProps {
-  title?: string;
-  icon?: string;
-  selected?: boolean;
-  onPress?: () => void;
+  readonly title?: string;
+  readonly icon?: string;
+  readonly selected?: boolean;
+  readonly onPress?: () => void;
 }
 
-export function CustomDrawerItem(props: CustomDrawerProps) {
+export function CustomDrawerItem({
+  title,
+  icon,
+  selected,
+  onPress,
+}: CustomDrawerProps) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    if (props?.selected) {
+    if (selected) {
       Animated.spring(scaleAnim, {
         toValue: 1.1,
         friction: 3,
@@ -34,45 +45,39 @@ export function CustomDrawerItem(props: CustomDrawerProps) {
         }).start();
       });
     }
-  }, [props?.selected]);
+  }, [selected]);
 
   return (
     <TouchableOpacity
-      onPress={props.onPress}
+      onPress={onPress}
       activeOpacity={1}
       style={[
         styles.mainContainerStyle,
         {
-          backgroundColor: !props.selected
+          backgroundColor: !selected
             ? color.secondary
             : color.secondaryTransprent,
         },
       ]}
     >
-      <View style={[styles.sub1ContainerStyle]}>
-        <View
-          style={[
-            styles.titleStyle,
-            // {transform: [{scale: props.selected ? scaleAnim : 1}]},
-          ]}
-        >
-          {props?.title == "Profile" ? (
+      <View style={styles.sub1ContainerStyle}>
+        <View style={styles.titleStyle}>
+          {title === "Profile" ? (
             <FontAwesome
-              name={props.icon}
+              name={icon ?? ""}
               color={color.palette.white}
               size={fontSize(21)}
-              // style={{justifyContent: 'center'}}
             />
           ) : (
-            <Icons
-              name={props.icon}
+            <AntDesign
+              name={icon ?? ""}
               color={color.palette.white}
               size={fontSize(21)}
-              // style={{justifyContent: 'center'}}
             />
           )}
-          <Text numberOfLines={1} style={[styles.textStyle]}>
-            {props.title}
+
+          <Text numberOfLines={1} style={styles.textStyle}>
+            {title}
           </Text>
         </View>
       </View>
@@ -92,12 +97,12 @@ const styles = StyleSheet.create({
 
   sub1ContainerStyle: {
     width: "100%",
-    paddingHorizontal: "5%",
+    paddingHorizontal: horizontalScale(15),
     flexDirection: "row",
     alignSelf: "center",
     alignContent: "center",
     alignItems: "center",
-    paddingVertical: "5%",
+    paddingVertical: isTablet ? verticalScale(10) : verticalScale(15),
     borderBottomColor: color.linecolor,
   },
 

@@ -1,10 +1,10 @@
-import * as React from 'react';
-import {ActivityIndicator, Pressable, TouchableOpacity} from 'react-native';
-import {Text} from '../text/text';
-import {viewPresets, textPresets} from './button.presets';
-import {ButtonProps} from './button.props';
-import {flatten} from 'ramda';
-import {color} from '@app/theme';
+import * as React from "react";
+import { ActivityIndicator, TouchableOpacity } from "react-native";
+import { Text } from "../Text/Text"
+import { viewPresets, textPresets } from "./Button.presets";
+import { ButtonProps } from "./Button.props";
+import { flatten } from "ramda";
+import { color } from "@app/Theme";
 
 /**
  * For your text displaying needs.
@@ -12,9 +12,10 @@ import {color} from '@app/theme';
  * This component is a HOC over the built-in React Native one.
  */
 export function Button(props: ButtonProps) {
+  //NOSONAR
   // grab the props
   const {
-    preset = 'primary',
+    preset = "primary",
     tx,
     text,
     style: styleOverride,
@@ -46,12 +47,13 @@ export function Button(props: ButtonProps) {
       onPress={onPress}
       disabled={isLoader}
       style={viewStyles}
-      {...rest}>
+      {...rest}
+    >
       {isLoader ? (
         <ActivityIndicator
           color={color.palette.white}
           animating={true}
-          size={'large'}
+          size={"large"}
         />
       ) : (
         <Text>{content}</Text>

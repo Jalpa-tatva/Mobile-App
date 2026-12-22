@@ -13,7 +13,7 @@ import {
 } from "react-native";
 
 // import external libraries
-import moment, { Moment } from "moment";
+import moment from "moment";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import RNFetchBlob from "rn-fetch-blob";
 import RNFS from "react-native-fs";
@@ -32,24 +32,24 @@ import {
   Header,
   LoadMore,
   Button,
-  Input,
-} from "@components/index";
-import { getVaccineList, postHealthOverview } from "@app/services/api/groups";
+  InputHealth,
+} from "@app/Components/index";
+import { getVaccineList, postHealthOverview } from "@app/Services/Api/Groups";
 import {
   checkPermissionAbove33Version,
   checkPermissionBelow33Version,
-} from "@app/utils/Permissions/Permission";
-import useAppNavigation from "@app/navigation/navigation";
+} from "@app/Utils/Permissions/Permission";
+import useAppNavigation from "@app/Navigation/navigation";
 import {
   Entypo,
   FontAwesome,
   MaterialIcons,
-} from "@app/utils/icons/VectorIcons";
-import { getUserDetail, SafeOverlay } from "@app/constants";
+} from "@app/Utils/Icons/VectorIcons";
+import { SafeOverlay } from "@app/Constants";
 
 // import custom styling & utils
-import { color, font, fontSize } from "@theme/index";
-import commonStyle from "@app/theme/commonStyle";
+import { color, font, fontSize } from "@app/Theme/index";
+import commonStyle from "@app/Theme/commonStyle";
 import { FULL, HEADERTOP, BODY } from "./Style";
 import {
   overlay,
@@ -64,10 +64,10 @@ import {
   Style,
 } from "./vaccinestyle";
 import { HoStyles } from "./healthStyle";
-import { translate } from "@app/i18n";
+import { translate } from "@app/I18n";
 import { pick, types } from "@react-native-documents/picker";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
 
 /***
  * VideosProps
@@ -90,6 +90,24 @@ type RouteParam = {
     backgroundData: string;
   };
 };
+interface SingleFile {
+  uri: string;
+  name: string;
+  type: string;
+}
+interface ListFooterProps {
+  isMoreLoader: boolean;
+}
+
+const VaccineListFooter = ({
+  isMoreLoader,
+}: ListFooterProps): React.JSX.Element | null => {
+  if (!isMoreLoader) {
+    return null;
+  }
+
+  return <LoadMore animating={isMoreLoader} />;
+};
 /***
  * VaccineScreen
  */
@@ -101,7 +119,7 @@ export const VaccineScreen: React.FC = () => {
 
   const [videoList] = useState([0]);
   const [page, setPage] = useState(1);
-  const [isMoreLoader, setMoreLoader] = useState(false);
+  // const [isMoreLoader,  setMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
   const [endReach, setEndReach] = useState(false);
   const [refreshing] = useState(false);
@@ -111,11 +129,11 @@ export const VaccineScreen: React.FC = () => {
   const [request, setRequest] = useState("Select date");
   const [sdDate1Visible, setSdDate1Visible] = useState(false);
   const { enable, profile, backgroundData } = route.params;
-  const [vaccineInitial, setVaccineInitial] = useState([]);
-  const [singleFile, setSingleFile] = useState(null);
+  const [vaccineInitial, setVaccineInitial] = useState<any[]>([]);
+  const [singleFile, setSingleFile] = useState<SingleFile | null>(null);
   const [vaccineName, setVaccineName] = useState("");
   const [provider, setProvider] = useState("");
-  const [dateTimestamp, setDateTimeStamp] = useState<Moment | any>(null);
+  const [dateTimestamp, setDateTimestamp] = useState<any>(null);
   const [editVacc, setEditVacc] = useState(false);
   const [editId, setEditId] = useState("");
   const { groups } = content;
@@ -129,8 +147,7 @@ export const VaccineScreen: React.FC = () => {
     getData();
   }, []);
 
-  const getData = async () => {
-    // const loginData: any = await getUserDetail();
+  const getData = () => {
     setLoginDetail({
       email: login_detail?.email,
       password: login_detail?.password,
@@ -142,7 +159,7 @@ export const VaccineScreen: React.FC = () => {
       onRefresh();
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -154,21 +171,19 @@ export const VaccineScreen: React.FC = () => {
     navigation.goBack();
     return true;
   };
-
-  const saveEdit = (item) => {
-    if (enable) {
-      setSingleFile(null);
-      setDateTimeStamp(moment.unix(item?.date / 1000));
-      setEditId(item?.id);
-      setVaccineName(item?.vaccineName);
-      setProvider(item?.physician);
-      setRequest(moment.unix(item?.date / 1000).format("MMMM DD , YYYY"));
-      moment.unix(item?.date / 1000);
-      setShowOverlayPost(true);
-      setEditVacc(true);
-    } else {
-      return null;
+  const saveEdit = (item: any): void => {
+    if (!enable) {
+      return;
     }
+
+    setSingleFile(null);
+    setDateTimestamp(moment.unix(item?.date / 1000));
+    setEditId(item?.id);
+    setVaccineName(item?.vaccineName);
+    setProvider(item?.physician);
+    setRequest(moment.unix(item?.date / 1000).format("MMMM DD , YYYY"));
+    setShowOverlayPost(true);
+    setEditVacc(true);
   };
 
   const checkPermission = async (documentUrl, subject) => {
@@ -182,54 +197,56 @@ export const VaccineScreen: React.FC = () => {
             : await checkPermissionAbove33Version();
         if (granted) {
           // Start downloading
-          Download(documentUrl, subject);
+          await Download(documentUrl, subject);
           // Alert.alert(I18n.t('groupDetails.StoragePermissionGranted'));
         } else {
           // If permission denied then show alert
           Alert.alert("Error", I18n.t("groupDetails.StoragePermissionDenied"));
         }
-      } catch (err) {
-        // To handle permission related exception
-        console.log("++++" + err);
-        Alert.alert("Error", err);
+      } catch (err: unknown) {
+        const errorMessage =
+          err instanceof Error ? err.message : "Something went wrong";
+
+        Alert.alert("Error", errorMessage);
       }
     }
   };
 
-  const Download = async (documentUrl, subject) => {
-    let subjectName = subject;
-    subjectName = subjectName.replace(/\..*/, "");
+  const Download = async (
+    documentUrl: string,
+    subject: string,
+  ): Promise<void> => {
+    const subjectName = subject.replace(/\..*/, "");
+    const ext = getFileExtention(documentUrl)?.[0];
 
-    var url = documentUrl;
-    var ext: any = getFileExtention(url);
-    ext = "." + ext[0];
+    if (!ext) {
+      return;
+    }
 
-    const localFile = `${RNFS.DocumentDirectoryPath}/${subject}.${ext}`;
-    const options = {
-      fromUrl: url,
-      toFile: localFile,
-    };
+    const localFile = `${RNFS.DocumentDirectoryPath}/${subjectName}.${ext}`;
+
     setIsLoader(true);
-    RNFS.downloadFile(options)
-      .promise.then(() => FileViewer.open(localFile))
-      .then(() => {
-        setIsLoader(false);
-      })
-      .catch((error) => {
-        setIsLoader(false);
 
-        Snackbar.show({
-          text: error?.message,
-          duration: Snackbar.LENGTH_SHORT,
-        });
-      })
-      .catch((error) => {
-        setIsLoader(false);
-        console.log("error:", error);
+    try {
+      await RNFS.downloadFile({
+        fromUrl: documentUrl,
+        toFile: localFile,
+      }).promise;
+
+      await FileViewer.open(localFile);
+    } catch (error: any) {
+      Snackbar.show({
+        text: error?.message ?? "Unable to download file",
+        duration: Snackbar.LENGTH_SHORT,
       });
+
+      console.log("error:", error);
+    } finally {
+      setIsLoader(false);
+    }
   };
 
-  const downloadIos = async (documentUrl, subject) => {
+  const downloadIos = (documentUrl, subject) => {
     setIsLoader(true);
 
     let subjectName = subject;
@@ -254,15 +271,24 @@ export const VaccineScreen: React.FC = () => {
 
           RNFetchBlob.ios.openDocument(res.data);
         }
+      })
+      .catch((error) => {
+        setIsLoader(false);
+        console.log("error:", error);
       });
   };
 
-  const getFileExtention = (fileUrl) => {
-    // To get the file extension
-    return /[.]/.exec(fileUrl) ? /[^.]+$/.exec(fileUrl) : undefined;
+  const getFileExtention = (fileUrl: string): string[] | undefined => {
+    const lastDotIndex = fileUrl.lastIndexOf(".");
+
+    if (lastDotIndex === -1) {
+      return undefined;
+    }
+
+    return [fileUrl.substring(lastDotIndex + 1)];
   };
 
-  const callpostHovApi = async (data: any) => {
+  const callpostHovApi = (data: any) => {
     const formData = new FormData();
     formData.append("profile", profile);
     formData.append("medications", data.medications);
@@ -294,8 +320,6 @@ export const VaccineScreen: React.FC = () => {
     formData.append("proceduresDate4", data.spDate4);
     formData.append("procedures5", data.procedure5);
     formData.append("proceduresDate5", data.spDate5);
-
-    console.log("formdata:", formData);
 
     // setIsLoaderFrom(true);
 
@@ -352,7 +376,7 @@ export const VaccineScreen: React.FC = () => {
     const year = new Date().getFullYear();
     const currentDate = date + "/" + month + "/" + year;
     const ha1 = md5(
-      `${loginDetail?.email}:${Config.REALM}:${loginDetail?.password}`
+      `${loginDetail?.email}:${Config.REALM}:${loginDetail?.password}`,
     );
     const ha2 = md5(`POST:` + "/api/vaccine?format=json");
     const responseAuth = md5(ha1 + ":" + currentDate + ":" + ha2);
@@ -362,7 +386,7 @@ export const VaccineScreen: React.FC = () => {
       `${Config.BASE_URL}/api/vaccine?format=json`,
       {
         Accept: "application/json",
-        "X-Concursive-Key": Config.AUTH_KEY,
+        "X-Concursive-Key": Config.AUTH_KEY ?? "",
         "X-Concursive-Platform": "android",
         "Content-Type": "multipart/form-data",
         Authorization: `Digest username="${loginDetail?.email}", Config.REALM="${Config.REALM}", nonce="${currentDate}", uri="/api/vaccine?format=json", algorithm="MD5", response="${responseAuth}"`,
@@ -372,14 +396,14 @@ export const VaccineScreen: React.FC = () => {
           name: "document",
           filename: singleFile != null ? singleFile?.name : "",
           type: singleFile != null ? singleFile.type : "",
-          data: singleFile != null ? RNFetchBlob.wrap(uri) : "",
+          data: singleFile && uri ? RNFetchBlob.wrap(uri) : "",
         },
         { name: "profile", data: profile },
         { name: "vaccineName", data: vaccineName },
         { name: "physician", data: provider },
         { name: "date", data: (dateTimestamp.unix() * 1000).toString() },
         { name: "updateDocument", data: singleFile != null ? "true" : "false" },
-      ]
+      ],
     )
       .then((res) => {
         setIsLoader(false);
@@ -445,7 +469,7 @@ export const VaccineScreen: React.FC = () => {
     const currentDate = date + "/" + month + "/" + year;
 
     const ha1 = md5(
-      `${loginDetail?.email}:${Config.REALM}:${loginDetail?.password}`
+      `${loginDetail?.email}:${Config.REALM}:${loginDetail?.password}`,
     );
     const ha2 = md5(`POST:` + "/api/vaccine?format=json");
     const responseAuth = md5(ha1 + ":" + currentDate + ":" + ha2);
@@ -455,7 +479,7 @@ export const VaccineScreen: React.FC = () => {
       `${Config.BASE_URL}/api/vaccine?format=json`,
       {
         Accept: "application/json",
-        "X-Concursive-Key": Config.AUTH_KEY,
+        "X-Concursive-Key": Config.AUTH_KEY ?? "",
         "X-Concursive-Platform": "android",
         "Content-Type": "multipart/form-data",
         Authorization: `Digest username="${loginDetail?.email}", Config.REALM="${Config.REALM}", nonce="${currentDate}", uri="/api/vaccine?format=json", algorithm="MD5", response="${responseAuth}"`,
@@ -471,10 +495,10 @@ export const VaccineScreen: React.FC = () => {
           name: "document",
           filename: singleFile != null ? singleFile?.name : "",
           type: singleFile != null ? singleFile.type : "",
-          data: singleFile != null ? RNFetchBlob.wrap(uri) : "",
+          data: singleFile && uri ? RNFetchBlob.wrap(uri) : "",
         },
         { name: "updateDocument", data: singleFile != null ? "true" : "false" },
-      ]
+      ],
     )
       .then((res) => {
         setIsLoader(false);
@@ -535,10 +559,10 @@ export const VaccineScreen: React.FC = () => {
   const handleSdDate1Confirm = (date: moment.MomentInput) => {
     sdDate1 = moment(date).format("MMMM DD , yyyy");
     setRequest(sdDate1);
-    setDateTimeStamp(moment(date));
+    setDateTimestamp(moment(date));
     console.log(sdDate1);
     Keyboard.dismiss();
-    setDateTimeStamp(moment(date));
+    setDateTimestamp(moment(date));
     hideSdDate1Picker();
   };
 
@@ -556,7 +580,7 @@ export const VaccineScreen: React.FC = () => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             setTotalRecords(res.data[0].status.total);
-            const cleanedArray = [];
+            const cleanedArray: any = [];
             res.data[0].objectList.forEach((val) => {
               cleanedArray.push(val);
             });
@@ -573,6 +597,7 @@ export const VaccineScreen: React.FC = () => {
         }
       })
       .catch((err) => {
+        console.log("err", err);
         setIsLoader(false);
         Snackbar.show({
           text: I18n.t("EmptyView.somethingWentWrong"),
@@ -585,43 +610,40 @@ export const VaccineScreen: React.FC = () => {
   };
   const loadMoreData = (page: number) => {
     console.log("Page", page);
-    setMoreLoader(true);
+    // setMoreLoader(true);
     setEndReach(false);
+
     getVaccineList(profile, page)
       .then((res) => {
         console.log("res2", JSON.stringify(res));
 
-        if (res.data && res.data.length > 0) {
-          if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            const cleanedArray = [];
-            res.data[0].objectList.forEach((val) => {
-              // cleanedArray.push(val);
+        if (res.data?.length > 0) {
+          const objectList = res.data[0].objectList;
 
+          if (objectList?.length > 0) {
+            const cleanedArray: any[] = [];
+
+            objectList.forEach((val: any) => {
               cleanedArray.push(val);
             });
 
-            //setGroupList(cleanedArray);
-
             setVaccineInitial(
-              page === 1 ? cleanedArray : [...vaccineInitial, ...cleanedArray]
+              page === 1 ? cleanedArray : [...vaccineInitial, ...cleanedArray],
             );
 
-            // let groupObjectList = res.data[0].objectList;
-            // setGroupList(
-            //   page === 1 ? groupObjectList : [...groupList, ...groupObjectList],
-            // );
-            setMoreLoader(false);
+            // setMoreLoader(false);
           } else {
-            setMoreLoader(false);
+            // setMoreLoader(false);
             setEndReach(true);
           }
         } else {
-          setMoreLoader(false);
+          // setMoreLoader(false);
           setEndReach(true);
         }
       })
-      .catch((err) => {
-        setIsLoader(false);
+      .catch((err: unknown) => {
+        console.log("err", err);
+        // setMoreLoader(false);
       });
   };
 
@@ -629,7 +651,7 @@ export const VaccineScreen: React.FC = () => {
     if (!endReachedMomentum && totalRecords > vaccineInitial.length) {
       const pageData = page + 1;
       setPage(pageData);
-      setMoreLoader(true);
+      // setMoreLoader(true);
       setEndReach(false);
       loadMoreData(pageData);
       setEndReachedMomentum(true);
@@ -641,14 +663,14 @@ export const VaccineScreen: React.FC = () => {
     setTotalRecords(0);
     setVaccineInitial([]);
     setEndReach(false);
-    setMoreLoader(false);
+    // setMoreLoader(false);
     setEndReachedMomentum(false);
     getVaccineDataInitial();
   };
 
   const selectFiles = async () => {
     try {
-      const result = await pick({
+      const result: any = await pick({
         type: [types.allFiles],
         allowMultiSelection: false,
       });
@@ -657,7 +679,7 @@ export const VaccineScreen: React.FC = () => {
       if (result && result.length > 0) {
         setSingleFile(result[0]);
       }
-    } catch (err) {
+    } catch (err: any) {
       setSingleFile(null);
 
       if (err?.code === "DOCUMENT_PICKER_CANCELED") {
@@ -840,6 +862,32 @@ export const VaccineScreen: React.FC = () => {
     setShowOverlayPost(true);
   };
 
+  const handleSaveVaccine = (): void => {
+    const isInvalid =
+      vaccineName === "" ||
+      dateTimestamp === "" ||
+      sdDate1 === "Select date" ||
+      provider === "";
+
+    if (isInvalid) {
+      Snackbar.show({
+        text: "Fields cannot be empty",
+        duration: Snackbar.LENGTH_LONG,
+        backgroundColor: color.palette.red,
+        textColor: color.palette.white,
+        numberOfLines: 5,
+      });
+      return;
+    }
+
+    if (editVacc) {
+      updateVaccineData();
+      return;
+    }
+
+    postVaccineData();
+  };
+
   return (
     <View testID="VideosScreen" style={FULL}>
       <View style={HEADERTOP}>
@@ -870,13 +918,9 @@ export const VaccineScreen: React.FC = () => {
             style={commonStyle.flatRadiousStyle}
             keyExtractor={(item) => item.id}
             onEndReachedThreshold={0.1}
-            onEndReached={() => (endReach == false ? loadMorePage() : null)}
+            onEndReached={() => (!endReach ? loadMorePage() : null)}
             onMomentumScrollBegin={() => setEndReachedMomentum(false)}
-            ListFooterComponent={() => {
-              return isMoreLoader ? (
-                <LoadMore animating={isMoreLoader} />
-              ) : null;
-            }}
+            ListFooterComponent={VaccineListFooter}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
@@ -923,19 +967,14 @@ export const VaccineScreen: React.FC = () => {
                     onConfirm={handleSdDate1Confirm}
                     onCancel={hideSdDate1Picker}
                   />
-                  <Input
+                  <InputHealth
                     // editable={editMode}
                     label={"Name Of Vaccine/s"}
                     value={vaccineName}
                     onChangeText={(text) => {
                       setVaccineName(text);
                     }}
-                    // onBlur={handleBlur('other')}
-                    // validation={() => {
-                    //   setFieldTouched('other');
-                    // }}
                     style={HoStyles.inputFull}
-                    // error={touched.other && errors.other}
                     ref={vaccNameRef}
                     onSubmitEditing={() => {
                       providerRef.current.focus();
@@ -946,19 +985,13 @@ export const VaccineScreen: React.FC = () => {
                   />
 
                   <View style={Style.directionRow}>
-                    <Input
-                      //   editable={editMode}
+                    <InputHealth
                       label={"Physician / Provider"}
                       style={HoStyles.inputNew}
                       value={provider}
                       onChangeText={(text) => {
                         setProvider(text);
                       }}
-                      //   onBlur={handleBlur('diagnosis1')}
-                      //   validation={() => {
-                      //     setFieldTouched('diagnosis1');
-                      //   }}
-                      //   error={touched.diagnosis1 && errors.diagnosis1}
                       ref={providerRef}
                       onSubmitEditing={() => {
                         Keyboard.dismiss();
@@ -969,7 +1002,6 @@ export const VaccineScreen: React.FC = () => {
                     />
 
                     <TouchableOpacity
-                      //   disabled={!editMode}
                       onPress={() => setSdDate1Visible(!sdDate1Visible)}
                       style={Style.fullFlex}
                     >
@@ -1038,22 +1070,7 @@ export const VaccineScreen: React.FC = () => {
                 disabled={isLoader}
                 style={loginButtonContainer}
                 textStyle={BottonTitle}
-                onPress={() => {
-                  vaccineName == "" ||
-                  dateTimestamp == "" ||
-                  sdDate1 == "Select date" ||
-                  provider == ""
-                    ? Snackbar.show({
-                        text: "Fields can not be empty",
-                        duration: Snackbar.LENGTH_LONG,
-                        backgroundColor: color.palette.red,
-                        textColor: color.palette.white,
-                        numberOfLines: 5,
-                      })
-                    : editVacc
-                    ? updateVaccineData()
-                    : postVaccineData();
-                }}
+                onPress={handleSaveVaccine}
               />
 
               <TouchableOpacity

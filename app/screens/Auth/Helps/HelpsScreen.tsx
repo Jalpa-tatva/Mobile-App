@@ -1,22 +1,25 @@
 import React, { useState, useEffect } from "react";
-import { BackHandler, View, Linking } from "react-native";
+import { BackHandler, View } from "react-native";
 
 // import external libraries
 import I18n from "i18n-js";
 import Snackbar from "react-native-snackbar";
 
 // import custom function
-import { EmptyView, Header, WebViews, Loader } from "@components/index";
-import { getHelp } from "@services/api/profile";
+import { EmptyView, Header, WebViews, Loader } from "@app/Components/index";
+import { getHelp } from "@app/Services/Api/Profile";
 
 // import custom styling & utils
 import { Full, HeaderTop, Body } from "./styles";
-import { color } from "@app/theme";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
-import useAppNavigation from "@app/navigation/navigation";
-import { matcher } from "@app/constants";
+import { color } from "@app/Theme";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
+import useAppNavigation from "@app/Navigation/navigation";
+import { matcher } from "@app/Constants";
 
+function isUrl(string) {
+  return matcher.test(string);
+}
 /**
  * HelpsScreen component
  */
@@ -24,7 +27,7 @@ export const HelpsScreen: React.FC = () => {
   const navigation = useAppNavigation();
   const [aboutContent, setAboutContent] = useState("");
   const [type] = useState("html");
-  const [isLoader, setIsloader] = useState(false);
+  const [isLoader, setIsLoader] = useState(false);
   const { groups } = content;
   const { drawer_status } = useRedux([groups.drawerStatus]);
 
@@ -32,16 +35,11 @@ export const HelpsScreen: React.FC = () => {
     siteService();
   }, []);
 
-  function isUrl(string) {
-    return matcher.test(string);
-  }
-
   const siteService = () => {
     setAboutContent("");
-    setIsloader(true);
+    setIsLoader(true);
     getHelp()
       .then((res) => {
-        console.log("help screen", res.data);
         if (res?.data && res?.data?.length > 0) {
           if (
             res?.data[0]?.objectList &&
@@ -49,16 +47,16 @@ export const HelpsScreen: React.FC = () => {
           ) {
             setAboutContent(res?.data[0]?.objectList[0]?.html);
             isUrl(res?.data[0]?.objectList[0]?.html);
-            setIsloader(false);
+            setIsLoader(false);
           } else {
-            setIsloader(false);
+            setIsLoader(false);
             setAboutContent("");
           }
         }
       })
       .catch((err) => {
         console.log("err==", err);
-        setIsloader(false);
+        setIsLoader(false);
         setAboutContent("");
         Snackbar.show({
           text: I18n.t("EmptyView.somethingWentWrong"),
@@ -74,7 +72,7 @@ export const HelpsScreen: React.FC = () => {
     const focus = navigation.addListener("focus", () => {
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -108,27 +106,7 @@ export const HelpsScreen: React.FC = () => {
             onPressRefresh={() => siteService()}
           />
         ) : (
-          <WebViews
-            type={type}
-            source={aboutContent}
-            onStartLoading={(request) => {
-              if (type == "uri") {
-                if (request?.url !== aboutContent) {
-                  Linking.openURL(request.url);
-                  return false;
-                }
-              }
-
-              if (type == "html") {
-                if (request?.url !== "about:blank") {
-                  Linking.openURL(request.url);
-                  return false;
-                }
-              }
-
-              return true;
-            }}
-          />
+          <WebViews type={type} source={aboutContent} />
         )}
       </View>
     </View>

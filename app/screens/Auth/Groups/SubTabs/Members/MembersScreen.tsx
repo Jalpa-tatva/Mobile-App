@@ -22,22 +22,22 @@ import Snackbar from "react-native-snackbar";
 import I18n from "i18n-js";
 
 // import custom function & Component
-import { Loader, EmptyView } from "@components/index";
-import { memberDetail } from "@app/redux/reducer/MemberReducer";
+import { Loader, EmptyView } from "@app/Components/index";
+import { memberDetail } from "@app/Redux/Reducer/MemberReducer";
 import {
   getMyMemberList,
   groupProfileManagement,
   groupProfileChangeRole,
   sendGroupInvitation,
-} from "@app/services/api/groups";
+} from "@app/Services/Api/Groups";
 import { MemberItem } from "./MemberItem";
-import { useRedux } from "@app/redux/hooks";
-import { SafeRBSheet } from "@app/constants";
+import { useRedux } from "@app/Redux/hooks";
+import { SafeRBSheet } from "@app/Constants";
 
 // import custom styling & utils
-import { color } from "@theme/index";
-import commonStyle from "@app/theme/commonStyle";
-import { content } from "@app/utils/string";
+import { color, fontSize } from "@app/Theme/index";
+import commonStyle from "@app/Theme/commonStyle";
+import { content } from "@app/Utils/String";
 import {
   FULL,
   SheetWrapper,
@@ -60,9 +60,9 @@ import {
   Entypo,
   FontAwesome,
   MaterialCommunityIcons,
-} from "@app/utils/icons/VectorIcons";
+} from "@app/Utils/Icons/VectorIcons";
 
-let inviteArray = [];
+let inviteArray: any = [];
 
 /**
  * MembersProps
@@ -89,7 +89,6 @@ export interface MembersProps {
 }
 
 let roleType = "";
-let commonArray = [];
 
 /**
  * MembersScreen
@@ -141,13 +140,11 @@ export const MembersScreen: React.FC<any> = () => {
   useEffect(() => {
     const unsubscribeBlur = navigation.addListener("blur", () => {
       inviteArray = [];
-      commonArray = [];
     });
 
     const unsubscribeFocus = navigation.addListener("focus", () => {
-      commonArray = [];
       inviteArray = [];
-      memberListService();
+      void memberListService();
     });
 
     return () => {
@@ -192,8 +189,9 @@ export const MembersScreen: React.FC<any> = () => {
   };
 
   const checkLoginUser = useCallback(() => {
-    const owner = memberList.find(
-      (object) => object.uniqueId === userUniqueId && object.isOwner === "true"
+    const owner = memberList.some(
+      (object: { uniqueId: string; isOwner: string }) =>
+        object.uniqueId === userUniqueId && object.isOwner === "true",
     );
 
     if (owner) {
@@ -222,7 +220,7 @@ export const MembersScreen: React.FC<any> = () => {
       refRBSheetPending.current?.open();
       inviteArray.push({ uniqueId });
     },
-    []
+    [],
   );
   const memoizedMemberList = useMemo(() => memberList, [memberList]);
 
@@ -252,16 +250,16 @@ export const MembersScreen: React.FC<any> = () => {
   };
 
   const onRefresh = () => {
-    refRBSheet.current.close();
-    refRBSheetPending.current.close();
-    refRBSheetChange.current.close();
+    refRBSheet.current?.close();
+    refRBSheetPending.current?.close();
+    refRBSheetChange.current?.close();
     setMemberList([]);
-    memberListService();
+    void memberListService();
   };
 
   const onCheckAccess = () => {
     setTimeout(() => {
-      refRBSheetChange.current.open();
+      refRBSheetChange.current?.open();
     }, 1000);
   };
 
@@ -320,10 +318,6 @@ export const MembersScreen: React.FC<any> = () => {
     groupProfileManagement(requestId, action)
       .then((res) => {
         setIsLoader(false);
-        const updateArray = memberList.filter(
-          (member) => member.uniqueId != inviteArray[0].uniqueId
-        );
-        // dispatches(memberDetail(updateArray));
 
         setDialogVisible(false);
         if (res.data && res.data.length > 0) {
@@ -445,7 +439,7 @@ export const MembersScreen: React.FC<any> = () => {
               name="circle-with-cross"
               size={25}
               onPress={() => {
-                refRBSheetPending.current.close();
+                refRBSheetPending.current?.close();
               }}
               color={color.palette.blackSecondary}
             />
@@ -472,7 +466,7 @@ export const MembersScreen: React.FC<any> = () => {
               style={WrapperContainer}
               onPress={() => {
                 //refRBSheetChange.current.open();
-                refRBSheetPending.current.close();
+                refRBSheetPending.current?.close();
                 groupProfileInvitationService();
               }}
             >
@@ -489,7 +483,7 @@ export const MembersScreen: React.FC<any> = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => refRBSheetPending.current.close()}
+              onPress={() => refRBSheetPending.current?.close()}
               style={OverLayButtonContainerCencel}
             >
               <Text style={OverLayButtonText}>
@@ -512,9 +506,9 @@ export const MembersScreen: React.FC<any> = () => {
           <View style={commonStyle.subSheetContainer}>
             <Entypo
               name="circle-with-cross"
-              size={25}
+              size={fontSize(20)}
               onPress={() => {
-                refRBSheet.current.close();
+                refRBSheet.current?.close();
               }}
               color={color.palette.blackSecondary}
             />
@@ -527,7 +521,7 @@ export const MembersScreen: React.FC<any> = () => {
             >
               <MaterialCommunityIcons
                 name="account-remove"
-                size={25}
+                size={fontSize(18)}
                 color={color.palette.white}
                 style={Style.padLeftCommon}
               />
@@ -541,13 +535,13 @@ export const MembersScreen: React.FC<any> = () => {
               style={WrapperContainer}
               onPress={() => {
                 //refRBSheetChange.current.open();
-                refRBSheet.current.close();
+                refRBSheet.current?.close();
                 onCheckAccess();
               }}
             >
               <MaterialCommunityIcons
                 name="shield-key"
-                size={25}
+                size={fontSize(18)}
                 color={color.palette.white}
                 style={Style.padLeftCommon}
               />
@@ -558,7 +552,7 @@ export const MembersScreen: React.FC<any> = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => refRBSheet.current.close()}
+              onPress={() => refRBSheet.current?.close()}
               style={OverLayButtonContainerCencel}
             >
               <Text style={OverLayButtonText}>
@@ -583,7 +577,7 @@ export const MembersScreen: React.FC<any> = () => {
               name="circle-with-cross"
               size={25}
               onPress={() => {
-                refRBSheetChange.current.close();
+                refRBSheetChange.current?.close();
               }}
               color={color.palette.black}
             />
@@ -598,7 +592,7 @@ export const MembersScreen: React.FC<any> = () => {
             />
 
             <TouchableOpacity
-              onPress={() => refRBSheetChange.current.close()}
+              onPress={() => refRBSheetChange.current?.close()}
               style={OverLayButtonContainerCencel}
             >
               <Text style={OverLayButtonText}>
@@ -667,7 +661,7 @@ export const MembersScreen: React.FC<any> = () => {
             onPressRefresh={() => console.log("Refresh")}
           />
         ) : (
-          <FlatList
+          <FlatList<MembersProps>
             data={memberList}
             renderItem={({ item }) => renderRaw(item)}
             showsVerticalScrollIndicator={false}

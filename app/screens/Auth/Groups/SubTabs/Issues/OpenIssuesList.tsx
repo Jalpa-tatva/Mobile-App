@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, FlatList, RefreshControl } from "react-native";
+import { View, FlatList, RefreshControl, ListRenderItem } from "react-native";
 
 // External libraries
 import Snackbar from "react-native-snackbar";
@@ -7,17 +7,17 @@ import I18n from "i18n-js";
 import { useNavigation } from "@react-navigation/native";
 
 // Components & Context
-import { Loader, EmptyView, LoadMore } from "@components/index";
-import { getOpenIssueList } from "@app/services/api/groups";
-import { GROUP_DETAILS, MODULES } from "@app/constants";
-import { useRedux } from "@app/redux/hooks";
+import { Loader, EmptyView, LoadMore } from "@app/Components/index";
+import { getOpenIssueList } from "@app/Services/Api/Groups";
+import { GROUP_DETAILS, MODULES } from "@app/Constants";
+import { useRedux } from "@app/Redux/hooks";
 import { IssuesListItem } from "./IssuesListItem";
 
 // Services, styles & Utils
 import { FULL, BODY, SUB_BODY } from "./Style";
-import commonStyle from "@app/theme/commonStyle";
-import { color } from "@theme/index";
-import { content } from "@app/utils/string";
+import commonStyle from "@app/Theme/commonStyle";
+import { color } from "@app/Theme/index";
+import { content } from "@app/Utils/String";
 
 /**
  *  OpenIssuesListProps
@@ -32,7 +32,16 @@ export interface OpenIssuesListProps {
   assignedTo: string;
   onPress: Function;
 }
-
+interface Issue {
+  id: string;
+  status: string;
+  createdBy: string;
+  problem: string;
+  severity: string;
+  createdByImageUrl: string;
+  enteredText: string;
+  assignedTo: string;
+}
 /**
  *  OpenIssuesList
  */
@@ -44,7 +53,7 @@ export const OpenIssuesList: React.FC<{
   const { group_detail } = useRedux([groups.groupsDetail]);
   const { uniqueId } = group_detail;
   const navigation = useNavigation<any>();
-  const [issueList, setIssueList] = useState([]);
+  const [issueList, setIssueList] = useState<Issue[]>([]);
   const [page, setPage] = useState(1);
   const [isMoreLoader, setMoreLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
@@ -105,7 +114,7 @@ export const OpenIssuesList: React.FC<{
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             let groupObjectList = res.data[0].objectList;
             setIssueList(
-              page === 1 ? groupObjectList : [...issueList, ...groupObjectList]
+              page === 1 ? groupObjectList : [...issueList, ...groupObjectList],
             );
             setMoreLoader(false);
           } else {
@@ -150,23 +159,29 @@ export const OpenIssuesList: React.FC<{
         type: GROUP_DETAILS.OpenIssue,
       });
     },
-    [navigation]
+    [navigation],
   );
 
-  const renderRaw = (item: OpenIssuesListProps) => {
-    return (
-      <IssuesListItem
-        status={item.status}
-        createdByImageUrl={item.createdByImageUrl}
-        problem={item.problem}
-        severity={item.severity}
-        createdBy={item.createdBy}
-        enteredText={item.enteredText}
-        assignedTo={item.assignedTo}
-        onPress={() => navigateToScreen(item)}
-      />
-    );
-  };
+  const renderItem: ListRenderItem<Issue> = ({ item }) => (
+    <IssuesListItem
+      status={item.status}
+      createdByImageUrl={item.createdByImageUrl}
+      problem={item.problem}
+      severity={item.severity}
+      createdBy={item.createdBy}
+      enteredText={item.enteredText}
+      assignedTo={item.assignedTo}
+      onPress={() => navigateToScreen(item)}
+    />
+  );
+
+  const renderFooter = useCallback((): React.ReactElement | null => {
+    if (!isMoreLoader) {
+      return null;
+    }
+
+    return <LoadMore animating={isMoreLoader} />;
+  }, [isMoreLoader]);
 
   return (
     <View testID="OpenIssuesList" style={FULL}>
@@ -178,21 +193,17 @@ export const OpenIssuesList: React.FC<{
             onPressRefresh={() => onRefresh()}
           />
         ) : (
-          <FlatList
+          <FlatList<Issue>
             data={issueList}
-            renderItem={({ item }) => renderRaw(item)}
+            renderItem={renderItem}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={commonStyle.flatBottomSpace}
             style={commonStyle.flatRadiousStyle}
             keyExtractor={(item) => item.id}
             onEndReachedThreshold={0.1}
-            onEndReached={() => (endReach == false ? loadMorePage() : null)}
+            onEndReached={() => (!endReach ? loadMorePage() : null)}
             onMomentumScrollBegin={() => setEndReachedMomentum(false)}
-            ListFooterComponent={() => {
-              return isMoreLoader ? (
-                <LoadMore animating={isMoreLoader} />
-              ) : null;
-            }}
+            ListFooterComponent={renderFooter}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }

@@ -1,11 +1,11 @@
-import {color, font, fontSize} from '@app/theme';
+import {color, font, fontSize} from '@app/Theme';
 import {StyleSheet} from 'react-native';
 
 export const Style = StyleSheet.create({
   labelStyle: {
     fontFamily: font.Poppins_Bold,
     color: color.palette.blackSecondary,
-    fontSize: fontSize(18),
+    fontSize: fontSize(15),
     textAlign: 'center',
   },
   spaceBottom: {marginBottom: 10},

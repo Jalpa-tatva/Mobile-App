@@ -1,5 +1,5 @@
 import {ViewStyle, TextStyle} from 'react-native';
-import {color, spacing} from '@theme/index';
+import {color, spacing} from '@app/Theme/index';
 
 /**
  * All text will start off looking like this.

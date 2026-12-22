@@ -1,42 +1,44 @@
-import React from 'react';
-import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
-import {color, font, fontSize} from '@theme/index';
-import moment from 'moment';
-import {translate} from '@app/i18n';
-import {MaterialIcons} from '@app/utils/icons/VectorIcons';
+import React from "react";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { color, font, fontSize } from "@app/Theme/index";
+import moment from "moment";
+import { translate } from "@app/I18n";
+import { MaterialIcons } from "@app/Utils/Icons/VectorIcons";
 
 export interface CalandersProps {
-  title?: string;
-  location?: string;
-  startDate?: string;
-  endDate?: string;
-  userName?: string;
-  startDateText?: string;
-  index?: string;
-  onPress?: Function;
+  readonly title?: string;
+  readonly location?: string;
+  readonly startDate?: any;
+  readonly endDate?: any;
+  readonly userName?: string | boolean;
+  // readonly startDateText?: string;
+  // readonly index?: string;
+  readonly onPress: Function;
 }
 
 export function CalanderItem(props: CalandersProps) {
-  const startTime = moment(props?.startDate, 'MMM DD, YYYY, hh:mm a').format(
-    'hh:mm A',
+  const startTime = moment(props?.startDate, "MMM DD, YYYY, hh:mm a").format(
+    "hh:mm A",
   );
-  const endTime = moment(props?.endDate, 'MMM DD, YYYY, hh:mm a').format(
-    'hh:mm A',
+  const endTime = moment(props?.endDate, "MMM DD, YYYY, hh:mm a").format(
+    "hh:mm A",
   );
-  const endUpdate = moment(props?.endDate, 'MMM DD, YYYY, hh:mm a').format(
-    'ddd DD, MMMM YYYY, hh:mm a',
+  const endUpdate = moment(props?.endDate, "MMM DD, YYYY, hh:mm a").format(
+    "ddd DD, MMMM YYYY, hh:mm a",
   );
-  const extention = moment(props?.endDate, 'MMM DD, YYYY, hh:mm a').format('A');
+  const extention = moment(props?.endDate, "MMM DD, YYYY, hh:mm a").format("A");
 
   return (
     <TouchableOpacity
       style={styles.container}
       activeOpacity={1}
-      onPress={() => props.onPress()}>
+      onPress={() => props.onPress()}
+    >
       <View style={styles.eventTime}>
         <Text
           numberOfLines={1}
-          style={{...styles.timeLbl, ...styles.startTime}}>
+          style={{ ...styles.timeLbl, ...styles.startTime }}
+        >
           {startTime}
         </Text>
 
@@ -51,7 +53,7 @@ export function CalanderItem(props: CalandersProps) {
             styles.hightLight,
             {
               backgroundColor:
-                extention == 'PM' ? color.pmColor : color.amColor,
+                extention == "PM" ? color.pmColor : color.amColor,
             },
           ]}
         />
@@ -64,10 +66,11 @@ export function CalanderItem(props: CalandersProps) {
             <View style={styles.midView}>
               <Text
                 numberOfLines={1}
-                style={styles.userName}>{`End : ${endUpdate}`}</Text>
+                style={styles.userName}
+              >{`End : ${endUpdate}`}</Text>
             </View>
           )}
-          {props?.location != '' && (
+          {props?.location != "" && (
             <View style={styles.locatioView}>
               <MaterialIcons
                 name="location-on"
@@ -85,11 +88,12 @@ export function CalanderItem(props: CalandersProps) {
                 styles.userWrapper,
                 {
                   borderColor:
-                    extention == 'PM' ? color.pmColor : color.amColor,
+                    extention == "PM" ? color.pmColor : color.amColor,
                 },
-              ]}>
+              ]}
+            >
               <Text numberOfLines={1} style={styles.user}>
-                {`${translate('TabTitle.By')}${props.userName}`}
+                {`${translate("TabTitle.By")}${props.userName}`}
               </Text>
             </View>
           )}
@@ -101,8 +105,8 @@ export function CalanderItem(props: CalandersProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    flexDirection: 'row',
-    backgroundColor: '#fefefe',
+    flexDirection: "row",
+    backgroundColor: "#fefefe",
     marginBottom: fontSize(5),
   },
   timeLbl: {
@@ -111,9 +115,9 @@ const styles = StyleSheet.create({
     color: color.palette.darkGray,
   },
   eventTime: {
-    justifyContent: 'center',
+    justifyContent: "center",
     width: fontSize(65),
-    alignItems: 'center',
+    alignItems: "center",
   },
 
   startTime: {
@@ -122,9 +126,9 @@ const styles = StyleSheet.create({
   },
   subContainer: {
     flex: 1,
-    flexDirection: 'row',
+    flexDirection: "row",
     backgroundColor: color.white,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 1,
@@ -141,7 +145,7 @@ const styles = StyleSheet.create({
   hightLight: {
     width: fontSize(8),
     borderRadius: fontSize(15),
-    backgroundColor: '#52cce6',
+    backgroundColor: "#52cce6",
     marginRight: fontSize(10),
   },
   content: {
@@ -161,8 +165,8 @@ const styles = StyleSheet.create({
     color: color.palette.blackSecondary,
   },
   locatioView: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     left: fontSize(-4),
     marginRight: fontSize(20),
   },
@@ -173,7 +177,7 @@ const styles = StyleSheet.create({
   },
   userWrapper: {
     borderWidth: fontSize(0.5),
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     borderColor: color.amColor,
     paddingVertical: fontSize(1),
     paddingHorizontal: fontSize(5),

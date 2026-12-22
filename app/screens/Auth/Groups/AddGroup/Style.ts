@@ -1,5 +1,5 @@
-import { ViewStyle, TextStyle, Platform, StyleSheet } from "react-native";
-import { color, font, fontSize } from "@theme/index";
+import { ViewStyle, TextStyle, StyleSheet, Platform } from "react-native";
+import { color, font, fontSize} from "@app/Theme/index";
 
 export const FULL: ViewStyle = { flex: 1, backgroundColor: color.secondary };
 export const HEADERTOP: ViewStyle = {
@@ -23,7 +23,6 @@ export const COUNTRY_BODY: ViewStyle = {
   alignItems: "center",
   backgroundColor: color.searchBoxGrey,
   borderWidth: 1,
-  // borderColor: '#bdbdbd',
   borderColor: color.searchBg,
   borderRadius: 4,
   marginBottom: 3,

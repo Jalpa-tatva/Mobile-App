@@ -12,27 +12,27 @@ import {
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 // import custom function
-import { PROFILE } from "@app/constants";
+import { PROFILE } from "@app/Constants";
 import { HeaderItem } from "../HeaderItem";
-import { assets } from "../../../../../assets/images";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import { assets } from "../../../../../Assets/images";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 import { Tabs } from "./CustomHeader";
 import {
   getConnectionList,
   getFollowingList,
   getInvitationList,
-} from "@app/services/api/profile";
-import { useRedux } from "@app/redux/hooks";
+} from "@app/Services/Api/Profile";
+import { useRedux } from "@app/Redux/hooks";
 
 // import custom styling & utils
-import { color, fontSize } from "@app/theme";
+import { color, fontSize, isTablet } from "@app/Theme";
 import { styles } from "./style";
-import { content } from "@app/utils/string";
+import { content } from "@app/Utils/String";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
-import { PROFILE_SCREEN_MAP } from "@app/utils/NavigationConfigJson";
-import { translate } from "@app/i18n";
+import { translate } from "@app/I18n";
+import { PROFILE_SCREEN_MAP } from "@app/Utils/NavigationConfigJson";
 
-const HEADER_HEIGHT = 250;
+const HEADER_HEIGHT = 150;
 
 /**
  *  Header Components
@@ -47,7 +47,9 @@ const Header = ({ navigation, userDetail }) => {
       <View style={styles.header}>
         <View style={styles.profileWrapper}>
           <ShowImage
-            source={assets.profileBackground}
+            source={
+              isTablet ? assets.profileBackgroundTab : assets.profileBackground
+            }
             imageStyle={styles.profileBackImg}
             resizeMode="cover"
           />
@@ -138,36 +140,35 @@ const Profile: React.FC = () => {
       groups.loginDetail,
       groups.profileDetail,
       groups.dynamicTab,
-    ]
+    ],
   );
   const profile_tabs =
     dynamic_tab?.profile_tab?.filter((tab) => tab.enable) || [];
-  console.log("name of the login user", login_detail);
 
-  const [tab, setTab] = useState(profile_tabs[0]?.name);
+  // const [tab, setTab] = useState(profile_tabs[0]?.name);
   const [loginDetail, setLoginDetail] = useState({ email: "", password: "" });
   const userName = login_detail.user_name;
   const location = `${profile_detail?.city} ${profile_detail?.country}`;
 
   useEffect(() => {
     getUserData();
-    followinglistApiCall();
+     followinglistApiCall();
   }, []);
 
   useFocusEffect(
     useCallback(() => {
       const backHandler = BackHandler.addEventListener(
         "hardwareBackPress",
-        handleBack
+        handleBack,
       );
 
       return () => {
         backHandler.remove();
       };
-    }, [navigation])
+    }, [navigation]),
   );
 
-  const getUserData = async () => {
+  const getUserData = () => {
     setLoginDetail({
       email: login_detail?.email,
       password: login_detail?.password,
@@ -175,12 +176,12 @@ const Profile: React.FC = () => {
   };
 
   useEffect(() => {
-    followinglistApiCall();
+     followinglistApiCall();
   }, [reload]);
 
-  const followingList = async () => {
+  const followingList = () => {
     getFollowingList(1)
-      .then(async (res) => {
+      .then((res) => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             setUserFriends((prevStats) => ({
@@ -200,7 +201,7 @@ const Profile: React.FC = () => {
           }));
         }
       })
-      .catch(async (err) => {
+      .catch((err) => {
         setUserFriends((prevStats) => ({
           ...prevStats,
           following: 0,
@@ -208,12 +209,12 @@ const Profile: React.FC = () => {
       });
   };
 
-  const connectionList = async () => {
+  const connectionList = () => {
     getConnectionList(1, "mine", "")
-      .then(async (res) => {
+      .then((res) => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
-            const cleanedArray = [];
+            const cleanedArray: any = [];
             res.data[0].objectList.forEach((val) => {
               if (val.uniqueId !== login_detail?.userUniqueId) {
                 cleanedArray.push(val);
@@ -236,7 +237,7 @@ const Profile: React.FC = () => {
           }));
         }
       })
-      .catch(async (err) => {
+      .catch((err) => {
         setUserFriends((prevStats) => ({
           ...prevStats,
           connection: 0,
@@ -244,9 +245,9 @@ const Profile: React.FC = () => {
       });
   };
 
-  const invitationList = async () => {
+  const invitationList = () => {
     getInvitationList(1)
-      .then(async (res) => {
+      .then((res) => {
         if (res.data && res.data.length > 0) {
           if (res.data[0].objectList && res.data[0].objectList.length > 0) {
             setUserFriends((prevStats) => ({
@@ -266,7 +267,7 @@ const Profile: React.FC = () => {
           }));
         }
       })
-      .catch(async (err) => {
+      .catch((err) => {
         setUserFriends((prevStats) => ({
           ...prevStats,
           invites: 0,
@@ -274,10 +275,10 @@ const Profile: React.FC = () => {
       });
   };
 
-  const followinglistApiCall = async () => {
-    await followingList();
-    await connectionList();
-    await invitationList();
+  const followinglistApiCall = () => {
+    followingList();
+    connectionList();
+    invitationList();
   };
 
   const handleBack = () => {
@@ -307,7 +308,7 @@ const Profile: React.FC = () => {
         <Tabs.Container
           initialTabName={profile_tabs[0]?.name}
           onTabChange={(newTab) => {
-            setTab(newTab?.tabName);
+            // setTab(newTab?.tabName);
           }}
           onIndexChange={(index) => console.log("index are rendering", index)}
           renderHeader={() => (
@@ -322,7 +323,6 @@ const Profile: React.FC = () => {
               }}
             />
           )}
-          headerHeight={HEADER_HEIGHT}
         >
           {profile_tabs?.map((item) => {
             const ScreenComponent = PROFILE_SCREEN_MAP[item.name];

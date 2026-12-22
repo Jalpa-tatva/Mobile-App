@@ -11,8 +11,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // Screens types, props & function
-import { ScreenProps } from "./screen.props";
-import { isNonScrolling, offsets, presets } from "./screen.presets";
+import { ScreenProps } from "./Screen.props";
+import { isNonScrolling, offsets, presets } from "./Screen.presets";
 
 const isIos = Platform.OS === "ios";
 
@@ -74,7 +74,9 @@ function ScreenWithScrolling(props: ScreenProps) {
  * @param props The screen props
  */
 export function Screen(props: ScreenProps) {
-  if (isNonScrolling(props.preset)) {
+  const preset = props.preset ?? "scroll";
+
+  if (isNonScrolling(preset)) {
     return <ScreenWithoutScrolling {...props} />;
   } else {
     return <ScreenWithScrolling {...props} />;

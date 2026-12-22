@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { View, Keyboard, TouchableOpacity, BackHandler } from "react-native";
+import {
+  View,
+  Keyboard,
+  TouchableOpacity,
+  BackHandler,
+  TextInput,
+} from "react-native";
 
 // import external libraries
 import {
@@ -17,16 +23,11 @@ import uuid from "react-native-uuid";
 import { Config } from "react-native-config";
 
 // import custom components & functions
-import { Header, Button, Text, Input } from "@app/components";
-import I18n from "@app/i18n/i18n";
-import { getMineMemberList } from "@app/services/api/groups";
-import { translate } from "@app/i18n";
-import {
-  getUserDetail,
-  GROUP_DETAILS,
-  MODULES,
-  SafeRBSheet,
-} from "@app/constants";
+import { Header, Button, Text, Input } from "@app/Components";
+import I18n from "@app/I18n/I18n";
+import { getMineMemberList } from "@app/Services/Api/Groups";
+import { translate } from "@app/I18n";
+import { GROUP_DETAILS, MODULES, SafeRBSheet } from "@app/Constants";
 
 // import custom styling & utils
 import {
@@ -53,14 +54,15 @@ import {
   styleWrapper,
   Style,
 } from "./styles";
-import { color, fontSize } from "@app/theme";
-import commonStyle from "@app/theme/commonStyle";
-import { content } from "@app/utils/string";
-import { useRedux } from "@app/redux/hooks";
-import { AntDesign, Entypo } from "@app/utils/icons/VectorIcons";
-import RNKeyboardView from "@app/components/RNKeyboardView/RNKeyboardView";
-import CommonDropdown from "@app/components/DropDown/CommonDropDown";
-import ShowImage from "@app/components/FastImage/ShowImage";
+import { color, fontSize } from "@app/Theme";
+import commonStyle from "@app/Theme/commonStyle";
+import { content } from "@app/Utils/String";
+import { useRedux } from "@app/Redux/hooks";
+import { AntDesign, Entypo } from "@app/Utils/Icons/VectorIcons";
+import RNKeyboardView from "@app/Components/CustomKeyboardView/CustomKeyboardView";
+import CommonDropdown from "@app/Components/DropDown/CommonDropDown";
+import ShowImage from "@app/Components/FastImage/ShowImage";
+import RBSheet from "react-native-raw-bottom-sheet";
 
 /**
  * Declare validation schema
@@ -79,6 +81,12 @@ const validationSchema = yup.object().shape({
 export interface AddIssuesValues {
   description: string;
   comment: string;
+}
+interface ImageFile {
+  uri: string;
+  width: number;
+  height: number;
+  mime: string;
 }
 
 /**
@@ -103,7 +111,7 @@ let responseAuth = "";
 export const AddIssueScreen: React.FC = () => {
   const navigation = useNavigation();
   const [open, setOpen] = useState(false);
-  const [openAssign, setOpenAssig] = useState(false);
+  const [openAssign, setOpenAssign] = useState(false);
   const route = useRoute<any>();
   const { groups } = content;
   const { group_detail, login_detail } = useRedux([
@@ -115,22 +123,22 @@ export const AddIssueScreen: React.FC = () => {
   const fromEdit = route?.params?.fromEdit;
   const [loginDetail, setLoginDetail] = useState({ email: "", password: "" });
 
-  const refRBSheetImage = useRef(null);
-  const [memberList, setMemberList] = useState([]);
+  const refRBSheetImage = useRef<RBSheet>(null);
+  const [memberList, setMemberList] = useState<any[]>([]);
 
-  const [isLoader, setIsloader] = useState(false);
+  const [isLoader, setIsLoader] = useState(false);
   const [category, setCategory] = useState(
-    item?.severity ? item?.severity : "Normal"
+    item?.severity ? item?.severity : "Normal",
   );
   const [assignUser, setAssignUser] = useState("Unset");
   const [assignUserId, setAssignUserId] = useState("");
   const [imageFile, setImageFile] = useState<any>({});
-  const [image, setImage] = useState(null);
+
   const [isPhoto, setIsPhoto] = useState(
-    item?.ticketImageUrl ? "Photo Set" : "Photo Unset"
+    item?.ticketImageUrl ? "Photo Set" : "Photo Unset",
   );
 
-  const inputComment = useRef(null);
+  const inputComment = useRef<TextInput>(null);
   const inputDescription = useRef(null);
   const formTypeInput = useRef(null);
   const formTypeInput1 = useRef(null);
@@ -140,7 +148,7 @@ export const AddIssueScreen: React.FC = () => {
     myMemberListApiCall();
   }, []);
 
-  const getData = async () => {
+  const getData = () => {
     // const loginData: any = await getUserDetail();
     setLoginDetail({
       email: login_detail?.email,
@@ -152,7 +160,7 @@ export const AddIssueScreen: React.FC = () => {
     const focus = navigation.addListener("focus", () => {
       const subscibe = BackHandler.addEventListener(
         "hardwareBackPress",
-        backAction
+        backAction,
       );
       return () => subscibe.remove();
     });
@@ -193,32 +201,29 @@ export const AddIssueScreen: React.FC = () => {
     comment: item?.comment ? item.comment : "",
   };
 
-  const pickSingle = () => {
+  const pickSingle = (): void => {
     ImagePicker.openPicker({
       cropping: false,
       mediaType: "photo",
     })
       .then((image) => {
         console.log("receivedImage", image);
+
         setImageFile(image);
-        refRBSheetImage.current.close();
+        refRBSheetImage.current?.close();
 
-        let fileObject = {
-          uri: image.path,
-          width: image.width,
-          height: image.height,
-          mime: image.mime,
-        };
-
-        setImage(fileObject);
         setIsPhoto("Photo Set");
       })
-      .catch((e) => {
-        console.log(e);
-        refRBSheetImage.current.close();
+      .catch((error: unknown) => {
+        console.log("Image picker error:", error);
+
+        refRBSheetImage.current?.close();
+
+        const errorMessage =
+          error instanceof Error ? error.message : "Unable to select image";
 
         Snackbar.show({
-          text: e.message ? e.message : e,
+          text: errorMessage,
           duration: Snackbar.LENGTH_SHORT,
           backgroundColor: color.palette.red,
           textColor: color.palette.white,
@@ -236,20 +241,12 @@ export const AddIssueScreen: React.FC = () => {
       .then((image) => {
         console.log("received image", image);
         setImageFile(image);
-        refRBSheetImage.current.close();
-        let fileObject = {
-          uri: image.path,
-          width: image.width,
-          height: image.height,
-          mime: image.mime,
-        };
+        refRBSheetImage.current?.close();
 
-        setImage(fileObject);
         setIsPhoto("Photo Set");
       })
       .catch((e) => {
-        console.log(e);
-        refRBSheetImage.current.close();
+        refRBSheetImage.current?.close();
 
         Snackbar.show({
           text: e.message ? e.message : e,
@@ -261,21 +258,29 @@ export const AddIssueScreen: React.FC = () => {
       });
   };
 
-  const addIssueApiCall = (values) => {
-    setIsloader(true);
+  const addIssueApiCall = (values: any): void => {
+    setIsLoader(true);
 
     if (imageFile?.path) {
       uri = imageFile.path.replace("file:///", "/");
-      path = imageFile.path ? imageFile.path : imageFile.uri;
-      extension = path.split(".").pop();
+      path = imageFile.path;
+
+      const fileExtension = path.split(".").pop();
+
+      if (!fileExtension) {
+        setIsLoader(false);
+        return;
+      }
+
+      extension = fileExtension;
       keyUid = `${uuid.v4()}.${extension}`;
     }
 
     ha1 = md5(`${loginDetail?.email}:${Config.REALM}:${loginDetail?.password}`);
-    ha2 = md5(`POST:` + "/api/issue?format=json");
-    responseAuth = md5(ha1 + ":" + currentDate + ":" + ha2);
+    ha2 = md5(`POST:/api/issue?format=json`);
+    responseAuth = md5(`${ha1}:${currentDate}:${ha2}`);
 
-    let WithImage = [
+    const withImage = [
       { name: "problem", data: values.description },
       { name: "severity", data: category },
       { name: "assignedToUniqueId", data: assignUserId },
@@ -284,14 +289,14 @@ export const AddIssueScreen: React.FC = () => {
     ];
 
     if (imageFile?.path) {
-      let temp = {
+      const temp = {
         name: "media",
         filename: keyUid,
-        type: image.mime,
+        type: imageFile.mime ?? "image/jpeg",
         data: RNFetchBlob.wrap(uri),
       };
 
-      WithImage.push(temp);
+      withImage.push(temp);
     }
 
     RNFetchBlob.fetch(
@@ -299,19 +304,18 @@ export const AddIssueScreen: React.FC = () => {
       `${Config.BASE_URL}/api/issue?format=json`,
       {
         Accept: "application/json",
-        "X-Concursive-Key": Config.AUTH_KEY,
+        "X-Concursive-Key": Config.AUTH_KEY ?? "",
         "X-Concursive-Platform": "android",
         "Content-Type": "multipart/form-data",
         Authorization: `Digest username="${loginDetail?.email}", Config.REALM="${Config.REALM}", nonce="${currentDate}", uri="/api/issue?format=json", algorithm="MD5", response="${responseAuth}"`,
       },
-      WithImage
+      withImage,
     )
       .then((res) => {
-        setIsloader(false);
-        console.log("isLoader22", isLoader);
+        setIsLoader(false);
 
-        console.log("ResPhotadd", JSON.stringify(res.data));
-        let tempObj = JSON.parse(res.data);
+        const tempObj = JSON.parse(res.data);
+
         if (tempObj[0].status.code === 0) {
           Snackbar.show({
             text: I18n.t("addIssue.IssueSuccessfully"),
@@ -324,15 +328,14 @@ export const AddIssueScreen: React.FC = () => {
           navigation.dispatch({
             ...CommonActions.reset({
               index: 2,
-
               routes: [
                 {
                   name: MODULES.GroupDetailsScreen,
                   params: {
-                    imageUrl: imageUrl,
-                    title: title,
-                    uniqueId: uniqueId,
-                    canEditInfo: canEditInfo,
+                    imageUrl,
+                    title,
+                    uniqueId,
+                    canEditInfo,
                     fromss: GROUP_DETAILS.Issues,
                     issueTabs: GROUP_DETAILS.OpenIssue,
                   },
@@ -348,38 +351,51 @@ export const AddIssueScreen: React.FC = () => {
             textColor: color.palette.white,
             numberOfLines: 5,
           });
-          setIsloader(false);
         }
       })
-      .catch((err) => {
+      .catch((err: unknown) => {
         console.log("err", err);
+
+        const errorMessage =
+          err instanceof Error ? err.message : "Something went wrong";
+
         Snackbar.show({
-          text: err,
+          text: errorMessage,
           duration: Snackbar.LENGTH_LONG,
           backgroundColor: color.palette.lightGreen,
           textColor: color.palette.white,
           numberOfLines: 5,
         });
-        setIsloader(false);
+      })
+      .finally(() => {
+        setIsLoader(false);
       });
   };
-  const updateIssueApiCall = (values) => {
-    setIsloader(true);
+  const updateIssueApiCall = (values: any): void => {
+    setIsLoader(true);
+
     if (imageFile?.path) {
       uri = imageFile.path.replace("file:///", "/");
-      path = imageFile.path ? imageFile.path : imageFile.uri;
-      extension = path.split(".").pop();
+      path = imageFile.path;
+
+      const fileExtension = path.split(".").pop();
+
+      if (!fileExtension) {
+        setIsLoader(false);
+        return;
+      }
+
+      extension = fileExtension;
       keyUid = `${uuid.v4()}.${extension}`;
     }
 
     ha1 = md5(`${loginDetail?.email}:${Config.REALM}:${loginDetail?.password}`);
-    ha2 = md5(`POST:` + "/api/issue?format=json");
-    responseAuth = md5(ha1 + ":" + currentDate + ":" + ha2);
+    ha2 = md5(`POST:/api/issue?format=json`);
+    responseAuth = md5(`${ha1}:${currentDate}:${ha2}`);
 
-    let WithImage = [
+    const withImage = [
       { name: "problem", data: values.description },
       { name: "issueId", data: item.id },
-
       { name: "severity", data: category },
       { name: "assignedToUniqueId", data: assignUserId },
       { name: "profile", data: uniqueId },
@@ -387,14 +403,14 @@ export const AddIssueScreen: React.FC = () => {
     ];
 
     if (imageFile?.path) {
-      let temp = {
+      const temp = {
         name: "media",
         filename: keyUid,
-        type: image.mime,
+        type: imageFile.mime ?? "image/jpeg",
         data: RNFetchBlob.wrap(uri),
       };
 
-      WithImage.push(temp);
+      withImage.push(temp);
     }
 
     RNFetchBlob.fetch(
@@ -402,18 +418,19 @@ export const AddIssueScreen: React.FC = () => {
       `${Config.BASE_URL}/api/issue?format=json`,
       {
         Accept: "application/json",
-        "X-Concursive-Key": Config.AUTH_KEY,
+        "X-Concursive-Key": Config.AUTH_KEY ?? "",
         "X-Concursive-Platform": "android",
         "Content-Type": "multipart/form-data",
         Authorization: `Digest username="${loginDetail?.email}", Config.REALM="${Config.REALM}", nonce="${currentDate}", uri="/api/issue?format=json", algorithm="MD5", response="${responseAuth}"`,
       },
-      WithImage
+      withImage,
     )
       .then((res) => {
         console.log("ResPhotadd", JSON.stringify(res.data));
-        let tempObj = JSON.parse(res.data);
+
+        const tempObj = JSON.parse(res.data);
+
         if (tempObj[0].status.code === 0) {
-          setIsloader(false);
           Snackbar.show({
             text: I18n.t("addIssue.IssueUpdated"),
             duration: Snackbar.LENGTH_LONG,
@@ -425,15 +442,14 @@ export const AddIssueScreen: React.FC = () => {
           navigation.dispatch({
             ...CommonActions.reset({
               index: 0,
-
               routes: [
                 {
                   name: MODULES.GroupDetailsScreen,
                   params: {
-                    imageUrl: imageUrl,
-                    title: title,
-                    uniqueId: uniqueId,
-                    canEditInfo: canEditInfo,
+                    imageUrl,
+                    title,
+                    uniqueId,
+                    canEditInfo,
                     fromss: GROUP_DETAILS.Issues,
                     issueTabs: GROUP_DETAILS.OpenIssue,
                   },
@@ -449,21 +465,24 @@ export const AddIssueScreen: React.FC = () => {
             textColor: color.palette.white,
             numberOfLines: 5,
           });
-          setIsloader(false);
         }
       })
-      .catch((err) => {
+      .catch((err: unknown) => {
         console.log("err", err);
+
+        const errorMessage =
+          err instanceof Error ? err.message : "Something went wrong";
+
         Snackbar.show({
-          text: err,
+          text: errorMessage,
           duration: Snackbar.LENGTH_LONG,
           backgroundColor: color.palette.lightGreen,
           textColor: color.palette.white,
           numberOfLines: 5,
         });
-        setIsloader(false);
-
-        //showErrorMessage(I18n.t('apiError'));
+      })
+      .finally(() => {
+        setIsLoader(false);
       });
   };
   const loadSetPhoto = (): React.JSX.Element | null => {
@@ -523,7 +542,7 @@ export const AddIssueScreen: React.FC = () => {
               name="circle-with-cross"
               size={25}
               onPress={() => {
-                refRBSheetImage.current.close();
+                refRBSheetImage.current?.close();
               }}
               color={color.palette.blackSecondary}
             />
@@ -567,7 +586,7 @@ export const AddIssueScreen: React.FC = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => refRBSheetImage.current.close()}
+              onPress={() => refRBSheetImage.current?.close()}
               style={OverLayButtonContainerCencel}
             >
               <Text style={OverLayButtonText}>
@@ -601,12 +620,8 @@ export const AddIssueScreen: React.FC = () => {
             onSubmit={(values: any) => {
               if (values.description) {
                 Keyboard.dismiss();
-                // formTypeInput.current.close();
-                // formTypeInput1.current.close();
-                console.log("enter add issue", values, fromEdit);
-
                 if (!fromEdit) {
-                  setIsloader(true);
+                  setIsLoader(true);
                   addIssueApiCall(values);
                 } else {
                   updateIssueApiCall(values);
@@ -640,10 +655,10 @@ export const AddIssueScreen: React.FC = () => {
                     onChangeText={handleChange("description")}
                     onBlur={handleBlur("description")}
                     validation={() => {
-                      setFieldTouched("description");
+                      void setFieldTouched("description");
                     }}
                     onSubmitEditing={() => {
-                      inputComment.current.focus();
+                      inputComment.current?.focus();
                     }}
                     error={touched.description && errors.description}
                     returnKeyType="next"
@@ -696,7 +711,7 @@ export const AddIssueScreen: React.FC = () => {
 
                       <TouchableOpacity
                         activeOpacity={1}
-                        onPress={() => refRBSheetImage.current.open()}
+                        onPress={() => refRBSheetImage.current?.open()}
                         style={Style.addPhoto}
                       >
                         <Text style={Style.listLabel}>{isPhoto}</Text>
@@ -711,12 +726,12 @@ export const AddIssueScreen: React.FC = () => {
                   </Text>
                   <CommonDropdown
                     open={openAssign}
-                    setOpen={setOpenAssig}
+                    setOpen={setOpenAssign}
                     value={assignUser}
                     setValue={setAssignUser}
                     items={[
                       ...new Map(
-                        memberList.map((item) => [item.name, item])
+                        memberList.map((item) => [item.name, item]),
                       ).values(),
                     ].map((item) => ({
                       label: item.name,
@@ -751,7 +766,7 @@ export const AddIssueScreen: React.FC = () => {
                     onChangeText={handleChange("comment")}
                     onBlur={handleBlur("comment")}
                     validation={() => {
-                      setFieldTouched("comment");
+                      void setFieldTouched("comment");
                     }}
                     error={touched.comment && errors.comment}
                     returnKeyType="next"

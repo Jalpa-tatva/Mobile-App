@@ -6,16 +6,20 @@
         "root": ["./app"],
         "alias": {
           "@app": "./app",
+          "@assets": "./Assets",
           "@config": "./app/config",
-          "@utils": "./app/utils",
-          "@screens": "./app/screens",
-          "@components": "./app/components",
+          "@utils": "./app/Utils",
+          "@screens": "./app/Screens",
+          "@components": "./app/Components",
+          "@constants": "./app/Constants",
+          "@navigation": "./app/Navigation",
           "@models": "./app/models",
-          "@services": "./app/services",
-          "@theme": "./app/theme",
-          "@context": "./app/context",
-          "@lang": "./app/i18n",
-          "@redux": "./app/redux"
+          "@services": "./app/Services",
+          "@theme": "./app/Theme",
+          "@context": "./app/Context",
+          "@lang": "./app/I18n",
+          "@redux": "./app/Redux",
+          "@types": "./app/Types"
         }
       }
     ]

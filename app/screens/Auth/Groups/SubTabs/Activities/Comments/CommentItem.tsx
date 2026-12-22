@@ -4,7 +4,7 @@ import { View, Text, TouchableOpacity, TextInput } from "react-native";
 // import external libraries
 import I18n from "i18n-js";
 // import custom function
-import ShowImage from "@app/components/FastImage/ShowImage";
+import ShowImage from "@app/Components/FastImage/ShowImage";
 
 // import custom styling & utils
 import {
@@ -24,13 +24,13 @@ import {
   startDateStyle,
   styles,
 } from "../styles";
-import { translate } from "@app/i18n";
-import { color, fontSize } from "@app/theme";
-import { FontAwesome } from "@app/utils/icons/VectorIcons";
-import { postUpdateStatus } from "@app/services/api/groups";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Button } from "@app/components";
+import { translate } from "@app/I18n";
+import { color, fontSize } from "@app/Theme";
+import { FontAwesome } from "@app/Utils/Icons/VectorIcons";
+import { postUpdateStatus } from "@app/Services/Api/Groups";
+import { Button } from "@app/Components";
 import Snackbar from "react-native-snackbar";
+import { getSecureFCMToken } from "@app/Utils/Keychain";
 
 /**
  *  Comment Props
@@ -44,7 +44,7 @@ interface CommentProps {
   startDate?: string;
   userId?: string;
   replyParentId?: string;
-  removeItem?: () => void;
+  // removeItem?: () => void;
   commentCount?: string;
   onPress?: () => void;
   updateList?: any;
@@ -60,7 +60,6 @@ export const CommentItem = memo((props: CommentProps) => {
   const [isReply, setReply] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [comment, setComment] = useState("");
-console.log("props in comment item", props);
 
   const toggleNumberOfLines = () => {
     setTextShown(!textShown);
@@ -84,12 +83,12 @@ console.log("props in comment item", props);
     setIsLoading(true);
     const { userId, replyParentId } = props;
 
-    let fcmtoken: string = (await AsyncStorage.getItem("fcmtoken")) ?? "";
+    const fcmtoken = await getSecureFCMToken().catch(() => null);
     const response: any = await postUpdateStatus(
       userId ?? "",
       comment.trim(),
       fcmtoken,
-      replyParentId
+      replyParentId,
     );
 
     try {
@@ -122,7 +121,7 @@ console.log("props in comment item", props);
           numberOfLines: 5,
         });
       }
-    } catch (error) {
+    } catch {
       setIsLoading(false);
     }
   };

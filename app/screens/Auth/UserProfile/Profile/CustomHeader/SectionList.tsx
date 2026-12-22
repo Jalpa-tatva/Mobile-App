@@ -1,7 +1,7 @@
-import React from 'react'
-import { SectionList as RNSectionList, SectionListProps } from 'react-native'
+import React from "react";
+import { SectionList as RNSectionList, SectionListProps } from "react-native";
 
-import { AnimatedSectionList } from './helpers'
+import { AnimatedSectionList } from "./helpers";
 import {
   useAfterMountEffect,
   useChainCallback,
@@ -11,7 +11,7 @@ import {
   useTabNameContext,
   useTabsContext,
   useUpdateScrollViewContentSize,
-} from './hooks'
+} from "./hooks";
 
 /**
  * Used as a memo to prevent rerendering too often when the context changes.
@@ -28,9 +28,9 @@ const SectionListMemo = React.memo(
         ref={passRef}
         {...props}
       />
-    )
-  })
-)
+    );
+  }),
+);
 
 function SectionListImpl<R>(
   {
@@ -39,41 +39,41 @@ function SectionListImpl<R>(
     onContentSizeChange,
     refreshControl,
     ...rest
-  }: Omit<SectionListProps<R>, 'onScroll'>,
-  passRef: React.Ref<RNSectionList>
+  }: Omit<SectionListProps<R>, "onScroll">,
+  passRef: React.Ref<RNSectionList>,
 ): React.ReactElement {
-  const name = useTabNameContext()
-  const { setRef, contentInset } = useTabsContext()
-  const ref = useSharedAnimatedRef<RNSectionList<unknown>>(passRef)
+  const name = useTabNameContext();
+  const { setRef, contentInset } = useTabsContext();
+  const ref = useSharedAnimatedRef<RNSectionList<unknown>>(passRef);
 
-  const { scrollHandler, enable } = useScrollHandlerY(name)
+  const { scrollHandler, enable } = useScrollHandlerY(name);
   const onLayout = useAfterMountEffect(rest.onLayout, () => {
-    'worklet'
+    "worklet";
     // we enable the scroll event after mounting
     // otherwise we get an `onScroll` call with the initial scroll position which can break things
-    enable(true)
-  })
+    enable(true);
+  });
 
   const {
     style: _style,
     contentContainerStyle: _contentContainerStyle,
     progressViewOffset,
-  } = useCollapsibleStyle()
+  } = useCollapsibleStyle();
 
   React.useEffect(() => {
-    setRef(name, ref)
-  }, [name, ref, setRef])
+    setRef(name, ref);
+  }, [name, ref, setRef]);
 
   const scrollContentSizeChange = useUpdateScrollViewContentSize({
     name,
-  })
+  });
 
   const scrollContentSizeChangeHandlers = useChainCallback(
     React.useMemo(
       () => [scrollContentSizeChange, onContentSizeChange],
-      [onContentSizeChange, scrollContentSizeChange]
-    )
-  )
+      [onContentSizeChange, scrollContentSizeChange],
+    ),
+  );
 
   const memoRefreshControl = React.useMemo(
     () =>
@@ -82,28 +82,24 @@ function SectionListImpl<R>(
         progressViewOffset,
         ...refreshControl.props,
       }),
-    [progressViewOffset, refreshControl]
-  )
+    [progressViewOffset, refreshControl],
+  );
 
   const memoContentInset = React.useMemo(
     () => ({ top: contentInset }),
-    [contentInset]
-  )
+    [contentInset],
+  );
 
   const memoContentOffset = React.useMemo(
     () => ({ x: 0, y: -contentInset }),
-    [contentInset]
-  )
+    [contentInset],
+  );
 
   const memoContentContainerStyle = React.useMemo(
-    () => [
-      _contentContainerStyle,
-      // TODO: investigate types
-      contentContainerStyle as any,
-    ],
-    [_contentContainerStyle, contentContainerStyle]
-  )
-  const memoStyle = React.useMemo(() => [_style, style], [_style, style])
+    () => [_contentContainerStyle, contentContainerStyle as any],
+    [_contentContainerStyle, contentContainerStyle],
+  );
+  const memoStyle = React.useMemo(() => [_style, style], [_style, style]);
 
   return (
     // @ts-expect-error typescript complains about `unknown` in the memo, it should be T
@@ -125,12 +121,12 @@ function SectionListImpl<R>(
       // workaround for: https://github.com/software-mansion/react-native-reanimated/issues/2735
       onMomentumScrollEnd={() => {}}
     />
-  )
+  );
 }
 
 /**
  * Use like a regular SectionList.
  */
 export const SectionList = React.forwardRef(SectionListImpl) as <T>(
-  p: SectionListProps<T> & { ref?: React.Ref<RNSectionList<T>> }
-) => React.ReactElement
+  p: SectionListProps<T> & { ref?: React.Ref<RNSectionList<T>> },
+) => React.ReactElement;

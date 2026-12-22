@@ -5,7 +5,7 @@ import {
   ImageStyle,
   StyleSheet,
 } from "react-native";
-import { color, font, spacing, fontSize } from "@theme/index";
+import { color, font, spacing, fontSize } from "@app/Theme/index";
 
 export const FULL: ViewStyle = { flex: 1, backgroundColor: color.secondary };
 
@@ -166,10 +166,10 @@ export const LabelStyle: TextStyle = {
   color: color.palette.black,
   paddingVertical: fontSize(1),
   paddingLeft: fontSize(10),
-  backgroundColor: color.searchBoxGrey,
-  borderWidth: fontSize(0.5),
-  borderColor: color.searchBg,
-  borderRadius: fontSize(5),
+  // backgroundColor: color.searchBoxGrey,
+  // borderWidth: fontSize(0.5),
+  // borderColor: color.searchBg,
+  // borderRadius: fontSize(5),
 };
 export const styleWrapper: ViewStyle = {
   borderColor: "#f8fafb",

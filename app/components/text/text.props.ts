@@ -1,7 +1,7 @@
 import {StyleProp, TextProps as TextProperties, TextStyle} from 'react-native';
 import i18n from 'i18n-js';
-import {TextPresets} from './text.presets';
-import {TxKeyPath} from '@lang';
+import {TextPresets} from './Text.presets';
+import {TxKeyPath} from '@app/I18n';
 
 export interface TextProps extends TextProperties {
   /**
